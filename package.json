@@ -1,0 +1,42 @@
+{
+  "name": "pl4m-docs",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "api:public": "node scripts/openapi-public.mjs",
+    "api:pages": "node scripts/openapi-pages.mjs",
+    "api": "npm run api:public && npm run api:pages",
+    "prebuild": "npm run api",
+    "build": "next build",
+    "dev": "npm run api && next dev",
+    "preview": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
+    "linkcheck": "node scripts/linkcheck.mjs",
+    "types:check": "next typegen && tsc --noEmit",
+    "lighthouse": "node scripts/lighthouse.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "dependencies": {
+    "fumadocs-core": "16.19.10",
+    "fumadocs-mdx": "15.6.5",
+    "fumadocs-openapi": "12.6.10",
+    "fumadocs-ui": "npm:@fumadocs/base-ui@16.19.10",
+    "lucide-react": "^1.71.0",
+    "next": "16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/mdx": "^2.0.14",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "lighthouse": "^13.7.0",
+    "playwright": "^1.65.2",
+    "postcss": "^8.5.32",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.171.0"
+  }
+}

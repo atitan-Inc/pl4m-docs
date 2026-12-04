@@ -1,0 +1,26 @@
+---
+title: Cursor
+description: What pl4m needs from Cursor, and what is not verified yet.
+---
+
+## What to point it at
+
+```
+https://app.pl4m.com/mcp
+```
+
+Streamable HTTP, with either OAuth through the browser or an
+`Authorization: Bearer pl4m_pat_…` header. [The MCP server
+page](/connect) has both.
+
+<Callout type="warn">
+  **TODO — not verified against Cursor.** Cursor's MCP configuration file, and
+  which transports and credential shapes the current version accepts, are
+  Cursor's to document and change. The pl4m half is the URL above and nothing
+  else. This page gets a worked example once somebody has connected it.
+</Callout>
+
+## What works regardless
+
+A terminal. Cursor can run [the CLI](/cli), and `pl4m publish dist/` does not
+need an MCP server at all.

@@ -1,0 +1,38 @@
+---
+title: ChatGPT and Codex
+description: What pl4m needs from an OpenAI client, and what is not verified yet.
+---
+
+pl4m is provider-neutral: anything that speaks MCP connects on the same terms as
+anything else. There is no Claude-only path and no preferred client.
+
+## What to point it at
+
+```
+https://app.pl4m.com/mcp
+```
+
+Streamable HTTP. Authenticate one of two ways:
+
+- **OAuth**, if the client supports a remote MCP server that signs in through a
+  browser. pl4m registers clients dynamically, so there is nothing to create
+  first.
+- **A bearer header**, `Authorization: Bearer pl4m_pat_…`, if the client lets
+  you set headers on an MCP server.
+
+Both are described on [the MCP server page](/connect).
+
+<Callout type="warn">
+  **TODO — not verified against an OpenAI client.** The two facts above are the
+  whole of what pl4m provides, and they are confirmed. What is *not* written down
+  anywhere we can point at is where ChatGPT or Codex puts a remote MCP server
+  today, what it calls the field, and which of the two credential shapes it
+  accepts. Rather than print a config block that might be wrong, this page waits
+  for somebody to connect one and report back.
+</Callout>
+
+## If your client cannot add an MCP server
+
+Use [the API](/api) directly, or [the CLI](/cli) from a terminal the agent can
+run commands in. They are the same endpoints — `POST /v1/publish` is what
+`publish_artifact` calls.

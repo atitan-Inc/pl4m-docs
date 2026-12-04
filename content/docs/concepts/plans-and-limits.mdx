@@ -1,0 +1,74 @@
+---
+title: Plans and limits
+description: What each plan includes, and the sizes the API enforces.
+---
+
+[pl4m.com/pricing](https://pl4m.com/pricing) is the authority on what a plan
+costs and what it includes. This page is the same numbers, next to the limits a
+caller actually meets.
+
+## The plans
+
+| | Free | Pro | Team |
+|---|---|---|---|
+| Price | **$0** | **$9**/mo, or **$6**/mo billed annually ($72 yearly) | Talk to sales |
+| Artifacts | 25 | unlimited\* | unlimited\* per member |
+| Version history | live version plus 1 previous | full\* | full\* |
+| Your own site | yes | yes | yes, plus a members-only org site |
+| Private sharing and links | yes | yes | yes |
+| Custom domains | — | coming soon | coming soon |
+| Analytics, checkout, conversions | — | coming soon | coming soon |
+| Member sections, admin controls, audit log | — | — | yes |
+| SSO (SAML / OIDC) and SCIM | — | — | coming soon |
+| Live dashboards on your data sources | — | — | coming soon |
+
+\* Unlimited for normal personal and professional use, subject to the Fair Use
+Policy.
+
+Team pricing depends on team size and needs, with annual contracts and
+invoicing available. [Talk to sales](https://pl4m.com/contact-sales).
+
+## Sizes
+
+These are the same on Free and Pro, and they are what a publish is checked
+against. Megabytes below are decimal; the exact byte count is what the API
+reports and enforces.
+
+| | Limit | Bytes |
+|---|---|---|
+| A single HTML, JSX or TSX file | **16.8 MB** | 16,777,216 |
+| A prebuilt directory, as uploaded | **52.4 MB** | 52,428,800 |
+| The same directory, unpacked | **209.7 MB** | 209,715,200 |
+| Any one file inside it | **26.2 MB** | 26,214,400 |
+| Files in one directory | **2,000** | |
+| Publishes per minute, per token | **30** | |
+
+The single-file limit matches the size an agent's own rendered artifact can
+reach, so a publish does not fail at a boundary your agent cannot see.
+
+Exceeding one is `QUOTA_EXCEEDED` for an allowance and `TOO_LARGE` or
+`TOO_MANY_FILES` for a size, both carrying what the limit was.
+
+<Callout type="warn">
+  **TODO — Team's limits are not published.** The limits above are Free's and
+  Pro's. Team is "higher limits, a custom agreement"; what the numbers are is
+  part of that agreement.
+</Callout>
+
+## Reading your own
+
+`GET /v1/quota` returns the limits of your owner's plan and what you are
+currently using — artifact count, version count and total stored bytes. Usage is
+measured by the service from the sizes it recorded, never by listing stored
+files: a listing is eventually consistent and would disagree with what the
+service believes it is holding.
+
+See [the API reference](/api/audit).
+
+## What runs out, and what happens
+
+| | |
+|---|---|
+| **Artifact allowance** (Free) | a publish that would create the 26th artifact is `QUOTA_EXCEEDED`. Publishing a new *version* of an existing artifact is unaffected |
+| **Version retention** | older versions beyond what the plan keeps are removed. The live version and the number of previous ones the plan allows are kept |
+| **Publish rate** | `RATE_LIMITED`. Wait — nothing retries for you, deliberately, because a silent retry turns one rate-limited publish into several |

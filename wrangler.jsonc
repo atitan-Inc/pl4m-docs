@@ -1,0 +1,38 @@
+/**
+ * Cloudflare Worker for docs.pl4m.com.
+ *
+ * The same arrangement as pl4m.com: a Next.js static export, with `out/`
+ * served by Cloudflare's static assets layer. The difference is that there is
+ * **no Worker script at all** — `main` is absent, so this is an assets-only
+ * deployment and the request path contains no code of ours.
+ *
+ * pl4m.com needs a script because it has to redirect `www` to the apex, and
+ * Cloudflare's `_redirects` file is path-based and cannot express a
+ * domain-level redirect. docs.pl4m.com has one hostname and nothing to
+ * redirect, so the script and its `run_worker_first` would be 400 bytes doing
+ * nothing. See `docs/deploy.md`.
+ *
+ * Routes live here rather than in the dashboard so that a redeploy cannot
+ * silently lose them. They attach to a hostname whose DNS record already
+ * exists: the deploy token can edit Workers routes but not DNS, which is why
+ * those are two separate steps.
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pl4m-docs",
+  "compatibility_date": "2026-09-01",
+  // One canonical host, as on pl4m.com. A `*.workers.dev` copy would be a
+  // second address serving identical documentation.
+  "workers_dev": false,
+  "routes": [{ "pattern": "docs.pl4m.com/*", "zone_name": "pl4m.com" }],
+  "assets": {
+    "directory": "out",
+    "html_handling": "auto-trailing-slash",
+    // Next's exported 404.html, with a 404 status, for anything that is not a
+    // file.
+    "not_found_handling": "404-page"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

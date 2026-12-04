@@ -1,0 +1,69 @@
+---
+title: Sharing and links
+description: Three ways to let somebody in, and how they differ.
+---
+
+**Nothing you publish is public.** An artifact is readable by nobody — not by a
+guessed URL, not by anyone you have not named — until you do one of three
+things. They are different in kind, not in degree:
+
+| | Who can read it | Revocable |
+|---|---|---|
+| **Share** with a person or an org | that person, signed in | yes, immediately |
+| **Link** | anybody holding the link | yes, within about ten seconds |
+| **Mount** on your site | **anybody on the internet**, with no credential | yes — un-mounting |
+
+There is no "make public" switch. [Mounting](/concepts/sites) is the only thing
+that creates a public address, and the tool that does it says so in its first
+paragraph.
+
+## Sharing with a person
+
+By email is the usual call, because it is what somebody says: *share this with
+alex@example.com*. What happens next depends on the address:
+
+- it **already belongs to a confirmed account** → resolved to that person and
+  shared directly;
+- it is **unknown or unconfirmed** → it becomes a **pending invite**. That is
+  not an error, and it grants nothing until it is claimed on a first sign-in
+  with that address verified.
+
+So sharing with somebody who has never heard of pl4m is a normal thing to do,
+and nothing leaks to whoever ends up holding that address unless they can prove
+they hold it.
+
+You can also share with an **org**, which grants every member of it.
+
+Removing a share takes effect on the next request. The audit log keeps the
+record of the grant and its removal — and removing the share is what lets the
+same person be invited again.
+
+## Links
+
+A link is unlisted, not secret-by-obscurity: it is a credential. Three things
+follow from that.
+
+**It is shown once.** Only a hash is stored, so it cannot be shown again. If it
+is lost, revoke it and mint another.
+
+**The token lives in the URL fragment** — `/l/<slug>#<token>` — so it is never
+sent to a server, and so it never reaches an access log or a `Referer` header.
+The slug is cosmetic: derived from the title so a recipient can see what they
+are about to open. The credential is the fragment.
+
+**A link-shared artifact is still not public.** Access is checked on every
+request; the link is what passes the check. Revoking it stops working within
+about ten seconds, because the link's hash is re-checked every time.
+
+A link can carry a **path**, so you can share the About page rather than `/`.
+
+## What an agent cannot see
+
+Every MCP credential and every personal API token is pinned to **one owner**,
+and may only act as that owner. An artifact shared with *you personally* belongs
+to no owner — so a credential cannot reach it, and there is deliberately no
+"shared with you" tool: it would answer "nothing is shared with you" and an
+agent would read that as a fact about the world rather than a fact about its
+credential.
+
+The dashboard, where you are signed in as yourself, is where that list lives.

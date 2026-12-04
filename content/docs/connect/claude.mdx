@@ -1,0 +1,73 @@
+---
+title: Claude
+description: Claude Code, Claude Desktop and claude.ai, over the HTTP transport.
+---
+
+Everything on this page uses the HTTP transport. One address, and one thing to
+copy:
+
+```
+https://app.pl4m.com/mcp
+```
+
+## Claude Code
+
+As `.mcp.json` in a project, or in your user configuration:
+
+```json title=".mcp.json"
+{
+  "mcpServers": {
+    "pl4m": {
+      "type": "http",
+      "url": "https://app.pl4m.com/mcp"
+    }
+  }
+}
+```
+
+With no `Authorization` header, the first call gets a `401` carrying the
+discovery document, and Claude Code takes you through the browser sign-in from
+there. If you would rather pin a credential, add one:
+
+```json
+"headers": { "Authorization": "Bearer pl4m_pat_…" }
+```
+
+<Callout>`claude mcp add` can do the same thing from a shell. Check Claude Code's own documentation for the current flag that selects an HTTP transport — it is not pl4m's to specify, and a flag copied out of date is worse than a link.</Callout>
+
+## Claude Desktop
+
+Add it as a **custom connector**, by URL, in Settings. The server is a
+conforming OAuth 2.1 resource server, so Claude discovers the authorization
+server, registers itself, and sends you to a pl4m page to approve it. There is
+no client id to create and no secret to store.
+
+## claude.ai
+
+The same custom connector flow, from the web app.
+
+<Callout type="warn">
+  **pl4m is not in Claude's connector directory yet.** The submission has not
+  been made. Adding it as a custom connector by URL is the route today, and the
+  discovery documents behind it are live — but "Claude connected to it" is not a
+  claim this page makes until somebody has done it against production. If you
+  try it and it works, that is worth telling us.
+</Callout>
+
+## The stdio transport
+
+Running the server on your own machine, so that `publish_artifact(file_path=…)`
+can read a real path, is the other option.
+
+<Callout type="warn">
+  **Coming soon.** The stdio server is not distributed: it runs out of the
+  service's source tree, which is not public. When there is something to install
+  this page will say what it is and what to put in `claude_desktop_config.json`.
+</Callout>
+
+## What to try first
+
+> Publish this to my pl4m.
+
+Then ask what it did. `list_artifacts` and `get_preview_url` are the two tools
+that answer "where is it".

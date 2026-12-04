@@ -1,0 +1,6 @@
+{
+  "title": "Connect your agent",
+  "description": "The MCP server, and a page per client.",
+  "icon": "Plug",
+  "pages": ["index", "claude", "chatgpt", "cursor", "other-clients"]
+}

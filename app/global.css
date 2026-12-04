@@ -1,0 +1,216 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+@import 'fumadocs-openapi/css/preset.css';
+
+/* ---------------------------------------------------------------------------
+   pl4m.com's tokens, copied rather than imported.
+
+   The marketing site owns these values (`src/app/globals.css` in pl4m-site)
+   and they are duplicated here on purpose: the two sites are separate
+   deployments on separate Workers, and a shared package between them would
+   couple a docs build to a marketing release. The values are copied verbatim,
+   so a diff against that file is the check.
+
+   The accent is ultramarine: the colour a hyperlink has been since 1993, and
+   an address with an access state is what pl4m sells.
+--------------------------------------------------------------------------- */
+
+@theme {
+  --color-paper: #f1f1ec;
+  --color-paper-sunk: #e9e9e3;
+  --color-ink: #1c1e22;
+  --color-link: #1f3be0;
+  --color-link-deep: #142aa8;
+  --color-rule: #d5d6ce;
+  --color-muted: #63665f;
+  --color-live: #0e7a52;
+
+  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* 1.25 ratio against a 16px body — Elements of Typographic Style */
+  --text-xs: 0.8125rem; /* 13 */
+  --text-sm: 0.875rem; /* 14 */
+  --text-base: 1rem; /* 16 */
+  --text-lg: 1.25rem; /* 20 */
+  --text-xl: 1.5625rem; /* 25 */
+  --text-2xl: 1.9375rem; /* 31 */
+  --text-3xl: 2.4375rem; /* 39 */
+  --text-4xl: 3.0625rem; /* 49 */
+  --text-5xl: 3.8125rem; /* 61 */
+  --text-6xl: 4.75rem; /* 76 */
+
+  --spacing-shell: 75rem; /* 1200px outer */
+
+  /* The API reference's method labels — GET, POST, DELETE — are Tailwind's
+     `text-<hue>-600` in light mode and `-400` in dark. Tailwind's 600 steps are
+     tuned for `#ffffff`, and on pl4m's paper four of them fail WCAG AA at the
+     label's size: green 2.84:1, yellow 2.59:1, orange 3.16:1, red 4.21:1.
+
+     Overriding the palette entry rather than the component is what keeps this
+     to four lines: Fumadocs' label picks a hue, and this decides what that hue
+     is worth here. Blue is left alone — 4.63:1 already. The `-400` steps all
+     pass on the dark ground and are untouched. */
+  --color-green-600: #0a6b33; /* 5.86:1 */
+  --color-red-600: #b91c2c; /* 5.68:1 */
+  --color-orange-600: #9a4a0a; /* 5.52:1 */
+  --color-yellow-600: #7a5a05; /* 5.63:1 */
+}
+
+/* ---------------------------------------------------------------------------
+   Fumadocs reads its own variables, so the tokens above are mapped onto them
+   rather than restyled component by component. `preset.css` defines the whole
+   set; these are the ones that carry the brand.
+
+   `--color-fd-*` is Fumadocs' namespace. Everything is a plain colour rather
+   than a channel triple, which its preset supports and which keeps these
+   values diffable against pl4m-site's.
+--------------------------------------------------------------------------- */
+
+:root {
+  --color-fd-background: #f1f1ec;
+  --color-fd-foreground: #1c1e22;
+  --color-fd-card: #f1f1ec;
+  --color-fd-card-foreground: #1c1e22;
+  --color-fd-popover: #f7f7f3;
+  --color-fd-popover-foreground: #1c1e22;
+  --color-fd-primary: #1f3be0;
+  --color-fd-primary-foreground: #f1f1ec;
+  --color-fd-secondary: #e9e9e3;
+  --color-fd-secondary-foreground: #1c1e22;
+  --color-fd-muted: #e9e9e3;
+  --color-fd-muted-foreground: #63665f;
+  --color-fd-accent: #e9e9e3;
+  --color-fd-accent-foreground: #142aa8;
+  --color-fd-border: #d5d6ce;
+  --color-fd-ring: #1f3be0;
+}
+
+/* Dark mode. pl4m.com is light-only, so there is nothing to copy and these are
+   derived: the same hues, with paper and ink exchanged rather than inverted —
+   a true inversion of #f1f1ec gives a flat near-black that loses the warmth the
+   light palette is built on.
+
+   The accent is lifted from #1f3be0 to #7f93ff, because ultramarine on a dark
+   ground fails WCAG AA for body text at its light-mode value. Measured against
+   #15171a: #7f93ff is 6.4:1, and #1f3be0 is 2.3:1. */
+.dark {
+  --color-fd-background: #15171a;
+  --color-fd-foreground: #e9e9e3;
+  --color-fd-card: #15171a;
+  --color-fd-card-foreground: #e9e9e3;
+  --color-fd-popover: #1c1e22;
+  --color-fd-popover-foreground: #e9e9e3;
+  --color-fd-primary: #7f93ff;
+  --color-fd-primary-foreground: #15171a;
+  --color-fd-secondary: #22252a;
+  --color-fd-secondary-foreground: #e9e9e3;
+  --color-fd-muted: #22252a;
+  --color-fd-muted-foreground: #a0a39b;
+  --color-fd-accent: #22252a;
+  --color-fd-accent-foreground: #a9b7ff;
+  --color-fd-border: #2d3137;
+  --color-fd-ring: #7f93ff;
+}
+
+/* --- base ---------------------------------------------------------------- */
+
+html {
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+body {
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-fd-primary);
+  color: var(--color-fd-primary-foreground);
+}
+
+/* A focus ring must land at full strength immediately, which is pl4m.com's
+   reasoning as well: Tailwind's `transition-colors` includes `outline-color`,
+   which made the ring fade in from the element's text colour. */
+:focus-visible {
+  outline: 2px solid var(--color-fd-ring);
+  outline-offset: 3px;
+  border-radius: 1px;
+  transition-property: color, background-color, border-color, text-decoration-color, fill,
+    stroke;
+}
+
+/* The wordmark, and anything else that is an address rather than prose. */
+.address {
+  font-family: var(--font-mono);
+  font-feature-settings: 'ss01';
+  letter-spacing: -0.02em;
+}
+
+/* Display type: large, light, tight — pl4m.com's `.display`. */
+.display {
+  font-weight: 450;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* --- code contrast ------------------------------------------------------- */
+/* Four colours, so code blocks pass WCAG AA on pl4m's paper.
+
+   Fumadocs highlights with GitHub's themes, which are built for #ffffff and
+   #0d1117. On the warmer paper three of their light tokens land just under
+   4.5:1 against body text, and the comment grey is the same hex in both themes
+   so it fails on the dark ground too. Measured:
+
+     comment  #6A737D  4.25 on paper  →  #565D66  5.88
+     keyword  #D73A49  4.04 on paper  →  #B31D2B  5.93
+     string   #22863A  4.08 on paper  →  #1A6E30  5.59
+     comment  #6A737D  3.73 on ink    →  #8B949E  5.84
+
+   Done here rather than through Shiki's own `colorReplacements` because the
+   option cannot be reached: the rehype plugin that highlights MDX runs inside
+   the bundler with its own copy of the default options, so mutating them from
+   application code has no effect (verified — the mutation runs and the output
+   does not change), and the collection-level `mdxOptions` that would carry them
+   REPLACES Fumadocs' whole plugin list.
+
+   So the override is on the declaration Shiki actually emits, which is an
+   inline custom property on the span. `!important` is required and is the
+   narrow kind: an important author rule is what outranks a normal inline
+   style, and nothing else on the page sets these properties. If the theme ever
+   changes, these selectors stop matching and the colours go back to the
+   theme's own — the failure mode is today's contrast, not a broken page. */
+
+[style*='--shiki-light:#6A737D'] {
+  --shiki-light: #565d66 !important;
+}
+[style*='--shiki-light:#D73A49'] {
+  --shiki-light: #b31d2b !important;
+}
+[style*='--shiki-light:#22863A'] {
+  --shiki-light: #1a6e30 !important;
+}
+[style*='--shiki-dark:#6A737D'] {
+  --shiki-dark: #8b949e !important;
+}
