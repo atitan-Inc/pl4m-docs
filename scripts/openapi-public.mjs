@@ -1,0 +1,211 @@
+/**
+ * Derive the public OpenAPI document from the snapshot.
+ *
+ * `openapi/pl4m.json` is a verbatim copy of the write service's contract and
+ * is never edited here (see `openapi/SOURCE.md`). This script is the only
+ * thing between it and the generated reference, so every difference between
+ * what the service exposes and what the docs publish is one reviewable
+ * transform:
+ *
+ *   1. drop the operations `openapi/exclude.config.mjs` names, with a reason;
+ *   2. add the production server and the bearer scheme the snapshot lacks;
+ *   3. mark the whole document beta.
+ *
+ * It prints what it kept and what it dropped. That output is the point: a
+ * contract refresh that adds an endpoint adds it to the public reference
+ * unless the exclusion list says otherwise, and this is where that becomes
+ * visible.
+ */
+
+import { readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { exclude, securitySchemes, servers, tags } from "../openapi/public.config.mjs";
+import { descriptions, guards } from "../openapi/descriptions.config.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const SOURCE = join(root, "openapi", "pl4m.json");
+const TARGET = join(root, "openapi", "pl4m.public.json");
+
+const METHODS = ["get", "put", "post", "delete", "patch", "options", "head", "trace"];
+
+const upper = (method) => method.toUpperCase();
+
+/** `*` matches exactly one path segment, and nothing else is special. */
+function matches(pattern, path) {
+  const left = pattern.split("/");
+  const right = path.split("/");
+  if (left.length !== right.length) return false;
+  return left.every((segment, index) => segment === "*" || segment === right[index]);
+}
+
+const document = JSON.parse(readFileSync(SOURCE, "utf8"));
+
+const kept = [];
+const dropped = [];
+const unused = new Set(exclude.map((rule) => rule.path));
+const paths = {};
+
+for (const [path, item] of Object.entries(document.paths)) {
+  const rules = exclude.filter((candidate) => matches(candidate.path, path));
+  const present = METHODS.filter((method) => method in item);
+
+  const withheld = new Set();
+  for (const rule of rules) {
+    const targets = rule.methods ?? METHODS;
+    const hit = present.filter((method) => targets.includes(method));
+    if (hit.length === 0) continue;
+    unused.delete(rule.path);
+    for (const method of hit) withheld.add(method);
+    dropped.push({ path, operations: hit.map(upper), reason: rule.reason });
+  }
+
+  const remaining = present.filter((method) => !withheld.has(method));
+  if (remaining.length === 0) continue;
+
+  kept.push({ path, operations: remaining.map(upper) });
+  // Rebuilt rather than mutated, so a partially withheld path keeps its
+  // parameters, summary and anything else the path item carries.
+  paths[path] = Object.fromEntries(
+    Object.entries(item).filter(([key]) => !withheld.has(key)),
+  );
+}
+
+document.paths = paths;
+document.servers = servers;
+document.tags = tags;
+
+// Withholding a path leaves its schemas behind, and those schemas carry the
+// descriptions of a surface this document no longer has — the upload flow, the
+// custom-hostname states, the viewer-token formats. Reachability is computed
+// from the paths that survived, so dropping an endpoint drops its vocabulary
+// with it.
+const reachable = new Set();
+(function visit(node) {
+  if (Array.isArray(node)) return node.forEach(visit);
+  if (node === null || typeof node !== "object") return;
+  for (const [key, value] of Object.entries(node)) {
+    if (key === "$ref" && typeof value === "string") {
+      const name = value.replace("#/components/schemas/", "");
+      if (name !== value && !reachable.has(name)) {
+        reachable.add(name);
+        visit(document.components.schemas[name]);
+      }
+      continue;
+    }
+    visit(value);
+  }
+})(document.paths);
+
+const schemas = Object.fromEntries(
+  Object.entries(document.components.schemas ?? {}).filter(([name]) => reachable.has(name)),
+);
+const prunedSchemas = Object.keys(document.components.schemas ?? {}).filter(
+  (name) => !reachable.has(name),
+);
+document.components = {
+  ...document.components,
+  schemas,
+  securitySchemes: { ...document.components?.securitySchemes, ...securitySchemes },
+};
+// Applied document-wide rather than per operation: every endpoint here needs a
+// credential, and the two that resolve differently (a session JWT instead of a
+// personal token) still need this header.
+document.security = [{ bearerAuth: [] }];
+// --- the prose pass ------------------------------------------------------
+//
+// Walked after the structural edits, so a description belonging to a withheld
+// endpoint or a pruned schema is never considered at all.
+const replaced = [];
+const removed = [];
+const unusedDescriptions = new Set(Object.keys(descriptions));
+
+function trips(text) {
+  return guards.find((guard) => guard.pattern.test(text));
+}
+
+function scrub(node, pointer) {
+  if (Array.isArray(node)) {
+    node.forEach((item, index) => scrub(item, `${pointer}[${index}]`));
+    return;
+  }
+  if (node === null || typeof node !== "object") return;
+
+  for (const [key, value] of Object.entries(node)) {
+    const here = `${pointer}/${key}`;
+    if ((key === "description" || key === "summary") && typeof value === "string") {
+      const guard = trips(value);
+      if (!guard) continue;
+
+      const replacement = descriptions[here];
+      if (replacement === undefined) {
+        // A summary has nowhere to fall back to — it is the operation's name in
+        // the sidebar — so a leaky one is a build failure rather than a drop.
+        if (key === "summary") {
+          console.error(`\nopenapi: summary at ${here} ${guard.why}, and a summary cannot be dropped.`);
+          console.error(`  ${value}`);
+          process.exit(1);
+        }
+        delete node[key];
+        removed.push({ pointer: here, why: guard.why });
+        continue;
+      }
+
+      unusedDescriptions.delete(here);
+      const leak = trips(replacement);
+      if (leak) {
+        console.error(`\nopenapi: the replacement for ${here} ${leak.why}:`);
+        console.error(`  ${replacement}`);
+        process.exit(1);
+      }
+      node[key] = replacement;
+      replaced.push(here);
+      continue;
+    }
+    scrub(value, here);
+  }
+}
+
+scrub(document, "");
+
+console.log(
+  `openapi: ${replaced.length} descriptions replaced, ${removed.length} dropped with no replacement`,
+);
+for (const entry of removed) console.log(`  - ${entry.pointer} (${entry.why})`);
+
+if (unusedDescriptions.size > 0) {
+  console.error(
+    `\nopenapi: these replacements matched nothing in the public document:\n` +
+      [...unusedDescriptions].map((pointer) => `  - ${pointer}`).join("\n") +
+      `\nThe contract moved. See openapi/descriptions.config.mjs.`,
+  );
+  process.exit(1);
+}
+
+writeFileSync(TARGET, `${JSON.stringify(document, null, 2)}\n`);
+
+const count = (entries) => entries.reduce((total, entry) => total + entry.operations.length, 0);
+
+console.log(`openapi: ${kept.length} paths / ${count(kept)} operations published`);
+console.log(
+  `openapi: ${Object.keys(schemas).length} schemas kept, ${prunedSchemas.length} unreachable and pruned`,
+);
+console.log(`openapi: ${dropped.length} paths / ${count(dropped)} operations withheld`);
+for (const entry of dropped.sort((a, b) => a.path.localeCompare(b.path))) {
+  console.log(`  - ${entry.operations.join(" ")} ${entry.path}`);
+}
+
+// A rule that matches nothing is either a typo or an endpoint the service has
+// since removed. Either way it is a lie about the public surface, so it fails
+// the build rather than sitting in the list looking load-bearing.
+if (unused.size > 0) {
+  console.error(
+    `\nopenapi: these exclusion rules matched no path in the snapshot:\n` +
+      [...unused].map((path) => `  - ${path}`).join("\n") +
+      `\nRemove them, or fix the pattern. See openapi/exclude.config.mjs.`,
+  );
+  process.exit(1);
+}
+
+console.log(`openapi: wrote ${TARGET.replace(`${root}/`, "")}`);

@@ -1,0 +1,16 @@
+{
+  "title": "pl4m docs",
+  "root": true,
+  "pages": [
+    "---Getting started---",
+    "index",
+    "quickstart",
+    "---Publishing---",
+    "connect",
+    "skills",
+    "cli",
+    "api",
+    "---Reference---",
+    "concepts"
+  ]
+}

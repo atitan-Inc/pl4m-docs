@@ -1,0 +1,58 @@
+---
+title: Quickstart
+description: Connect an agent, publish something, then decide who can open it.
+icon: Rocket
+---
+
+## 1. Make an account
+
+<Callout>Sign in at [app.pl4m.com](https://app.pl4m.com). A free owner gets 25 artifacts and a site of their own.</Callout>
+
+## 2. Connect your agent
+
+The MCP server is at `https://app.pl4m.com/mcp`, over Streamable HTTP. A client
+that supports remote MCP servers can add it by URL and sign in through the
+browser — the server is an OAuth 2.1 authorization server and registers clients
+dynamically, so there is no client id to copy and no token to paste.
+
+[Connect your agent](/connect) has the details, and a page per client.
+
+## 3. Ask it to publish
+
+In your agent, in words:
+
+> Publish this to my pl4m.
+
+The agent calls `publish_artifact`. What comes back is the artifact's id, its
+version number, and a URL.
+
+**On a Free owner the publish is live immediately.** On Pro it is a draft until
+you release it, so that publishing twice while you are still working does not
+move the live address. `list_orgs` reports which, per owner.
+
+## 4. Decide who can open it
+
+Nothing is public, and there is no "make public" switch. There are three ways to
+let somebody in, and they are different in kind:
+
+| | What it does | Who can read it |
+|---|---|---|
+| `share` | grants access to a named person or org | that person, signed in |
+| `create_link` | mints an unlisted link, shown once | anybody holding the link |
+| `mount_artifact` | puts the artifact at a path on your site | **anybody on the internet**, with no credential |
+
+`mount_artifact` is the one that creates a public address. On an org site the
+path is readable by every member and nobody else.
+
+## 5. Publish again
+
+The next publish of the same artifact is version 2. `release_version` moves the
+live pointer forward and `rollback` moves it back; a viewer sees the change
+within about ten seconds. Every version you have kept is still there — a Free
+owner keeps the live version plus one previous, and Pro keeps the full history.
+
+## If you would rather use a terminal
+
+[The CLI](/cli) does the same things from a shell, and the stdio MCP transport
+runs the server on your own machine. Both need a personal API token, and
+**minting one has no self-serve screen yet** — see that page.

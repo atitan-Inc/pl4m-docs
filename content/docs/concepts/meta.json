@@ -1,0 +1,10 @@
+{
+  "title": "Concepts",
+  "icon": "Library",
+  "pages": [
+    "artifacts-and-versions",
+    "sharing-and-links",
+    "sites",
+    "plans-and-limits"
+  ]
+}

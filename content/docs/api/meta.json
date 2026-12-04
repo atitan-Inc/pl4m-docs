@@ -1,0 +1,17 @@
+{
+  "title": "API reference",
+  "description": "Every public endpoint, generated from the contract.",
+  "icon": "Braces",
+  "pages": [
+    "index",
+    "publish",
+    "artifacts",
+    "versions",
+    "shares",
+    "link-tokens",
+    "sites",
+    "owners",
+    "api-tokens",
+    "audit"
+  ]
+}
