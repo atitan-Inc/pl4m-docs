@@ -98,8 +98,15 @@ layer's trailing-slash rules, that the page names exactly that URL as its
 canonical, that its `og:image` is in the build and has an image extension, and
 that the card type is `summary_large_image` — then the other way round, that
 every page the build produced is in the sitemap. It also fails if `robots.txt`
-does not name the sitemap, or if a `lastmod` is missing, unparseable or in the
-future.
+does not name the sitemap, or if a `lastmod` is unparseable or in the future.
+
+A **missing** `lastmod` is a warning rather than a failure. It is optional in
+the protocol, and a shallow CI clone or an export from a tarball leaves git
+with nothing to say about when a page changed — `app/sitemap.ts` emits nothing
+in that case rather than a build timestamp claiming the whole site changed on
+every deploy. Failing on it would mean a correct sitemap red in CI and green on
+a laptop, which trains people to ignore the check. The summary line counts how
+many carried one.
 
 `linkcheck`, `lighthouse` and `screenshots` all read `out/` through the real
 Worker rather than a dev server, because the asset layer's trailing-slash

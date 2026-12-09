@@ -53,7 +53,23 @@ function served(path) {
 }
 
 const problems = [];
+const warnings = [];
 const fail = (message) => problems.push(message);
+
+/**
+ * A warning is a thing to look at, not a thing to stop on.
+ *
+ * `lastmod` is the only one so far, and it is optional in the protocol: a
+ * shallow CI clone or an export from a tarball leaves git with nothing to say
+ * about when a page changed, and `app/sitemap.ts` emits no `lastmod` rather
+ * than a build timestamp claiming the whole site changed on every deploy.
+ * Failing the build for that would mean a correct sitemap red in CI and green
+ * on a laptop, which trains people to ignore it.
+ *
+ * An unparseable or future `lastmod` is still a failure. Those are not git
+ * being quiet; they are a wrong date being published.
+ */
+const warn = (message) => warnings.push(message);
 
 /* --- the sitemap ---------------------------------------------------------- */
 
@@ -102,7 +118,7 @@ for (const entry of entries) {
     continue;
   }
   if (!entry.lastmod) {
-    fail(`${path} has no lastmod`);
+    warn(`${path} has no lastmod (git had nothing to say about it)`);
   } else {
     const date = new Date(entry.lastmod);
     if (Number.isNaN(date.getTime())) fail(`${path} has lastmod "${entry.lastmod}"`);
@@ -151,13 +167,21 @@ if (assets.has('/404.html')) {
 
 /* --- report --------------------------------------------------------------- */
 
+if (warnings.length) {
+  console.warn(`seocheck: ${warnings.length} warning(s):\n`);
+  for (const warning of warnings) console.warn(`  ${warning}`);
+  console.warn('');
+}
+
 if (problems.length) {
   console.error(`${problems.length} problem(s):\n`);
   for (const problem of problems) console.error(`  ${problem}`);
   process.exit(1);
 }
 
+const dated = entries.filter((entry) => entry.lastmod).length;
 console.log(
   `seocheck: ${entries.length} URLs in the sitemap, each served, canonical to itself, ` +
-    `with a card that exists. robots.txt names the sitemap.`,
+    `with a card that exists. ${dated}/${entries.length} carry a lastmod. ` +
+    `robots.txt names the sitemap.`,
 );
