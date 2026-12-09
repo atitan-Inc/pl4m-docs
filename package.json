@@ -12,6 +12,7 @@
     "preview": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
     "linkcheck": "node scripts/linkcheck.mjs",
+    "seocheck": "node scripts/seocheck.mjs",
     "types:check": "next typegen && tsc --noEmit",
     "lighthouse": "node scripts/lighthouse.mjs",
     "screenshots": "node scripts/screenshots.mjs"
