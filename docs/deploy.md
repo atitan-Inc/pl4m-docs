@@ -87,9 +87,26 @@ to the public reference unless the exclusion list says otherwise.
 npm run build          # must pass; it type-checks too
 npm run linkcheck      # every internal link and heading anchor in out/
 npm run linkcheck -- --external   # also fetches the external ones
+npm run seocheck       # the sitemap, the canonicals and the share cards
 npm run lighthouse     # nine pages, mobile, against the preview
 npm run screenshots    # docs/screenshots/, both themes
 ```
+
+`seocheck` reads `out/` directly, like `linkcheck`: it walks every `<url>` in
+the built sitemap and checks that something is served for it under the asset
+layer's trailing-slash rules, that the page names exactly that URL as its
+canonical, that its `og:image` is in the build and has an image extension, and
+that the card type is `summary_large_image` — then the other way round, that
+every page the build produced is in the sitemap. It also fails if `robots.txt`
+does not name the sitemap, or if a `lastmod` is unparseable or in the future.
+
+A **missing** `lastmod` is a warning rather than a failure. It is optional in
+the protocol, and a shallow CI clone or an export from a tarball leaves git
+with nothing to say about when a page changed — `app/sitemap.ts` emits nothing
+in that case rather than a build timestamp claiming the whole site changed on
+every deploy. Failing on it would mean a correct sitemap red in CI and green on
+a laptop, which trains people to ignore the check. The summary line counts how
+many carried one.
 
 `linkcheck`, `lighthouse` and `screenshots` all read `out/` through the real
 Worker rather than a dev server, because the asset layer's trailing-slash
@@ -119,6 +136,9 @@ curl -sI https://docs.pl4m.com/ | head -1                 # 200
 curl -sI https://docs.pl4m.com/connect/claude | head -1   # 200
 curl -sI https://docs.pl4m.com/nope | head -1             # 404
 curl -s  https://docs.pl4m.com/llms.txt | head -3         # the page index
+curl -sI https://docs.pl4m.com/sitemap.xml | head -1      # 200 — it was a 404 until #2
+curl -s  https://docs.pl4m.com/robots.txt                 # names the sitemap
+curl -sI https://docs.pl4m.com/og/image.png | head -1     # 200, image/png
 
 curl -sI https://pl4m.com/ | head -1                      # 200, untouched
 curl -sI https://app.pl4m.com/ | head -1                  # 200, untouched
