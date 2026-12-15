@@ -8,10 +8,10 @@ regenerated itself from a moving contract would change without a commit.
 | | |
 |---|---|
 | Source file | `contracts/openapi.json` (private repo) |
-| Source commit | `e43a6f79cbeb28b4be68aa6f7213dd7ea687ae63` |
-| Commit that last changed the contract | `f60bd99d9434a992f063585890fcbe3a18174655`, 2026-12-03 |
-| Snapshot `sha256` | `577d97d6dcc9a4ff2190fc8ff4272bbee8958b7149286805e5e86fe41c43c8e0` |
-| Taken | 2026-12-03 |
+| Source commit | `f7a5192766d7a2f17303564f0fb1c98984a511f5` |
+| Commit that last changed the contract | `f7a5192766d7a2f17303564f0fb1c98984a511f5`, 2026-12-15 |
+| Snapshot `sha256` | `14004c25c41d87e189514320059e4d47e45358bde805e94047b30f3443c4c7ca` |
+| Taken | 2026-12-15 |
 | OpenAPI version | 3.1.0 |
 
 ## Refreshing it

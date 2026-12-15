@@ -112,14 +112,18 @@ export const exclude = [
     reason: "Phase 3 of the three-phase upload. In flux.",
   },
 
-  // --- a feature that is switched off ------------------------------------
+  // --- custom domains: live, but not part of this reference --------------
+  //
+  // Custom domains are on for Pro and Team (one per workspace). These routes
+  // stay withheld because the dashboard is the supported way to manage a
+  // hostname today, not because the feature is off. Whether they become part
+  // of the public reference is a product decision, not a docs one.
   {
     path: "/v1/sites/hostnames",
     reason:
-      "Custom domains are not enabled: the per-plan limit is 0 on every plan, so " +
-      "every add refuses with QUOTA_EXCEEDED before the hostname is looked at. " +
-      "Documenting an endpoint that cannot succeed would read as a feature. " +
-      "Plans and limits says 'coming soon' instead.",
+      "Custom domains are live on Pro and Team, but hostnames are managed from " +
+      "the dashboard today; the add/list routes are withheld until that is a " +
+      "supported API surface. Concepts > Custom domains documents the feature.",
   },
   {
     path: "/v1/sites/hostnames/*",
@@ -192,7 +196,7 @@ export const tags = [
   },
   {
     name: "link-tokens",
-    description: "Unlisted links to one artifact, shown once and revocable.",
+    description: "Share links minted before links were retired: list them, revoke them, and see where an old /l/ link points. Nothing mints a new one.",
   },
   {
     name: "sites",
@@ -211,5 +215,17 @@ export const tags = [
     name: "audit",
     "x-displayName": "Quota and audit",
     description: "Plan limits and current usage, and the owner's audit log.",
+  },
+  {
+    name: "billing",
+    description: "What an account is on, and the hosted Checkout and Customer Portal sessions to change it.",
+  },
+  {
+    name: "abuse",
+    description: "Report an artifact or a page.",
+  },
+  {
+    name: "notifications",
+    description: "Stop share-notification emails to one address.",
   },
 ];

@@ -12,6 +12,9 @@
     "sites",
     "owners",
     "api-tokens",
-    "audit"
+    "audit",
+    "billing",
+    "abuse",
+    "notifications"
   ]
 }

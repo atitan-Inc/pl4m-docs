@@ -75,7 +75,7 @@ lists every value.
 ## What this reference leaves out
 
 It is generated from a **snapshot** of the service's own contract, with a
-documented list of exclusions — 40 operations are published and 17 are withheld.
+documented list of exclusions — 55 operations are published and 17 are withheld.
 The withheld ones fall into four groups:
 
 | | Why |
@@ -83,7 +83,7 @@ The withheld ones fall into four groups:
 | Liveness | tells a load balancer the process is up, and nothing a caller can act on |
 | The OAuth consent step, and share-link redemption | driven by a signed-in browser, not by an API credential |
 | Viewer-token minting | reached through `get_preview_url` and `pl4m open`, which hand you a URL. The URL format is not a contract |
-| The dashboard's own reads, the three-phase upload, and custom domains | internal, in flux, or switched off on every plan |
+| The dashboard's own reads, the three-phase upload, and custom-domain hostname management | internal or in flux. Custom domains themselves are live on Pro and Team: see [Custom domains](/concepts/custom-domains) |
 
 The list, with a reason for each entry, is one file in this repository. It is
 applied by a script that prints what it kept and what it dropped, so an endpoint

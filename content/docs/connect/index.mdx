@@ -1,6 +1,6 @@
 ---
 title: The MCP server
-description: Two transports, two kinds of credential, and eighteen tools.
+description: Two transports, two kinds of credential, and sixteen tools.
 ---
 
 pl4m's MCP server is **the primary way content gets into pl4m**. A person says
@@ -69,7 +69,7 @@ with an envelope naming the scope it wanted.
 
 ## The tools
 
-Eighteen of them. `tools/list` is the authority — the schemas and descriptions
+Sixteen of them. `tools/list` is the authority — the schemas and descriptions
 there are written for an agent rather than for this table — but this is the
 shape of the surface.
 
@@ -89,8 +89,7 @@ shape of the surface.
 | Tool | What it does |
 |---|---|
 | `share` | grant read access to a named person or org |
-| `create_link` | mint an unlisted link, returned once |
-| `revoke_share` | revoke a share or a link, by which argument you pass |
+| `revoke_share` | revoke a share, or a share link minted before links were retired, by which argument you pass |
 | `get_preview_url` | a URL that opens an artifact now, with an optional `path` to land on |
 | `list_orgs` | the owners this credential may act as, and whether a publish releases |
 
@@ -107,7 +106,6 @@ These six are **the only tools that touch a public address**, and
 | `list_site` | everything routed on the site, and where |
 | `configure_index` | move the built-in index, change what it lists, or switch it off |
 | `get_site_url` | the URL that opens a site, and what it needs to open it |
-| `set_toolbar` | switch the on-page toolbar off, for an artifact or the whole site |
 
 `unmount` and `move_route` need both `sites:read` and `sites:write`, because each
 resolves a path into a route before changing it. `mount_artifact` needs only the
@@ -192,6 +190,6 @@ artifact loading when everything else is unreachable. It is not a way to keep
 reading: the URL serves one artifact, and nothing can be re-minted without a
 working credential.
 
-A share **link** is not like this. It lasts up to an hour, but revoking the link
-stops it within about ten seconds, because the link's hash is re-checked on
-every request.
+A share **link** minted before links were retired is not like this. Revoking it
+with `revoke_share` stops it at the edge within about five minutes, which is the
+viewer-token lifetime plus the cache.

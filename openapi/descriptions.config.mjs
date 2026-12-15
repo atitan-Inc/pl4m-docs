@@ -131,11 +131,6 @@ export const descriptions = {
     "seconds. Available on both plans: the plan decides whether a *publish* " +
     "creates a draft, not who may move the live pointer.",
 
-  "/paths//v1/artifacts/{artifact_id}/link-tokens/post/description":
-    "Returns the link once. Only a hash of it is stored, so it cannot be shown " +
-    "again — if it is lost, revoke it and mint another. A link-shared artifact " +
-    "is **not** public: access is still checked on every request.",
-
   "/paths//v1/artifacts/{artifact_id}/link-tokens/{link_token_id}/delete/description":
     "Revokes a share link. It stops working within about five minutes at the " +
     "edge, which is a known limitation rather than a bug: the token is verified " +
@@ -260,17 +255,6 @@ export const descriptions = {
   "/components/schemas/SiteIndexConfig/properties/enabled/description":
     "A built-in index answers at `/` by default. The owner can switch it off.",
 
-  "/components/schemas/CreateLinkTokenRequest/properties/path/description":
-    "Where inside the artifact a recipient lands — `/about`, say, so you can " +
-    "share the About page rather than `/`. Validated like a viewer token's `path`.",
-
-  "/components/schemas/CreateLinkTokenResponse/properties/url/description":
-    "The shareable link, with the token in the URL **fragment** " +
-    "(`/l/<slug>#<token>`) so it is never sent to a server and so never reaches " +
-    "an access log or a `Referer` header. The slug is cosmetic — derived from the " +
-    "title so a recipient can see what they are about to open. The credential is " +
-    "the fragment.",
-
   "/components/schemas/CreateShareRequest/description":
     "Grant read access to exactly one target. By email is the usual call: an " +
     "address that already belongs to a confirmed account is resolved to that " +
@@ -320,12 +304,7 @@ export const descriptions = {
   "/components/schemas/OwnerKind/description":
     "Whether an owner is a person (`user`) or an org (`org`).",
 
-  "/components/schemas/OwnerPlan/description":
-    "Free: a publish goes live. Pro: a publish is a draft until it is released.",
-
   "/components/schemas/OwnerRole/description": "A member's role in an owner.",
-
-  "/components/schemas/PlanLimits/description": "The limits of the owner's plan.",
 
   "/components/schemas/PublishResponse/description":
     "A successful publish, release or rollback. `version` is the human-facing " +
