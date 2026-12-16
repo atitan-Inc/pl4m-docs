@@ -24,7 +24,9 @@ Production deploys happen via GitHub Actions
 `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` repo secrets — the same
 scoped token described above (Workers scripts and routes on `pl4m.com`, no
 DNS). The workflow can also be run by hand with `workflow_dispatch` when a
-deploy needs to happen off-schedule.
+deploy needs to happen off-schedule — but a manual dispatch only deploys when
+run against `main`; dispatched from any other branch, the deploy job is
+skipped.
 
 PRs only run the build job — typecheck, static export, `linkcheck`,
 `seocheck` — aggregated into the one required check, `ci-ok`. **A PR never

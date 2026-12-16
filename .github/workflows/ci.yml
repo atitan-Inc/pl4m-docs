@@ -1,11 +1,12 @@
 # CI for docs.pl4m.com.
 #
 # Every PR and every push to main runs `build`: typecheck, static export,
-# linkcheck, seocheck. Branch protection should require the single aggregate
-# check `ci-ok`.
+# linkcheck, seocheck. `ci-ok` is the one aggregate check that should gate
+# merges; branch protection is not available on this repo's plan (private,
+# free), so that gate is convention here, not mechanically enforced.
 #
-# `deploy` runs only on a push to main or an explicit manual dispatch — never
-# on a PR. It redeploys the existing `pl4m-docs` Worker from the `out/` the
+# `deploy` runs only on `main` — a push, or a manual dispatch run against
+# `main`; never on a PR, never from another ref. It redeploys the existing `pl4m-docs` Worker from the `out/` the
 # build job produced, and then runs the "Verifying a deploy" checklist from
 # docs/deploy.md against the live site. It touches nothing else: no routes,
 # no DNS, no wrangler.jsonc changes.
@@ -18,11 +19,12 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# A newer push to the same ref cancels an in-flight run, so two deploys to
-# main can never overlap.
+# A newer push to the same PR cancels that PR's stale build, but a main
+# push/dispatch build is never auto-cancelled. The deploy job has its own
+# fixed-name concurrency group below, which serializes production deploys.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -73,7 +75,13 @@ jobs:
 
   deploy:
     needs: [build]
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    # Only main deploys — a workflow_dispatch run against any other ref skips
+    # this job. The fixed-name group serializes every production deploy into
+    # one queue and never cancels one mid-flight.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    concurrency:
+      group: pl4m-docs-production
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -130,7 +138,7 @@ jobs:
           summary "|---|---|---|---|"
 
           check_status() { # url expected label
-            got=$(curl -sI -o /dev/null -w '%{http_code}' "$1")
+            got=$(curl -sI --retry 3 --retry-all-errors -o /dev/null -w '%{http_code}' "$1")
             if [ "$got" = "$2" ]; then res="✅ pass"; else res="❌ FAIL"; fail=1; fi
             summary "| $3 | $2 | $got | $res |"
             echo "$3: expected $2, got $got ($res)"
@@ -145,7 +153,7 @@ jobs:
 
           # The home page must carry the site name in its <title>
           # (rendered as e.g. "What pl4m is — pl4m docs").
-          body=$(curl -s "https://docs.pl4m.com/")
+          body=$(curl -s --retry 3 --retry-all-errors "https://docs.pl4m.com/")
           if printf '%s' "$body" | grep -q '<title>[^<]*pl4m docs'; then
             summary "| home page \`<title>\` | contains \`pl4m docs\` | found | ✅ pass |"
             echo "home page title: found 'pl4m docs' (pass)"
@@ -156,7 +164,7 @@ jobs:
           fi
 
           # The site must stay fully indexable: no X-Robots-Tag noindex.
-          headers=$(curl -sI "https://docs.pl4m.com/")
+          headers=$(curl -sI --retry 3 --retry-all-errors "https://docs.pl4m.com/")
           if printf '%s' "$headers" | grep -qi 'x-robots-tag.*noindex'; then
             summary "| \`X-Robots-Tag\` noindex | absent | PRESENT | ❌ FAIL |"
             echo "::error::X-Robots-Tag noindex header found on docs.pl4m.com"
@@ -167,7 +175,7 @@ jobs:
           fi
 
           # robots.txt must still name the sitemap.
-          robots=$(curl -s "https://docs.pl4m.com/robots.txt")
+          robots=$(curl -s --retry 3 --retry-all-errors "https://docs.pl4m.com/robots.txt")
           if printf '%s' "$robots" | grep -qi 'sitemap:.*sitemap\.xml'; then
             summary "| robots.txt | names the sitemap | names it | ✅ pass |"
             echo "robots.txt names the sitemap (pass)"
