@@ -17,6 +17,26 @@ scripts and Workers routes on the `pl4m.com` zone, and deliberately **cannot
 edit DNS**. The `docs` record is added by hand, which is why the Worker only
 ever attaches to a hostname that already resolves.
 
+## Deploys are automatic now
+
+Production deploys happen via GitHub Actions
+(`.github/workflows/ci.yml`) on every push or merge to `main`, using the
+`CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` repo secrets — the same
+scoped token described above (Workers scripts and routes on `pl4m.com`, no
+DNS). The workflow can also be run by hand with `workflow_dispatch` when a
+deploy needs to happen off-schedule.
+
+PRs only run the build job — typecheck, static export, `linkcheck`,
+`seocheck` — aggregated into the one required check, `ci-ok`. **A PR never
+deploys.** The deploy job redeploys the existing `pl4m-docs` Worker from the
+exact `out/` the build job produced, and then runs the [Verifying a
+deploy](#verifying-a-deploy) checklist below automatically; that checklist
+stays the source of truth for what a good deploy looks like.
+
+The manual commands in the rest of this doc remain as the **fallback** — for
+when CI is down, or a deploy has to happen from a laptop. Nothing about them
+changed.
+
 ## What is where
 
 | | |
@@ -130,6 +150,11 @@ bundle with five languages in it instead of every language — which took the
 client JavaScript from about 2.5MB to a quarter of that.
 
 ## Verifying a deploy
+
+CI runs these checks automatically after every production deploy (the
+`deploy` job in `.github/workflows/ci.yml`), plus an explicit assertion that
+no `X-Robots-Tag: noindex` header appears. For a manual deploy, run them
+yourself:
 
 ```bash
 curl -sI https://docs.pl4m.com/ | head -1                 # 200
