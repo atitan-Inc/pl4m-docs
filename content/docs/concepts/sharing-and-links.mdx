@@ -58,10 +58,17 @@ open to whoever holds the address, so treat the address like what it then is.
 
 ### Links minted before the change
 
-Links created before they were retired still open, and can still be revoked.
-`revoke_share` takes a `link_token_id` for exactly that. A revoked link stops
-working at the edge within about five minutes, which is the viewer-token
-lifetime plus the cache. Nothing mints a new one.
+When links were retired, every existing link token was converted to **general
+access** on its artifact. An old `/l/` link now just forwards to
+`app.pl4m.com/a/<code>`, so it opens exactly when the artifact's general
+access is *Anyone with the link* — the token it carries no longer grants
+anything on its own. To cut off a legacy link, set general access back to
+**Restricted**, the same as for anyone else holding the address. Nothing
+mints a new one.
+
+(`revoke_share` still accepts a `link_token_id` and marks that token revoked,
+but the token's state no longer controls access on this path — the
+general-access setting does.)
 
 ## What an agent cannot see
 

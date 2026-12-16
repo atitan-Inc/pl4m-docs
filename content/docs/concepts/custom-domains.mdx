@@ -22,16 +22,23 @@ setup.
 ## What you can use
 
 The domain can be the **apex** of a domain you own (`example.com`) or a
-**subdomain** of it (`notes.example.com`). You add the hostname in the
-dashboard's site settings, and it shows you the DNS records to create.
+**subdomain** of it (`notes.example.com`).
+
+<Callout type="warn">
+  **There is no self-serve setup yet.** The dashboard has no screen for adding
+  a hostname, and the hostname routes are not part of the public API. The
+  feature itself is live — a domain that has been attached serves — but
+  attaching one is not yet something you can do yourself.
+</Callout>
 
 ## Setting it up
 
-You make changes at whatever DNS host serves your domain. There are two records:
+Your side of the setup is DNS: you make changes at whatever DNS host serves
+your domain. Two records are involved:
 
 1. **A CNAME** from your hostname to `cdn.pl4m.site`.
-2. **A TXT validation record** — the dashboard shows the exact name and value
-   for the hostname you added. This is how pl4m confirms that the domain is
+2. **A TXT validation record** — a name and value pl4m provides while a
+   hostname is being set up. This is how pl4m confirms that the domain is
    yours before it serves anything on it.
 
 <Callout type="warn">

@@ -89,7 +89,7 @@ shape of the surface.
 | Tool | What it does |
 |---|---|
 | `share` | grant read access to a named person or org |
-| `revoke_share` | revoke a share, or a share link minted before links were retired, by which argument you pass |
+| `revoke_share` | revoke a share. It also accepts the `link_token_id` of a link minted before links were retired, and marks that token revoked — but token state no longer gates an old `/l/` link, which forwards to `/a/<code>` and follows the artifact's general-access setting |
 | `get_preview_url` | a URL that opens an artifact now, with an optional `path` to land on |
 | `list_orgs` | the owners this credential may act as, and whether a publish releases |
 
@@ -190,6 +190,10 @@ artifact loading when everything else is unreachable. It is not a way to keep
 reading: the URL serves one artifact, and nothing can be re-minted without a
 working credential.
 
-A share **link** minted before links were retired is not like this. Revoking it
-with `revoke_share` stops it at the edge within about five minutes, which is the
-viewer-token lifetime plus the cache.
+A share **link** minted before links were retired is not a credential any more
+at all: when links were retired, every link token was converted to general
+access on its artifact, and an old `/l/` link now forwards to `/a/<code>`.
+Whether it opens is the artifact's general-access setting — set it to
+*Restricted* and the next request is refused, subject only to the
+already-minted-URL window above. `revoke_share(link_token_id)` still marks the
+token revoked, but that state no longer controls access on this path.
