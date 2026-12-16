@@ -1,0 +1,202 @@
+# CI for docs.pl4m.com.
+#
+# Every PR and every push to main runs `build`: typecheck, static export,
+# linkcheck, seocheck. `ci-ok` is the one aggregate check that should gate
+# merges; branch protection is not available on this repo's plan (private,
+# free), so that gate is convention here, not mechanically enforced.
+#
+# `deploy` runs only on `main` — a push, or a manual dispatch run against
+# `main`; never on a PR, never from another ref. It redeploys the existing `pl4m-docs` Worker from the `out/` the
+# build job produced, and then runs the "Verifying a deploy" checklist from
+# docs/deploy.md against the live site. It touches nothing else: no routes,
+# no DNS, no wrangler.jsonc changes.
+
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A newer push to the same PR cancels that PR's stale build, but a main
+# push/dispatch build is never auto-cancelled. The deploy job has its own
+# fixed-name concurrency group below, which serializes production deploys.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # wrangler requires Node >= 22.12; 22.x also gets native TS type-stripping,
+          # which scripts/openapi-pages.mjs needs to import lib/openapi.ts.
+          node-version: '22.x'
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run types:check
+
+      # prebuild regenerates the OpenAPI reference before `next build`.
+      - run: npm run build
+
+      # Both read the static export in `out/` directly — no server needed.
+      - run: npm run linkcheck
+
+      - run: npm run seocheck
+
+      - name: Upload the static export
+        uses: actions/upload-artifact@v4
+        with:
+          name: out
+          path: out/
+          if-no-files-found: error
+
+  # The one check branch protection requires. `if: always()` so it reports a
+  # red check (rather than a skipped one) when build fails or is cancelled.
+  ci-ok:
+    needs: [build]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail unless build succeeded
+        run: |
+          if [ "${{ needs.build.result }}" != "success" ]; then
+            echo "::error::build result was '${{ needs.build.result }}'"
+            exit 1
+          fi
+          echo "build succeeded"
+
+  deploy:
+    needs: [build]
+    # Only main deploys — a workflow_dispatch run against any other ref skips
+    # this job. The fixed-name group serializes every production deploy into
+    # one queue and never cancels one mid-flight.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    concurrency:
+      group: pl4m-docs-production
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: npm
+
+      # For the lockfile-pinned wrangler; the site itself is NOT rebuilt here.
+      - run: npm ci
+
+      - name: Download the static export from the build job
+        uses: actions/download-artifact@v4
+        with:
+          name: out
+          path: out
+
+      - name: Fail loudly if the Cloudflare secrets are missing
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          missing=0
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN repo secret is empty or not set"
+            missing=1
+          fi
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::CLOUDFLARE_ACCOUNT_ID repo secret is empty or not set"
+            missing=1
+          fi
+          exit "$missing"
+
+      # Deploy exactly what the build job built and checked. `npm run deploy`
+      # would rebuild first, so it is not used here.
+      - name: Deploy the pl4m-docs Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy
+
+      # The "Verifying a deploy" checklist from docs/deploy.md, plus the
+      # explicit no-noindex assertion. The last three hostnames are the other
+      # services on the zone that this Worker must never affect.
+      - name: Verify the deploy
+        run: |
+          set -u
+          fail=0
+          summary() { echo "$1" >> "$GITHUB_STEP_SUMMARY"; }
+          summary "## Post-deploy verification"
+          summary ""
+          summary "| check | expected | got | result |"
+          summary "|---|---|---|---|"
+
+          check_status() { # url expected label
+            got=$(curl -sI --retry 3 --retry-all-errors -o /dev/null -w '%{http_code}' "$1")
+            if [ "$got" = "$2" ]; then res="✅ pass"; else res="❌ FAIL"; fail=1; fi
+            summary "| $3 | $2 | $got | $res |"
+            echo "$3: expected $2, got $got ($res)"
+          }
+
+          check_status "https://docs.pl4m.com/" 200 "docs.pl4m.com/"
+          check_status "https://docs.pl4m.com/connect/claude" 200 "docs.pl4m.com/connect/claude"
+          check_status "https://docs.pl4m.com/nope" 404 "docs.pl4m.com/nope (404 page)"
+          check_status "https://docs.pl4m.com/llms.txt" 200 "docs.pl4m.com/llms.txt"
+          check_status "https://docs.pl4m.com/sitemap.xml" 200 "docs.pl4m.com/sitemap.xml"
+          check_status "https://docs.pl4m.com/og/image.png" 200 "docs.pl4m.com/og/image.png"
+
+          # The home page must carry the site name in its <title>
+          # (rendered as e.g. "What pl4m is — pl4m docs").
+          body=$(curl -s --retry 3 --retry-all-errors "https://docs.pl4m.com/")
+          if printf '%s' "$body" | grep -q '<title>[^<]*pl4m docs'; then
+            summary "| home page \`<title>\` | contains \`pl4m docs\` | found | ✅ pass |"
+            echo "home page title: found 'pl4m docs' (pass)"
+          else
+            summary "| home page \`<title>\` | contains \`pl4m docs\` | NOT FOUND | ❌ FAIL |"
+            echo "::error::home page <title> does not contain 'pl4m docs'"
+            fail=1
+          fi
+
+          # The site must stay fully indexable: no X-Robots-Tag noindex.
+          headers=$(curl -sI --retry 3 --retry-all-errors "https://docs.pl4m.com/")
+          if printf '%s' "$headers" | grep -qi 'x-robots-tag.*noindex'; then
+            summary "| \`X-Robots-Tag\` noindex | absent | PRESENT | ❌ FAIL |"
+            echo "::error::X-Robots-Tag noindex header found on docs.pl4m.com"
+            fail=1
+          else
+            summary "| \`X-Robots-Tag\` noindex | absent | absent | ✅ pass |"
+            echo "no X-Robots-Tag noindex header (pass)"
+          fi
+
+          # robots.txt must still name the sitemap.
+          robots=$(curl -s --retry 3 --retry-all-errors "https://docs.pl4m.com/robots.txt")
+          if printf '%s' "$robots" | grep -qi 'sitemap:.*sitemap\.xml'; then
+            summary "| robots.txt | names the sitemap | names it | ✅ pass |"
+            echo "robots.txt names the sitemap (pass)"
+          else
+            summary "| robots.txt | names the sitemap | DOES NOT | ❌ FAIL |"
+            echo "::error::robots.txt does not name the sitemap"
+            fail=1
+          fi
+
+          # The other hostnames on the zone, untouched. vault's documented
+          # baseline is 404 — that is its expected state, not a failure.
+          check_status "https://pl4m.com/" 200 "pl4m.com/ (untouched)"
+          check_status "https://app.pl4m.com/" 200 "app.pl4m.com/ (untouched)"
+          check_status "https://vault.pl4m.com/" 404 "vault.pl4m.com/ (baseline 404, untouched)"
+
+          summary ""
+          if [ "$fail" -eq 0 ]; then
+            summary "**All checks passed.**"
+            echo "All post-deploy checks passed."
+          else
+            summary "**One or more checks FAILED — see the table.**"
+            echo "::error::one or more post-deploy checks failed"
+          fi
+          exit "$fail"
