@@ -1,0 +1,68 @@
+---
+title: Custom domains
+description: Serve your site from a domain you own — one per workspace, on Pro and Team.
+---
+
+A **custom domain** puts your [site](/concepts/sites) on an address you own,
+such as `notes.example.com`, instead of `https://<handle>.pl4m.site/`. The
+artifacts you have mounted are served the same way; only the hostname changes.
+
+## Who gets one
+
+**Pro and Team, one domain per workspace.** Free and Standard have none. This is
+not a pool you spread across sites: it is exactly one. Behind it is a single
+number in your plan, `custom_domain.max`, which is `0` on Free and Standard and
+`1` on Pro and Team. [Plans and limits](/concepts/plans-and-limits) has the
+whole comparison.
+
+If a workspace's plan stops including the feature, an existing domain stops
+resolving on the next request — the entitlement is read every time, not once at
+setup.
+
+## What you can use
+
+The domain can be the **apex** of a domain you own (`example.com`) or a
+**subdomain** of it (`notes.example.com`).
+
+<Callout type="warn">
+  **There is no self-serve setup yet.** The dashboard has no screen for adding
+  a hostname, and the hostname routes are not part of the public API. The
+  feature itself is live — a domain that has been attached serves — but
+  attaching one is not yet something you can do yourself.
+</Callout>
+
+## Setting it up
+
+Your side of the setup is DNS: you make changes at whatever DNS host serves
+your domain. Two records are involved:
+
+1. **A CNAME** from your hostname to `cdn.pl4m.site`.
+2. **A TXT validation record** — a name and value pl4m provides while a
+   hostname is being set up. This is how pl4m confirms that the domain is
+   yours before it serves anything on it.
+
+<Callout type="warn">
+  **Set the CNAME to DNS-only, not proxied.** If your DNS is on Cloudflare, the
+  record has an orange-cloud toggle; turn it to grey. A proxied record sends
+  traffic down a path pl4m has not verified, and the domain will not work as
+  described here.
+</Callout>
+
+DNS changes and the certificate for your hostname can take a few minutes. The
+domain starts serving once it is active.
+
+### Apex domains need flattening or an ALIAS
+
+The DNS specification does not allow a CNAME at the zone apex, so for
+`example.com` itself a plain CNAME is not available. You need a DNS host that
+offers **CNAME flattening** or an **ALIAS** (sometimes `ANAME`) record, which
+answers like an address record while following a name. Cloudflare's flattening
+and Route 53's ALIAS both do. Not every DNS host does, so check before you
+choose the apex: if yours does not, use a subdomain such as `www.example.com`
+instead, where an ordinary CNAME works.
+
+## Related
+
+- [Sites](/concepts/sites) — handles, paths, and the one step that makes
+  something public.
+- [Plans and limits](/concepts/plans-and-limits) — which plans include a domain.

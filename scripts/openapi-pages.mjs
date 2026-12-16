@@ -1,8 +1,8 @@
 /**
  * Generate the API reference pages from the public document.
  *
- * One page per tag rather than per operation: the surface is 40 operations in
- * 9 groups, and a sidebar of 40 entries would bury the six pages of this site
+ * One page per tag rather than per operation: the surface is dozens of operations in
+ * a dozen groups, and a sidebar of 40 entries would bury the six pages of this site
  * that a person actually reads first. `openapi/public.config.mjs` carries the
  * group names and their one-liners.
  *

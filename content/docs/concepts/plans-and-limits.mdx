@@ -9,28 +9,37 @@ caller actually meets.
 
 ## The plans
 
-| | Free | Pro | Team |
-|---|---|---|---|
-| Price | **$0** | **$9**/mo, or **$6**/mo billed annually ($72 yearly) | Talk to sales |
-| Artifacts | 25 | unlimited\* | unlimited\* per member |
-| Version history | live version plus 1 previous | full\* | full\* |
-| Your own site | yes | yes | yes, plus a members-only org site |
-| Private sharing and links | yes | yes | yes |
-| Custom domains | — | coming soon | coming soon |
-| Analytics, checkout, conversions | — | coming soon | coming soon |
-| Member sections, admin controls, audit log | — | — | yes |
-| SSO (SAML / OIDC) and SCIM | — | — | coming soon |
-| Live dashboards on your data sources | — | — | coming soon |
+| | Free | Standard | Pro | Team |
+|---|---|---|---|---|
+| Price | **$0** | **$3**/mo, or **$30**/yr | **$9**/mo, or **$72**/yr | **Coming soon** |
+| Artifacts | 25 | unlimited\* | unlimited\* | unlimited\* |
+| Version history | live version plus 1 previous | last 10 | full\* | full\* |
+| Username and personal site | — | yes | yes | yes |
+| Org site (members-only) | — | — | — | yes |
+| [Custom domains](/concepts/custom-domains) | 0 | 0 | 1 per workspace | 1 per workspace |
+| Account storage | 1 GiB | 1 GiB | 100 GiB | 100 GiB |
+| Private sharing and general access | yes | yes | yes | yes |
+| Analytics, checkout, conversions | — | — | coming soon | coming soon |
+| Member sections, admin controls, audit log | — | — | — | yes |
+| SSO (SAML / OIDC) and SCIM | — | — | — | coming soon |
+| Live dashboards on your data sources | — | — | — | coming soon |
 
 \* Unlimited for normal personal and professional use, subject to the Fair Use
-Policy.
+Policy. Stored bytes count every version of every artifact.
 
-Team pricing depends on team size and needs, with annual contracts and
-invoicing available. [Talk to sales](https://pl4m.com/contact-sales).
+A **username and a personal site** start at Standard. On Free you can publish
+and share privately, but there is no handle to claim and nothing to
+[mount](/concepts/sites).
+
+**Team is coming soon.** Nobody can buy it yet, and it is self-serve only: there
+is no sales contact and no quote. The intended price is $25/mo per workspace
+with 5 accounts included ($20/mo billed annually), and additional accounts at
+$9/mo each — that is intent, not an offer. [pl4m.com/pricing](https://pl4m.com/pricing)
+is where it will be announced.
 
 ## Sizes
 
-These are the same on Free and Pro, and they are what a publish is checked
+These are the same on every plan, and they are what a publish is checked
 against. Megabytes below are decimal; the exact byte count is what the API
 reports and enforces.
 
@@ -49,12 +58,6 @@ reach, so a publish does not fail at a boundary your agent cannot see.
 Exceeding one is `QUOTA_EXCEEDED` for an allowance and `TOO_LARGE` or
 `TOO_MANY_FILES` for a size, both carrying what the limit was.
 
-<Callout type="warn">
-  **TODO — Team's limits are not published.** The limits above are Free's and
-  Pro's. Team is "higher limits, a custom agreement"; what the numbers are is
-  part of that agreement.
-</Callout>
-
 ## Reading your own
 
 `GET /v1/quota` returns the limits of your owner's plan and what you are
@@ -69,6 +72,6 @@ See [the API reference](/api/audit).
 
 | | |
 |---|---|
-| **Artifact allowance** (Free) | a publish that would create the 26th artifact is `QUOTA_EXCEEDED`. Publishing a new *version* of an existing artifact is unaffected |
+| **Artifact allowance** (Free only) | a publish that would create the 26th artifact is `QUOTA_EXCEEDED`. Publishing a new *version* of an existing artifact is unaffected |
 | **Version retention** | older versions beyond what the plan keeps are removed. The live version and the number of previous ones the plan allows are kept |
 | **Publish rate** | `RATE_LIMITED`. Wait — nothing retries for you, deliberately, because a silent retry turns one rate-limited publish into several |

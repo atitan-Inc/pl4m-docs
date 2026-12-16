@@ -62,10 +62,25 @@ export const exclude = [
       "`pl4m site open`.",
   },
   {
+    path: "/v1/artifacts/by-code/*/frame-token",
+    reason:
+      "Mints the token the /a/<code> app view frames artifact content with. " +
+      "Same category as the two above: the documented ways to get an openable " +
+      "URL are get_preview_url and get_site_url, and the URL format is not a " +
+      "contract.",
+  },
+  {
     path: "/v1/link-tokens/redeem",
     reason:
       "Unauthenticated, and part of how a share link opens in a browser. A " +
       "caller follows the link; it does not call this.",
+  },
+  {
+    path: "/v1/link-tokens/resolve",
+    reason:
+      "Unauthenticated, and how a retired /l/ link finds the /a/<code> it now " +
+      "forwards to. Same reason as redeem: a caller follows the link; it does " +
+      "not call this.",
   },
 
   // --- the dashboard's own endpoints ------------------------------------
@@ -82,6 +97,13 @@ export const exclude = [
     reason:
       "Runs once, inside the dashboard's sign-in, to attach invites that were " +
       "addressed to an email before the account existed. Nothing else calls it.",
+  },
+  {
+    path: "/v1/signup",
+    reason:
+      "Creates a new session's personal account, once, behind a Turnstile " +
+      "check inside the dashboard's sign-in — like /v1/invites/claim. No " +
+      "documented flow reaches it with an API credential.",
   },
   {
     path: "/v1/artifacts/by-code/*",
@@ -111,15 +133,35 @@ export const exclude = [
     path: "/v1/versions/*/finalize",
     reason: "Phase 3 of the three-phase upload. In flux.",
   },
+  {
+    path: "/v1/versions/*/abort",
+    reason:
+      "Abandons a pending version from the same three-phase upload. In flux " +
+      "with the other two phases.",
+  },
 
-  // --- a feature that is switched off ------------------------------------
+  // --- in flux / not yet documented ---------------------------------------
+  {
+    path: "/v1/artifacts/*/db-settings",
+    reason:
+      "Reads and writes an artifact's database settings, a feature nothing in " +
+      "these docs documents yet. Withheld until it is a documented surface.",
+  },
+
+  // --- custom domains: live, but not part of this reference --------------
+  //
+  // Custom domains are on for Pro and Team (one per workspace). These routes
+  // stay withheld because there is no supported self-serve surface for
+  // managing a hostname yet — the dashboard has no screen for it either —
+  // not because the feature is off. Whether they become part of the public
+  // reference is a product decision, not a docs one.
   {
     path: "/v1/sites/hostnames",
     reason:
-      "Custom domains are not enabled: the per-plan limit is 0 on every plan, so " +
-      "every add refuses with QUOTA_EXCEEDED before the hostname is looked at. " +
-      "Documenting an endpoint that cannot succeed would read as a feature. " +
-      "Plans and limits says 'coming soon' instead.",
+      "Custom domains are live on Pro and Team, but there is no supported " +
+      "self-serve way to manage a hostname yet; the add/list routes are " +
+      "withheld until there is a supported API surface. Concepts > Custom " +
+      "domains documents the feature.",
   },
   {
     path: "/v1/sites/hostnames/*",
@@ -192,7 +234,7 @@ export const tags = [
   },
   {
     name: "link-tokens",
-    description: "Unlisted links to one artifact, shown once and revocable.",
+    description: "Share links minted before links were retired: list them, and mark a token revoked. Old /l/ links forward to /a/<code> and follow the artifact's general-access setting, not the token's state. Nothing mints a new one.",
   },
   {
     name: "sites",
@@ -211,5 +253,17 @@ export const tags = [
     name: "audit",
     "x-displayName": "Quota and audit",
     description: "Plan limits and current usage, and the owner's audit log.",
+  },
+  {
+    name: "billing",
+    description: "What an account is on, and the hosted Checkout and Customer Portal sessions to change it.",
+  },
+  {
+    name: "abuse",
+    description: "Report an artifact or a page.",
+  },
+  {
+    name: "notifications",
+    description: "Stop share-notification emails to one address.",
   },
 ];

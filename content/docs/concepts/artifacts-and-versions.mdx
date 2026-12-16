@@ -4,11 +4,11 @@ description: What an artifact is, what a version is, and which one is live.
 ---
 
 An **artifact** is one thing you published: a page, a tool, an app. It has an
-id, a title, an owner, and a short **code** that is its hostname label — the live
-URL is `https://<code>.pl4m.site/`. The code is permanent, unique, and not a
+id, a title, an owner, and a short **code** — the artifact's address is
+`https://app.pl4m.com/a/<code>`. The code is permanent, unique, and not a
 secret: every request to it is still authorised, so a guessed code buys a 403. It
-stands in for the artifact's id in the host, which was 36 characters of noise in
-every share and every screenshot.
+stands in for the artifact's id in the address, which was 36 characters of noise
+in every share and every screenshot.
 
 A **version** is one publish. Every publish of the same artifact makes a new
 version, numbered from 1, and the old ones stay. One version is **live** — the

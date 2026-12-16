@@ -1,6 +1,102 @@
 {
   "components": {
     "schemas": {
+      "AbortVersionRequest": {
+        "additionalProperties": false,
+        "description": "Give a reservation back (M18).\n\n`upload_id` is optional because abort has to work for a client that never\ngot one -- an `inline` or `direct` publish -- and for one that lost it. A\nmultipart upload abandoned with no id is reclaimed by the lifecycle rule on\nthe staging prefix instead, which is the decision's step 4 and the reason\nthere is no reaper job for it.",
+        "properties": {
+          "upload_id": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upload Id"
+          }
+        },
+        "title": "AbortVersionRequest",
+        "type": "object"
+      },
+      "AbuseReportReason": {
+        "description": "Why somebody is reporting a page.\n\nMirrors `abuse_reports_reason_known` in SQL, which is authoritative --\n`tests/test_models.py` asserts the two agree, the same as every other enum\nin this package.\n\nFive values, and the fifth is `other` because a form that forces a\nstranger to classify somebody else's phishing page into four categories is\na form that collects the wrong category. `details` is where the actual\nreport is.",
+        "enum": [
+          "phishing",
+          "malware",
+          "spam",
+          "copyright",
+          "other"
+        ],
+        "title": "AbuseReportReason",
+        "type": "string"
+      },
+      "AbuseReportRequest": {
+        "additionalProperties": false,
+        "description": "One report, from `app.pl4m.com/report`.\n\nWorks signed out, so there is deliberately no reporter field: an address\ncollected here would be a personal detail with no purpose, because\n`one-link-model.md` defers notification entirely (\"No outbound\nnotification in M19\"). A signed-in reporter is taken from their\ncredential, not from the body.",
+        "properties": {
+          "details": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the reporter saw. Free text, never rendered as HTML anywhere. A NUL byte is refused -- Postgres `text` cannot hold one.",
+            "title": "Details"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/AbuseReportReason"
+          },
+          "turnstile_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A Turnstile token. Required when Turnstile is configured; omit it on a laptop, where no secret is set and the check is skipped.",
+            "title": "Turnstile Token"
+          },
+          "url": {
+            "description": "The page being reported. Any URL is accepted, including one that names nothing on this platform -- a report about a URL that resolves to nothing is still a report, and a parse failure is itself something an operator wants to see.",
+            "format": "uri",
+            "maxLength": 2083,
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "reason"
+        ],
+        "title": "AbuseReportRequest",
+        "type": "object"
+      },
+      "AbuseReportResponse": {
+        "additionalProperties": false,
+        "description": "The id, and nothing else.\n\nNot whether the URL resolved, not the artifact, not the owner. See the\nmodule header.",
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "AbuseReportResponse",
+        "type": "object"
+      },
       "AddSiteHostnameRequest": {
         "additionalProperties": false,
         "description": "Point a hostname you own at this site.\n\nOne field and no `is_primary`. The **first** hostname a site gets becomes\nits primary automatically, because a site with hostnames and no canonical\none is a state with no use; after that, promoting one is\n`POST /v1/sites/hostnames/{id}/primary`, which is a different decision\ntaken at a different time and should not be a flag on a create.",
@@ -183,6 +279,57 @@
         "title": "ArtifactAccess",
         "type": "string"
       },
+      "ArtifactAccessState": {
+        "description": "`public.artifact_access_state` \u2014 who the owner has let in (M2a).\n\nDerived in SQL by `hosty_artifact_access_state()` from the four\nconfigured inputs \u2014 `shares` rows, the general-access row, the owner\nswitch and `site_routes` \u2014 and carried by the list and get routes so the\nexplorer can draw its dot. **Display-only, never an access check**:\n`can_read_artifact()` stays the only answer to whether a request may\nread (invariant 2), and the two deliberately disagree when an\nentitlement mutes a configured link. Widest audience wins, so the order\nhere is the precedence.",
+        "enum": [
+          "private",
+          "people",
+          "link",
+          "public_on_site"
+        ],
+        "title": "ArtifactAccessState",
+        "type": "string"
+      },
+      "ArtifactDbSettingsResponse": {
+        "additionalProperties": false,
+        "description": "What the artifact's store currently allows.",
+        "properties": {
+          "effective_write_level": {
+            "description": "What is in force right now: the stored value clamped by general access and by the account's `db.anon_writes`.\n\n**It differs from `write_level` whenever the artifact is Restricted and the setting is `link`**, because a signed-out visitor cannot open the page at all \u2014 so `link` means `viewers` there. Widening access restores the stored value with no write, which is why the two are reported separately rather than one being folded into the other.",
+            "enum": [
+              "owner",
+              "editors",
+              "viewers",
+              "link"
+            ],
+            "title": "Effective Write Level",
+            "type": "string"
+          },
+          "storage_enabled": {
+            "description": "Whether this artifact has a store at all. False when the owner's `db.enabled` entitlement is off \u2014 an unconfirmed address or an anonymous sign-in \u2014 in which case the level above is inert.",
+            "title": "Storage Enabled",
+            "type": "boolean"
+          },
+          "write_level": {
+            "description": "The owner's STATED intent, stored as written. Never mutated by a change to the artifact's access. `editors` until somebody sets it.",
+            "enum": [
+              "owner",
+              "editors",
+              "viewers",
+              "link"
+            ],
+            "title": "Write Level",
+            "type": "string"
+          }
+        },
+        "required": [
+          "write_level",
+          "effective_write_level",
+          "storage_enabled"
+        ],
+        "title": "ArtifactDbSettingsResponse",
+        "type": "object"
+      },
       "ArtifactFile": {
         "additionalProperties": false,
         "description": "One file of a version, sent inline.\n\n`path` is relative to the artifact root and must stay inside it: no\nleading `/`, no `..`, no backslashes. A `vite` artifact needs an\n`index.html` at the root (`NO_INDEX_HTML`) and should be built with\n`base: './'` so it works under any prefix (`ABSOLUTE_ASSET_PATH`).",
@@ -260,11 +407,19 @@
             "$ref": "#/components/schemas/ArtifactAccess",
             "description": "How the caller reaches this artifact: `member` of its owner, or a `user_share` or `org_share` naming them. A grantee gets a reduced response \u2014 no `created_by`, and `version_count` counts only what they may see \u2014 and `GET /v1/artifacts/{id}/shares`, `.../link-tokens` and `.../versions` answer `NOT_FOUND` for them, because those are the owner's view of the artifact."
           },
+          "access_state": {
+            "$ref": "#/components/schemas/ArtifactAccessState",
+            "description": "Who the OWNER has let in, as configured (M2a): `private`, `people` (named shares or pending invites), `link` ('Anyone with the link', while the account's switch allows it), or `public_on_site` (mounted on a public site). Computed in SQL by `hosty_artifact_access_state()` from the artifact alone, so a share grantee sees the owner's state, not a state computed from their own access.\n\n**Display-only \u2014 never an access check.** It is the explorer dot and nothing else: `can_read_artifact()` remains the only answer to whether a request may read, and the two can disagree (an entitlement can mute a configured link without moving this label)."
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/Capabilities",
+            "description": "What the CALLER may do with this artifact. The dashboard renders from this and nothing else."
+          },
           "code": {
             "description": "The artifact's content-host label: `<code>.pl4m.site`. Immutable, unique, and **not a secret** - every request to it is still authorised by a viewer token and `can_read_artifact()`, so a guessed code buys a 403. It replaces the artifact UUID in the host, which was 36 octets of noise in every share and every screenshot.",
-            "maxLength": 12,
+            "maxLength": 16,
             "minLength": 10,
-            "pattern": "^[0-9a-hjkmnp-tv-z]{10,12}$",
+            "pattern": "^[0-9a-hjkmnp-tv-z]{10,16}$",
             "title": "Code",
             "type": "string"
           },
@@ -297,6 +452,24 @@
             ],
             "description": "One-paragraph summary. Shown in the built-in site index and used as the OG description fallback.",
             "title": "Description"
+          },
+          "editor_role_plan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The display name of the cheapest plan that HAS the editor role, for a client to name when `may_grant_edit` is false -- the Share dialog greys `Editor` out and badges it with this.\n\nDerived from data, never from a tier name in code: the cheapest actively priced plan whose `share.editor_role` entitlement is true (`hosty_cheapest_tier_with_entitlement`). Price is the ordering because `public.tiers` deliberately has no rank.\n\n**Null is a normal answer and means \"name no plan\"** -- a deployment with no active prices has nothing to sell, and a client should say something plan-agnostic rather than guess. It is also null-ish in the uninteresting case: when `may_grant_edit` is true there is nothing to upsell, though the field is still populated so a client need not ask twice if the account is downgraded under it.",
+            "title": "Editor Role Plan"
+          },
+          "editors_may_share": {
+            "default": true,
+            "description": "May somebody granted `edit` on this artifact share it with other people? Default true, which is what `one-link-model.md` describes: \"Editors can share and invite; the owner can turn that off per artifact, as in Docs.\" Only a member of the owning account may change it. Turning it off stops NEW grants and evicts nobody -- taking a grant back is separate, and is always available.",
+            "title": "Editors May Share",
+            "type": "boolean"
           },
           "id": {
             "format": "uuid",
@@ -332,10 +505,33 @@
             "description": "Human-facing number of the live version.",
             "title": "Live Version Seq"
           },
+          "may_grant_edit": {
+            "default": false,
+            "description": "May a share on this artifact grant `edit`? The `share.editor_role` entitlement of the OWNING account, answered here so a client does not have to provoke a 402 to find out. Pro and Team: a free account has no editor role at all. What an editor may then DO is `capabilities`, not this field -- rename, set-live, Site and Delete are the owning account's whatever the plan, until `collab.*` says otherwise.\n\nA grantee sees it for the same reason they see `editors_may_share` -- an editor sharing onwards needs to know which permissions the dialog may offer. It says nothing else about the owner's account.",
+            "title": "May Grant Edit",
+            "type": "boolean"
+          },
           "owner_id": {
             "format": "uuid",
             "title": "Owner Id",
             "type": "string"
+          },
+          "share_permission": {
+            "anyOf": [
+              {
+                "enum": [
+                  "view",
+                  "comment",
+                  "edit"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a share grants the caller: `view`, `comment` or `edit`. Null for a `member` of the owner, who is not reached by a share at all.\n\n**It is what the app view's top bar is built from** (M19c): an editor and a commenter get different controls, and `access` alone cannot tell them apart. Reading is common to all three -- `can_read_artifact` does not look at this column -- so the role decides what the app OFFERS and never whether the bytes are readable.",
+            "title": "Share Permission"
           },
           "slug": {
             "anyOf": [
@@ -359,19 +555,13 @@
             ],
             "title": "Title"
           },
-          "toolbar_enabled": {
-            "default": true,
-            "description": "Whether the pl4m button may appear on this artifact's pages. Default true. It is shown to owners and editors; on a public page it waits for phase 3's comments. A site has the same switch, and off on either hides it.",
-            "title": "Toolbar Enabled",
-            "type": "boolean"
-          },
           "updated_at": {
             "format": "date-time",
             "title": "Updated At",
             "type": "string"
           },
           "url": {
-            "description": "Canonical content URL of the live version (`https://<code>.pl4m.site/`; locally `http://<code>.localhost:8788/`). Private by default: a viewer needs a viewer token, a share or a link token.",
+            "description": "**The artifact's one link**: `<app origin>/a/<code>` (M19c). The address for a PERSON -- the artifact's page in the app, with the bytes framed inside pl4m's own chrome and Share, versions and Report around them.\n\nStill private by default, and the link being permanent is not a widening: who may open it is re-decided on every request by `can_read_artifact`, so a link somebody already has stops working the moment access is taken away. `code` is the live host label for a caller that needs the raw bytes.",
             "title": "Url",
             "type": "string"
           },
@@ -386,7 +576,9 @@
           "id",
           "owner_id",
           "kind",
+          "capabilities",
           "version_count",
+          "access_state",
           "access",
           "code",
           "created_at",
@@ -407,9 +599,15 @@
           "version.release",
           "version.rollback",
           "version.reap",
+          "version.abort",
           "storage.reap",
           "share.grant",
           "share.revoke",
+          "share.migrated_to_general_access",
+          "share.permission_downgraded",
+          "artifact_db.write_level_set",
+          "artifact_db.tombstoned",
+          "artifact_db.swept",
           "link_token.create",
           "link_token.revoke",
           "api_token.create",
@@ -434,6 +632,12 @@
           "oauth.reap",
           "link_token.redeem",
           "owner.handle_change",
+          "owner.tier_change",
+          "owner.general_access",
+          "owner.handle_hold",
+          "owner.handle_restore",
+          "entitlement.override_set",
+          "entitlement.override_clear",
           "site.route_mount",
           "site.route_unmount",
           "site.route_move",
@@ -443,7 +647,13 @@
           "site.hostname_add",
           "site.hostname_remove",
           "site.hostname_primary",
-          "site.update"
+          "site.update",
+          "abuse.scan_verdict",
+          "abuse.takedown",
+          "abuse.takedown_lift",
+          "abuse.report",
+          "owner.suspend",
+          "owner.unsuspend"
         ],
         "title": "AuditAction",
         "type": "string"
@@ -620,10 +830,264 @@
           "site",
           "site_route",
           "site_redirect",
-          "site_hostname"
+          "site_hostname",
+          "scan_verdict",
+          "takedown",
+          "abuse_report"
         ],
         "title": "AuditTargetType",
         "type": "string"
+      },
+      "BillingPlan": {
+        "additionalProperties": false,
+        "description": "One purchasable plan, from `billing_prices` joined to `tiers`.",
+        "properties": {
+          "amount": {
+            "description": "The price in the currency's smallest unit (cents for USD).",
+            "title": "Amount",
+            "type": "integer"
+          },
+          "currency": {
+            "description": "Lower-case ISO 4217, e.g. `usd`.",
+            "title": "Currency",
+            "type": "string"
+          },
+          "display_name": {
+            "description": "The TIER's display name, from `public.tiers`.",
+            "title": "Display Name",
+            "type": "string"
+          },
+          "interval": {
+            "description": "`month` or `year`.",
+            "title": "Interval",
+            "type": "string"
+          },
+          "is_upgrade": {
+            "description": "Whether buying this would move the account UP, from `hosty_billing_plan_is_upgrade`: its effective tier costs less per year than this plan's tier does. False for a plan the account is already on or better than, and false for an unconfirmed address -- so a client must not start a Checkout when this is false.",
+            "title": "Is Upgrade",
+            "type": "boolean"
+          },
+          "key": {
+            "description": "Pass this as `plan` to `POST /v1/billing/checkout`.",
+            "title": "Key",
+            "type": "string"
+          },
+          "tier": {
+            "description": "The tier key this plan sells. Here so a client can match a plan it was ASKED for -- `/login?plan=<tier>&billing=<period>` off the marketing site -- against what is on offer, instead of guessing how `key` is spelled. Not unique: monthly and annual sell one tier.",
+            "examples": [
+              "pro"
+            ],
+            "title": "Tier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "display_name",
+          "interval",
+          "amount",
+          "currency",
+          "tier",
+          "is_upgrade"
+        ],
+        "title": "BillingPlan",
+        "type": "object"
+      },
+      "BillingState": {
+        "additionalProperties": false,
+        "description": "What this account is on, and what it could be on.\n\nRead from Postgres on every request and never from client state: the tier\nhere is `hosty_effective_tier()`, which is the same answer\n`entitlement()` judges by -- so this page cannot say \"Pro\" about an\naccount the API is refusing.",
+        "properties": {
+          "cancel_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the subscription ends, when it is ending -- Stripe's `cancel_at` if it resolved one, otherwise the period end. Null when nothing is scheduled. Not always the period end: `max_period_end` and an explicit date both land here.",
+            "title": "Cancel At"
+          },
+          "cancel_at_period_end": {
+            "default": false,
+            "description": "Whether this subscription will END rather than renew. True for either of Stripe's two spellings -- the deprecated `cancel_at_period_end` boolean, and the `cancel_at` timestamp a flexible-billing Portal cancel sets instead of it. The name is Stripe's older vocabulary, kept because it is the question a client asks; `cancel_at` carries the date.",
+            "title": "Cancel At Period End",
+            "type": "boolean"
+          },
+          "current_period_end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the current period ends. From the subscription ITEM, which is where Stripe moved it in API version 2025-03-31.basil.",
+            "title": "Current Period End"
+          },
+          "grace_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When a failed payment's grace window closes. Non-null means the account is still on its paid tier while Stripe retries.",
+            "title": "Grace Until"
+          },
+          "has_billing_account": {
+            "description": "Whether this owner has a Stripe customer, which is what decides between offering Upgrade and offering Manage billing. An account put on a paid tier by an administrator has none, and billing leaves it alone.",
+            "title": "Has Billing Account",
+            "type": "boolean"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/BillingPlan"
+            },
+            "title": "Plans",
+            "type": "array"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest Stripe subscription's status, verbatim, or null when there is none. Reported for a person to read and for support; nothing decides anything from it -- the mapping to a tier happens in SQL.",
+            "title": "Status"
+          },
+          "tier": {
+            "description": "The EFFECTIVE tier key, which is what gates read.",
+            "title": "Tier",
+            "type": "string"
+          },
+          "tier_display_name": {
+            "title": "Tier Display Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tier",
+          "tier_display_name",
+          "has_billing_account",
+          "plans"
+        ],
+        "title": "BillingState",
+        "type": "object"
+      },
+      "Capabilities": {
+        "additionalProperties": false,
+        "description": "Every action a viewer may take on this artifact, decided by the server.\n\n**The dashboard renders a control if and only if its capability is\ntrue**, and every write route enforces through the same function\n(`public.artifact_capabilities`). Before this the answer lived in three\nplaces and they disagreed -- a plain org member was offered general\naccess that the API refuses.\n\nThe field order is the contract: `data/capabilities.py` derives the name\nlist from it, so a capability added to SQL and not to this model is a\nvalidation error at the boundary rather than a control nobody can see.",
+        "properties": {
+          "change_db_write_level": {
+            "description": "May set who WRITES this artifact's shared data (M22a). The same door as general access, because the level is clamped BY general access: anyone who may widen the artifact's audience can already widen what this setting means.",
+            "title": "Change Db Write Level",
+            "type": "boolean"
+          },
+          "change_general_access": {
+            "description": "May set 'Anyone with the link'. Owner and admin only.",
+            "title": "Change General Access",
+            "type": "boolean"
+          },
+          "comment": {
+            "description": "May comment (phase 3; the gate exists now).",
+            "title": "Comment",
+            "type": "boolean"
+          },
+          "delete": {
+            "description": "May delete it. Owner and admin always; a member only its own.",
+            "title": "Delete",
+            "type": "boolean"
+          },
+          "mount_site": {
+            "description": "May mount it on the owner's site.",
+            "title": "Mount Site",
+            "type": "boolean"
+          },
+          "preview_version": {
+            "description": "May open a version that is not live.",
+            "title": "Preview Version",
+            "type": "boolean"
+          },
+          "publish_version": {
+            "description": "May add a version to this artifact -- reserve, upload, finalize, abort, and `POST /v1/publish` aimed at an existing `artifact_id`. A member, any role, which is exactly the membership door those five routes used to check `ARTIFACT_PUBLISH` behind. **CREATING an artifact is not this**: it names no artifact, so it stays an owner-scoped check.",
+            "title": "Publish Version",
+            "type": "boolean"
+          },
+          "rename": {
+            "description": "May change the title.",
+            "title": "Rename",
+            "type": "boolean"
+          },
+          "report": {
+            "description": "May report it. Anyone, signed out included.",
+            "title": "Report",
+            "type": "boolean"
+          },
+          "set_live": {
+            "description": "May move the live pointer -- release and rollback. The one rule that is plan-dependent today: a member always may, and an editor may when `collab.editor_can_set_live` says so (false on every tier for now).",
+            "title": "Set Live",
+            "type": "boolean"
+          },
+          "share": {
+            "description": "May open sharing. Whether an EDITOR's onward grant is accepted is a separate, per-artifact switch enforced at the write.",
+            "title": "Share",
+            "type": "boolean"
+          },
+          "view": {
+            "description": "May read the artifact at all.",
+            "title": "View",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "view",
+          "comment",
+          "rename",
+          "preview_version",
+          "mount_site",
+          "publish_version",
+          "set_live",
+          "share",
+          "change_general_access",
+          "change_db_write_level",
+          "report",
+          "delete"
+        ],
+        "title": "Capabilities",
+        "type": "object"
+      },
+      "CheckoutRequest": {
+        "additionalProperties": false,
+        "description": "Start a hosted Checkout Session.",
+        "properties": {
+          "plan": {
+            "description": "Which plan to buy, as a `key` from `GET /v1/billing`'s `plans`. Never a Stripe price id: a client that could name a price could name one this deployment did not create.",
+            "examples": [
+              "pro_monthly"
+            ],
+            "maxLength": 40,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Plan",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan"
+        ],
+        "title": "CheckoutRequest",
+        "type": "object"
       },
       "ClaimHandleRequest": {
         "additionalProperties": false,
@@ -874,85 +1338,6 @@
         "title": "CreateArtifactRequest",
         "type": "object"
       },
-      "CreateLinkTokenRequest": {
-        "additionalProperties": false,
-        "description": "Mint a share link for an artifact.",
-        "properties": {
-          "expires_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Absent means it lasts until revoked.",
-            "title": "Expires At"
-          },
-          "label": {
-            "anyOf": [
-              {
-                "maxLength": 100,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "For the owner's own bookkeeping.",
-            "title": "Label"
-          },
-          "path": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Where inside the artifact a recipient lands, e.g. `/about`, so you can share the About page rather than `/` (`url-scheme.md` \u00a73). Validated exactly like a viewer token's `path`.",
-            "title": "Path"
-          }
-        },
-        "title": "CreateLinkTokenRequest",
-        "type": "object"
-      },
-      "CreateLinkTokenResponse": {
-        "additionalProperties": false,
-        "description": "Creation response \u2014 the only time the plaintext token is returned.",
-        "properties": {
-          "link_token": {
-            "$ref": "#/components/schemas/LinkTokenResponse"
-          },
-          "ok": {
-            "const": true,
-            "default": true,
-            "title": "Ok",
-            "type": "boolean"
-          },
-          "token": {
-            "description": "Shown once. Only its sha256 hash is stored; pl4m cannot show it again.",
-            "minLength": 32,
-            "title": "Token",
-            "type": "string"
-          },
-          "url": {
-            "description": "The shareable link, on the APP origin, with the token in the URL **fragment** (`/l/<slug>#<token>`) so it is never sent to a server and so never reaches an access log or a `Referer`.\n\nThe slug is **cosmetic**: derived from the title so a recipient can see what they are about to open, never trusted and never used for a lookup. The credential is the fragment. `/l#<token>` without a slug is still honoured, which is what every link minted before M9 looks like.\n\n`?t=` on the content host carries a *viewer* token instead, which only this service mints: a recipient opens this URL and the page exchanges the link token for one, then hands the whole tab to the content origin.",
-            "title": "Url",
-            "type": "string"
-          }
-        },
-        "required": [
-          "link_token",
-          "token",
-          "url"
-        ],
-        "title": "CreateLinkTokenResponse",
-        "type": "object"
-      },
       "CreateOwnerRequest": {
         "additionalProperties": false,
         "description": "Create an org. The caller becomes its first `owner`.\n\nThere is no field for who the first owner is, and that is not an\nomission: an org created with somebody else as its owner would be one the\ncreator cannot administer, and \"an org must always keep at least one\nowner\" means they could not fix it afterwards either.",
@@ -982,7 +1367,7 @@
                 "type": "null"
               }
             ],
-            "description": "Reserved for the phase 3 public root at `<handle>.pl4m.site`, so it is claimed per owner from day 1. Globally unique. May not be a reserved label, and may not have an artifact code's shape (10-12 characters including a digit) -- the two share one namespace, because they share one set of hosts.",
+            "description": "Reserved for the phase 3 public root at `<handle>.pl4m.site`, so it is claimed per owner from day 1. Globally unique. May not be a reserved label, and may not have an artifact code's shape (10-16 characters including a digit) -- the two share one namespace, because they share one set of hosts.",
             "title": "Handle"
           }
         },
@@ -1031,6 +1416,19 @@
             ],
             "title": "Grantee User Id"
           },
+          "message": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An optional plain-text note, included in the notification email. At most 500 characters. It is escaped when rendered, is never interpreted as markup, and is dropped if no email is sent -- check `notified` in the response.",
+            "title": "Message"
+          },
           "owner_id": {
             "anyOf": [
               {
@@ -1043,6 +1441,23 @@
             ],
             "description": "Optional assertion that the artifact belongs to this owner. The artifact already determines its owner, so this only ever confirms it; a mismatch returns `FORBIDDEN`. Which of your owners to act as. Defaults to your personal owner. Checked against your memberships before use: an owner you do not belong to returns `FORBIDDEN`, and a personal API token may only act as the owner it was minted for.",
             "title": "Owner Id"
+          },
+          "permission": {
+            "anyOf": [
+              {
+                "enum": [
+                  "view",
+                  "comment",
+                  "edit"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What this grant lets the person DO, not whether they may read: reading is common to all three and `can_read_artifact` never looks at this column. `view` reads; `comment` will also comment, when comments ship in phase 3; `edit` may also share this artifact onwards, unless the owner has turned `editors_may_share` off on it. Defaults to `view`, which is what every share created before M19c is. Absent means `view`.",
+            "title": "Permission"
           }
         },
         "title": "CreateShareRequest",
@@ -1062,7 +1477,7 @@
                 "type": "null"
               }
             ],
-            "description": "Lets the service reject `TOO_LARGE` early.",
+            "description": "How many bytes the client is about to send. Two jobs: it lets the service refuse `TOO_LARGE` and `QUOTA_EXCEEDED` before the transfer, and it is the content length SIGNED into a presigned upload -- so a direct upload needs it and a request without it is given an `inline` target instead. It is a claim either way: `finalize` HEADs the object and enforces every limit again against what really arrived.",
             "title": "Expected Bytes"
           },
           "expected_files": {
@@ -1111,6 +1526,11 @@
         "additionalProperties": false,
         "description": "Where to upload the bytes for a reserved version.",
         "properties": {
+          "abort_url": {
+            "description": "`POST` here to give the reservation back: the staged bytes and any open multipart upload are discarded and the `pending` row is deleted, freeing one of the owner's in-flight slots immediately instead of in an hour.",
+            "title": "Abort Url",
+            "type": "string"
+          },
           "artifact_id": {
             "format": "uuid",
             "title": "Artifact Id",
@@ -1149,10 +1569,9 @@
             "title": "Status",
             "type": "string"
           },
-          "upload_url": {
-            "description": "`PUT {upload_url}` with the archive as the raw body, once. The service validates it, unpacks it and writes to R2; clients never talk to R2 directly. A single HTML or JSX file may be sent as the body instead of an archive.",
-            "title": "Upload Url",
-            "type": "string"
+          "upload": {
+            "$ref": "#/components/schemas/UploadTarget",
+            "description": "Where to send the bytes: one presigned PUT, a presigned part per chunk, or the write service's own endpoint. **Replaced the old `upload_url` string in M18** rather than sitting next to it -- two ways to say where the bytes go is two things a client can believe, and the one it picks would be the one that is wrong.\n\nOne archive (or one single file) per publish either way. There are still no per-file uploads: a 2,000-file `dist/` would be 2,000 requests."
           },
           "version_id": {
             "format": "uuid",
@@ -1164,9 +1583,10 @@
           "artifact_id",
           "version_id",
           "seq",
-          "upload_url",
+          "upload",
           "max_upload_bytes",
           "finalize_url",
+          "abort_url",
           "expires_at"
         ],
         "title": "CreateVersionResponse",
@@ -1272,6 +1692,7 @@
           "CLAUDE_API_CALL",
           "QUOTA_EXCEEDED",
           "RATE_LIMITED",
+          "ARTIFACT_STORAGE",
           "VALIDATION_ERROR",
           "UNAUTHORIZED",
           "FORBIDDEN",
@@ -1280,12 +1701,15 @@
           "INVALID_STATE",
           "UPLOAD_INCOMPLETE",
           "NOT_IMPLEMENTED",
+          "METHOD_NOT_ALLOWED",
           "INTERNAL_ERROR",
           "ARCHIVE_INVALID",
           "UNSAFE_ARCHIVE_ENTRY",
           "NO_DEFAULT_EXPORT",
           "SKIPPED_FILES",
-          "MOUNT_CHECK_INCOMPLETE"
+          "MOUNT_CHECK_INCOMPLETE",
+          "EMAIL_UNVERIFIED",
+          "ACCOUNT_REQUIRED"
         ],
         "title": "ErrorCode",
         "type": "string"
@@ -1410,6 +1834,23 @@
         "additionalProperties": false,
         "description": "Phase 3: validate, build, mark `ready`, maybe release.",
         "properties": {
+          "parts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/UploadedPart"
+                },
+                "maxItems": 10000,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The parts that were uploaded, for a `multipart` publish. The service assembles them before it reads the object back.\n\nEchoed by the client rather than stored on the version, and that is safe for a reason worth stating: an upload id is a handle to a server-side resource scoped to one object key, and the key is derived from the version id the service reserved. A client cannot aim it at another version, and the store refuses an id that does not belong to the key. Nothing here is a claim about the BYTES -- those are read back and validated whatever this says.",
+            "title": "Parts"
+          },
           "release": {
             "anyOf": [
               {
@@ -1421,9 +1862,110 @@
             ],
             "description": "Free owners always release and may not pass `false`. Pro owners default to a draft; pass `true` to go live immediately.",
             "title": "Release"
+          },
+          "upload_id": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The `upload_id` from a `multipart` target, echoed back. Required with `parts`.",
+            "title": "Upload Id"
           }
         },
         "title": "FinalizeVersionRequest",
+        "type": "object"
+      },
+      "FrameTokenResponse": {
+        "additionalProperties": false,
+        "description": "What `app.pl4m.com/a/<code>` needs to build its frame's `src`.\n\nDeliberately the same four fields the proxy Worker's\n`app.pl4m.com/a-token/<code>` returns, in the same spellings, so the SPA\nhas one shape whichever answered -- the difference between them is a\ndeployment concern and must not be a branch in the client.",
+        "properties": {
+          "banner_unverified": {
+            "description": "Whether the top bar should warn that this artifact's owner has not confirmed their email address (`one-link-model.md`: *\"Unverified account. Be careful entering any information.\"*).\n\n**Resolved here, not derived by the client**, because it is `entitlement(owner, 'banner.unverified')` and no code outside SQL may compare against a tier name (invariant 19). The app renders a flag it was handed and never asks what tier anybody is on.",
+            "title": "Banner Unverified",
+            "type": "boolean"
+          },
+          "code": {
+            "description": "The artifact's short code, echoed back.",
+            "title": "Code",
+            "type": "string"
+          },
+          "expires_in_seconds": {
+            "description": "Seconds until the token expires, so the app can re-ask before it does.",
+            "title": "Expires In Seconds",
+            "type": "integer"
+          },
+          "host": {
+            "description": "`<code>.<content host>`, so the app does not rebuild it from a template it would have to keep in step with the Worker's.",
+            "title": "Host",
+            "type": "string"
+          },
+          "token": {
+            "description": "A short-lived `hv1` viewer token, bound to this artifact and following the live pointer. Carries the viewer when there is a session and `gen` when there is not.",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "code",
+          "host",
+          "expires_in_seconds",
+          "banner_unverified"
+        ],
+        "title": "FrameTokenResponse",
+        "type": "object"
+      },
+      "GeneralAccessResponse": {
+        "additionalProperties": false,
+        "description": "What an artifact's link currently grants.",
+        "properties": {
+          "access": {
+            "enum": [
+              "restricted",
+              "anyone_with_link"
+            ],
+            "title": "Access",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When this grant stops, or null for no expiry of its own.\\n\\n**The tier's window is separate and also applies.** An owner on a tier with `share.link_expiry_hours` is bounded by that too, measured from the artifact's first publish -- so a null here does not mean forever. `can_read_artifact`'s branch 5 checks both, which is why neither can be used to escape the other.",
+            "title": "Expires At"
+          },
+          "permission": {
+            "anyOf": [
+              {
+                "enum": [
+                  "view",
+                  "comment"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when `access` is `restricted`.",
+            "title": "Permission"
+          }
+        },
+        "required": [
+          "access"
+        ],
+        "title": "GeneralAccessResponse",
         "type": "object"
       },
       "HandleResponse": {
@@ -1941,6 +2483,33 @@
         "title": "Ok",
         "type": "object"
       },
+      "OwnerGeneralAccessResponse": {
+        "additionalProperties": false,
+        "description": "The account's switch, and whether it was ever set explicitly.",
+        "properties": {
+          "allowed": {
+            "description": "The EFFECTIVE value, which is what `can_read_artifact` uses: the explicit choice if there is one, otherwise the default for this kind of owner.",
+            "title": "Allowed",
+            "type": "boolean"
+          },
+          "explicit": {
+            "description": "False when nobody has chosen yet, so `allowed` is the kind's default. A UI should say 'organisations start with this off' rather than 'somebody turned this off', which are different facts.",
+            "title": "Explicit",
+            "type": "boolean"
+          },
+          "owner_id": {
+            "title": "Owner Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "owner_id",
+          "allowed",
+          "explicit"
+        ],
+        "title": "OwnerGeneralAccessResponse",
+        "type": "object"
+      },
       "OwnerInviteListResponse": {
         "additionalProperties": false,
         "properties": {
@@ -2088,15 +2657,6 @@
         "title": "OwnerListResponse",
         "type": "object"
       },
-      "OwnerPlan": {
-        "description": "`owners.plan`. Free: publish = release. Pro: publish creates a draft.",
-        "enum": [
-          "free",
-          "pro"
-        ],
-        "title": "OwnerPlan",
-        "type": "string"
-      },
       "OwnerResponse": {
         "additionalProperties": false,
         "description": "An owner the caller belongs to, with the caller's role in it.",
@@ -2136,26 +2696,41 @@
           "kind": {
             "$ref": "#/components/schemas/OwnerKind"
           },
-          "plan": {
-            "$ref": "#/components/schemas/OwnerPlan"
+          "may_claim_handle": {
+            "description": "`handle.claim`: whether this account may claim or change a username (M19a -- usernames are Pro, and the email address must be confirmed). False here is why `PUT /v1/owners/{id}/handle` would answer `QUOTA_EXCEEDED` or `EMAIL_UNVERIFIED`, so a client can offer the right thing instead of provoking the refusal to find out.",
+            "title": "May Claim Handle",
+            "type": "boolean"
+          },
+          "may_enable_site": {
+            "description": "`site.enabled`: whether this account may mount routes, and whether its site serves at all. Lost on a downgrade, at which point the handle is held for 90 days and re-upgrading inside the window restores it.",
+            "title": "May Enable Site",
+            "type": "boolean"
           },
           "releases_on_publish": {
-            "description": "Free: publish = release. Pro: publish creates a draft which must be released. This is what `release: null` means on a publish.",
+            "description": "`publish.auto_release`: true where a publish goes live immediately, false where it creates a draft which must be released. This is what `release: null` means on a publish.",
             "title": "Releases On Publish",
             "type": "boolean"
           },
           "role": {
             "$ref": "#/components/schemas/OwnerRole",
             "description": "The CALLER's role in this owner."
+          },
+          "tier": {
+            "description": "The account's tier, as a key in `public.tiers` rather than an enum value: adding a tier is an INSERT (M19a). NOT necessarily the tier the account is JUDGED by -- an unconfirmed email address resolves to `unverified` -- and never something to branch on: ask `GET /v1/quota` for the entitlements.",
+            "pattern": "^[a-z][a-z0-9_]{0,30}$",
+            "title": "Tier",
+            "type": "string"
           }
         },
         "required": [
           "id",
           "kind",
-          "plan",
+          "tier",
           "role",
           "is_personal",
-          "releases_on_publish"
+          "releases_on_publish",
+          "may_claim_handle",
+          "may_enable_site"
         ],
         "title": "OwnerResponse",
         "type": "object"
@@ -2258,88 +2833,6 @@
           "expires_at"
         ],
         "title": "PendingAuthorizationResponse",
-        "type": "object"
-      },
-      "PlanLimits": {
-        "additionalProperties": false,
-        "description": "One row of `plan_limits`.",
-        "properties": {
-          "max_artifacts": {
-            "anyOf": [
-              {
-                "minimum": 1.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Null means unlimited. Free: 25.",
-            "title": "Max Artifacts"
-          },
-          "max_dist_bytes": {
-            "description": "The `dist/` archive, compressed. 50 MiB. A `dist/` upload arrives as one archive per publish; there are no per-file uploads.",
-            "minimum": 1.0,
-            "title": "Max Dist Bytes",
-            "type": "integer"
-          },
-          "max_dist_file_bytes": {
-            "description": "Any single file inside a `dist/` archive. 25 MiB.",
-            "minimum": 1.0,
-            "title": "Max Dist File Bytes",
-            "type": "integer"
-          },
-          "max_dist_files": {
-            "description": "Files in a `dist/` archive. 2,000.",
-            "minimum": 1.0,
-            "title": "Max Dist Files",
-            "type": "integer"
-          },
-          "max_dist_unpacked_bytes": {
-            "description": "`dist/` unpacked. 200 MiB.",
-            "minimum": 1.0,
-            "title": "Max Dist Unpacked Bytes",
-            "type": "integer"
-          },
-          "max_single_file_bytes": {
-            "description": "Single HTML or JSX file. 16 MiB, matching Claude's rendered-size cap.",
-            "minimum": 1.0,
-            "title": "Max Single File Bytes",
-            "type": "integer"
-          },
-          "max_versions_kept": {
-            "anyOf": [
-              {
-                "minimum": 1.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Free: 2 (live + 1 previous). Null means full history (Pro; cap TBD).",
-            "title": "Max Versions Kept"
-          },
-          "plan": {
-            "$ref": "#/components/schemas/OwnerPlan"
-          },
-          "publishes_per_minute": {
-            "description": "Per token. 30.",
-            "minimum": 1.0,
-            "title": "Publishes Per Minute",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "plan",
-          "max_single_file_bytes",
-          "max_dist_bytes",
-          "max_dist_unpacked_bytes",
-          "max_dist_files",
-          "max_dist_file_bytes",
-          "publishes_per_minute"
-        ],
-        "title": "PlanLimits",
         "type": "object"
       },
       "PublishRequest": {
@@ -2498,7 +2991,7 @@
             "type": "string"
           },
           "code": {
-            "description": "The artifact's short code, which is its live host LABEL: the live URL is `<code>.<content suffix>`. Exposed next to `url` for the same reason `draft_host` is: a caller that has to set a `Host` header, or build a second URL under the same host, needs the label rather than a URL to take apart. It is permanent and immutable (M9).",
+            "description": "The artifact's short code, which is its live host LABEL: the artifact's BYTES are served at `<code>.<content suffix>`, and its page for a person is `url` above. Exposed next to `url` for the same reason `draft_host` is: a caller that has to set a `Host` header, or build a second URL under the same host, needs the label rather than a URL to take apart. It is permanent and immutable (M9).",
             "title": "Code",
             "type": "string"
           },
@@ -2530,8 +3023,14 @@
             "title": "Released",
             "type": "boolean"
           },
+          "taken_down": {
+            "default": false,
+            "description": "True if the publish-time abuse scan took this artifact down (M19b). The publish still SUCCEEDED -- the version exists and its bytes are stored -- but it was not released and nothing but the owner can read it. A caller that saw only `released: false` could not tell this apart from a draft publish on a Pro account, which is why it is its own field rather than something to infer.\n\nFalse for an owner-only (Restricted) artifact even when the scan scored it `clear`: a verdict is recorded and nothing is taken down until something other than the owner can read it.",
+            "title": "Taken Down",
+            "type": "boolean"
+          },
           "url": {
-            "description": "Content URL serving the live version.",
+            "description": "**The link to give somebody**: `<app origin>/a/<code>`, the artifact's page in the app (M19c). It is the ONE link -- the same string the dashboard copies, the CLI prints and a share hands over -- and it never expires, because what it addresses is the artifact rather than a version or a credential. Opening it signs the viewer in if they can be, serves the bytes in a frame if they may read them, and asks them to sign in if it cannot tell yet.\n\nIt is deliberately NOT the content host. `<code>.<content suffix>` serves the artifact's raw bytes with no pl4m chrome around them and needs a viewer token, so it is plumbing rather than an address for a person; `code` is exposed below for a caller that genuinely needs the label.",
             "title": "Url",
             "type": "string"
           },
@@ -2567,17 +3066,44 @@
       },
       "QuotaResponse": {
         "additionalProperties": false,
-        "description": "Limits and usage for the caller's owner.",
+        "description": "Limits, usage and entitlements for the caller's owner.",
         "properties": {
+          "entitlements": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "Every entitlement key and its effective value for this owner: a boolean, a number, or null for unlimited. Overrides and the unverified derivation are already applied, so a client never has to know which tier anybody is on -- and must not branch on one. `handle.claim` and `site.enabled` are what the dashboard, the CLI and `smoke.sh` read to know whether a username or a site is available to this account.",
+            "title": "Entitlements",
+            "type": "object"
+          },
+          "inline_publish_max_bytes": {
+            "description": "At or below this many bytes a client should use the one-shot `POST /v1/publish`; above it, the three-call direct-to-storage flow (`POST /v1/artifacts/{id}/versions` -> upload -> finalize). Served here so the CLI, the MCP server and the dashboard read one number instead of each carrying their own copy of it. Not a limit: both paths work either side of it, and the real ceiling on the inline one is the service's request-size cap.",
+            "minimum": 1.0,
+            "title": "Inline Publish Max Bytes",
+            "type": "integer"
+          },
           "limits": {
-            "$ref": "#/components/schemas/PlanLimits"
+            "$ref": "#/components/schemas/TierLimits"
           },
           "owner_id": {
             "title": "Owner Id",
             "type": "string"
           },
-          "plan": {
-            "$ref": "#/components/schemas/OwnerPlan"
+          "tier": {
+            "description": "The tier the caller's owner is JUDGED by: `hosty_effective_tier()`, so `unverified` when the account's email address is not confirmed even though `GET /v1/owners` still reports the tier it is on.",
+            "pattern": "^[a-z][a-z0-9_]{0,30}$",
+            "title": "Tier",
+            "type": "string"
           },
           "usage": {
             "$ref": "#/components/schemas/QuotaUsage"
@@ -2585,9 +3111,11 @@
         },
         "required": [
           "owner_id",
-          "plan",
+          "tier",
           "limits",
-          "usage"
+          "entitlements",
+          "usage",
+          "inline_publish_max_bytes"
         ],
         "title": "QuotaResponse",
         "type": "object"
@@ -2602,12 +3130,13 @@
             "type": "integer"
           },
           "stored_bytes": {
-            "description": "Sum of `versions.size_bytes` for ready versions.",
+            "description": "Bytes stored across EVERY version of every artifact this owner has not deleted. Read from `owner_storage_usage`, which is maintained by trigger from `versions.size_bytes` -- never from a storage listing (`database.md`, 'Quotas').",
             "minimum": 0.0,
             "title": "Stored Bytes",
             "type": "integer"
           },
           "version_count": {
+            "description": "Versions of this owner's artifacts, `pending` ones included. Soft-deleted artifacts' versions are excluded.",
             "minimum": 0.0,
             "title": "Version Count",
             "type": "integer"
@@ -2637,6 +3166,22 @@
           "link_token"
         ],
         "title": "RedeemLinkTokenRequest",
+        "type": "object"
+      },
+      "RedirectResponse": {
+        "additionalProperties": false,
+        "description": "A URL to send the browser to, top-level.\n\nThe response of both `POST /v1/billing/checkout` and\n`POST /v1/billing/portal`, because both are the same thing: a\nStripe-hosted page this service does not render. The dashboard does\n`location.assign(url)` -- a top-level navigation, not a frame -- which is\nwhy no Stripe origin appears in the dashboard's CSP at all (invariant 8).",
+        "properties": {
+          "url": {
+            "description": "The Stripe-hosted page. Navigate to it at the top level.",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "RedirectResponse",
         "type": "object"
       },
       "ReleaseRequest": {
@@ -2683,6 +3228,28 @@
         "title": "ReservedHandleResponse",
         "type": "object"
       },
+      "ResolveLinkTokenResponse": {
+        "additionalProperties": false,
+        "description": "Where an old `/l/` link now points (M19c).\n\n**The code and the path, and deliberately no token.** `one-link-model.md`\nretires `/l/\u2026` links in M19c and sends them to `/a/<code>`; the brief adds\nthe condition that matters: *\"They 301 to `/a/<code>` with no token\ncarried.\"*\n\nSo this endpoint resolves and nothing else. The app view mints its own\nframe token after its own access check, which means the old link's secret\nstops existing at the redirect rather than being handed forward into a URL\nsomebody can share again. `POST /v1/link-tokens/redeem` is the endpoint\nthat mints, and it is deprecated beside this one.",
+        "properties": {
+          "code": {
+            "description": "The artifact's short code, for `app.pl4m.com/a/<code>`. Read from the same row the token matched -- never re-derived from anything the caller sent.",
+            "title": "Code",
+            "type": "string"
+          },
+          "path": {
+            "description": "The start path the LINK's creator chose, or `/`. From the row and not from the request: this endpoint is unauthenticated, so a caller-supplied path would be chosen by whoever found the link, and it ends up in a redirect.",
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "path"
+        ],
+        "title": "ResolveLinkTokenResponse",
+        "type": "object"
+      },
       "RollbackRequest": {
         "additionalProperties": false,
         "description": "Move `live_version_id` back.\n\nWith no `to_version_id`, rolls back to the previous live version. Free\nowners keep the live version plus one previous, so exactly one step back\nis available to them.",
@@ -2701,6 +3268,87 @@
           }
         },
         "title": "RollbackRequest",
+        "type": "object"
+      },
+      "SetArtifactDbSettingsRequest": {
+        "additionalProperties": false,
+        "description": "Set who may write this artifact's shared data.",
+        "properties": {
+          "write_level": {
+            "description": "Who may WRITE shared data, cumulatively:\n\n- `owner` \u2014 the owning account only;\n- `editors` \u2014 and editors, on an account that has the editor role (`share.editor_role`: Pro and Team). A Free account has no editors, so there this behaves as `owner`;\n- `viewers` \u2014 and any signed-in person who can read the artifact;\n- `link` \u2014 and signed-out visitors, when general access admits them.\n\n**It starts at `editors`**, so a page accepts no shared write from its readers until its owner widens this -- and making the page public does not widen it. On a Free account `editors` has no members, so the default behaves as `owner` there.\n\n**Reading is not part of this setting.** Reads follow the artifact's normal access, exactly as the page itself does.\n\n**A viewer's own private subtree is not part of it either.** Writes to `data/users/me/\u2026` follow sign-in, so an artifact set to `owner` still lets its reader save their own data.",
+            "enum": [
+              "owner",
+              "editors",
+              "viewers",
+              "link"
+            ],
+            "title": "Write Level",
+            "type": "string"
+          }
+        },
+        "required": [
+          "write_level"
+        ],
+        "title": "SetArtifactDbSettingsRequest",
+        "type": "object"
+      },
+      "SetGeneralAccessRequest": {
+        "additionalProperties": false,
+        "description": "Set an artifact to Restricted or to Anyone with the link.",
+        "properties": {
+          "access": {
+            "description": "`restricted` deletes the general-access row -- which is what makes revoking immediate, with no second piece of state. `anyone_with_link` inserts it, subject to every share limit M19b added.",
+            "enum": [
+              "restricted",
+              "anyone_with_link"
+            ],
+            "title": "Access",
+            "type": "string"
+          },
+          "permission": {
+            "default": "view",
+            "description": "What the link grants: `view`, or `comment`. `edit` is deliberately not offered -- `one-link-model.md` gives general access \"can view or can comment\" only, because an unlisted URL that lets anybody CHANGE the artifact is a different product decision.\\n\\nIgnored when `access` is `restricted`.",
+            "enum": [
+              "view",
+              "comment"
+            ],
+            "title": "Permission",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access"
+        ],
+        "title": "SetGeneralAccessRequest",
+        "type": "object"
+      },
+      "SetOwnerGeneralAccessRequest": {
+        "additionalProperties": false,
+        "description": "Turn the account's switch on or off.",
+        "properties": {
+          "allowed": {
+            "description": "May this account's artifacts be set to 'Anyone with the link'? An organisation starts with this off; a personal account starts with it on. Turning it off stops NEW public links and also stops SERVING the ones already set, because `can_read_artifact` reads it on every request -- so it is a way to take an account's public pages down, not only to stop more appearing.",
+            "title": "Allowed",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Recorded in the audit row. Optional, and worth filling in: 'who made this organisation's pages publishable' is the question somebody asks months later.",
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "allowed"
+        ],
+        "title": "SetOwnerGeneralAccessRequest",
         "type": "object"
       },
       "ShareListResponse": {
@@ -2837,13 +3485,47 @@
             "title": "Id",
             "type": "string"
           },
+          "notified": {
+            "default": false,
+            "description": "Whether a notification email has been queued or sent for this grant at its current role. On create and update it is what the call decided; on a list it is what is recorded.",
+            "title": "Notified",
+            "type": "boolean"
+          },
+          "notify_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "not_a_person",
+                  "self_share",
+                  "unsubscribed",
+                  "bounced",
+                  "complained",
+                  "rate_limited",
+                  "already_notified",
+                  "send_failed",
+                  "notify_failed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why no email was sent, when `notified` is false. Each value is a different thing to do about it: `not_a_person` (an org target -- share with people or addresses instead), `self_share`, `unsubscribed`, `bounced`, `complained`, `rate_limited` (the account's `share.notify_emails_per_hour`), `already_notified` (they have already been told) and `send_failed` (the provider refused it; nothing is retried automatically). Null together with `notified: false` means no notification is recorded at all.",
+            "title": "Notify Reason"
+          },
           "pending": {
             "description": "True while this is an unclaimed email invite, which grants no access.",
             "title": "Pending",
             "type": "boolean"
           },
           "permission": {
-            "description": "Phase 1 shares are view-only.",
+            "description": "What this grant lets the person DO, not whether they may read: reading is common to all three and `can_read_artifact` never looks at this column. `view` reads; `comment` will also comment, when comments ship in phase 3; `edit` may also share this artifact onwards, unless the owner has turned `editors_may_share` off on it. Defaults to `view`, which is what every share created before M19c is.",
+            "enum": [
+              "view",
+              "comment",
+              "edit"
+            ],
             "title": "Permission",
             "type": "string"
           }
@@ -2974,7 +3656,7 @@
             "title": "Title"
           },
           "url": {
-            "description": "Canonical content URL. Private: opening it needs a viewer token, which `POST /v1/viewer-tokens` mints for anyone who may read the artifact.",
+            "description": "**The link to open it**: `<app origin>/a/<code>` (M19c). The caller may read this artifact -- that is why it is in this list -- so this link works for them with the session they already have, and no viewer token has to be minted by hand.\n\nUntil M19c this field was the artifact's UUID host, which has 404ed since M9 (invariant 10: the live label is a short code, and UUID hosts do not resolve). The one field telling somebody where to find what was shared with them pointed at nothing.",
             "title": "Url",
             "type": "string"
           }
@@ -2987,6 +3669,26 @@
           "url"
         ],
         "title": "SharedArtifactResponse",
+        "type": "object"
+      },
+      "SignupRequest": {
+        "additionalProperties": false,
+        "description": "`POST /v1/signup`: create this session's personal account.\n\nOne field, and it is the whole purpose. See the endpoint's description for\nwhy sign-up is gated HERE and not where Supabase Auth creates the user.",
+        "properties": {
+          "turnstile_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A Turnstile token. Required when Turnstile is configured and this session has no account yet; omit it on a laptop, where no secret is set and the check is skipped, and on a repeat call, where the account already exists and no human check is needed.",
+            "title": "Turnstile Token"
+          }
+        },
+        "title": "SignupRequest",
         "type": "object"
       },
       "SiteAudience": {
@@ -3285,12 +3987,6 @@
             "title": "Owner Id",
             "type": "string"
           },
-          "toolbar_enabled": {
-            "default": true,
-            "description": "Whether the pl4m button may appear anywhere on this site. Composed with each artifact's own switch; off on either hides it.",
-            "title": "Toolbar Enabled",
-            "type": "boolean"
-          },
           "updated_at": {
             "format": "date-time",
             "title": "Updated At",
@@ -3358,9 +4054,9 @@
         "properties": {
           "artifact_code": {
             "description": "The live content host's label: `<code>.<content domain>`.",
-            "maxLength": 12,
+            "maxLength": 16,
             "minLength": 10,
-            "pattern": "^[0-9a-hjkmnp-tv-z]{10,12}$",
+            "pattern": "^[0-9a-hjkmnp-tv-z]{10,16}$",
             "title": "Artifact Code",
             "type": "string"
           },
@@ -3527,9 +4223,129 @@
         "title": "SiteViewerTokenResponse",
         "type": "object"
       },
+      "TierLimits": {
+        "additionalProperties": false,
+        "description": "The numeric limits that apply to one owner, resolved from entitlements.",
+        "properties": {
+          "max_artifacts": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null means unlimited. Free: 25, unverified: 3. **Zero is a real value** from M19a -- the `anonymous` tier may hold none -- which is why this is `ge=0` and not `ge=1`: a cap of zero is how a tier is turned off in data, and a model that refused it would make that configuration a 500.",
+            "title": "Max Artifacts"
+          },
+          "max_dist_bytes": {
+            "description": "The `dist/` archive, compressed. 50 MiB. A `dist/` upload arrives as one archive per publish; there are no per-file uploads.",
+            "minimum": 1.0,
+            "title": "Max Dist Bytes",
+            "type": "integer"
+          },
+          "max_dist_file_bytes": {
+            "description": "Any single file inside a `dist/` archive. 25 MiB.",
+            "minimum": 1.0,
+            "title": "Max Dist File Bytes",
+            "type": "integer"
+          },
+          "max_dist_files": {
+            "description": "Files in a `dist/` archive. 2,000.",
+            "minimum": 1.0,
+            "title": "Max Dist Files",
+            "type": "integer"
+          },
+          "max_dist_unpacked_bytes": {
+            "description": "`dist/` unpacked. 200 MiB.",
+            "minimum": 1.0,
+            "title": "Max Dist Unpacked Bytes",
+            "type": "integer"
+          },
+          "max_single_file_bytes": {
+            "description": "Single HTML or JSX file. 16 MiB, matching Claude's rendered-size cap.",
+            "minimum": 1.0,
+            "title": "Max Single File Bytes",
+            "type": "integer"
+          },
+          "max_stored_bytes": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Total bytes the owner may have stored across EVERY version of every artifact, since each version is a full immutable copy. Free: 1 GiB. Pro: 100 GiB. Null means unlimited. Enforced when an upload starts, against the declared size, and again at finalize against the real bytes.",
+            "title": "Max Stored Bytes"
+          },
+          "max_versions_kept": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Free: 2 (live + 1 previous). Null means full history (Pro; cap TBD).",
+            "title": "Max Versions Kept"
+          },
+          "publishes_per_minute": {
+            "description": "Per token. 30.",
+            "minimum": 1.0,
+            "title": "Publishes Per Minute",
+            "type": "integer"
+          },
+          "tier": {
+            "description": "The tier these limits were resolved against -- the EFFECTIVE one, so `unverified` for an account whose email address is not confirmed.",
+            "pattern": "^[a-z][a-z0-9_]{0,30}$",
+            "title": "Tier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tier",
+          "max_single_file_bytes",
+          "max_dist_bytes",
+          "max_dist_unpacked_bytes",
+          "max_dist_files",
+          "max_dist_file_bytes",
+          "publishes_per_minute"
+        ],
+        "title": "TierLimits",
+        "type": "object"
+      },
+      "UnsubscribeResponse": {
+        "additionalProperties": false,
+        "description": "What the unsubscribe endpoint confirms.\n\n**The address is NOT echoed back** (REVIEW FINDING, LOW, #61). The first\nversion returned it, on the argument that a page cannot otherwise say\nwhich address it has just stopped mailing -- which contradicted the one\nrule `routes/notifications.py` had already written down two paragraphs\nearlier: *\"there is deliberately no GET that decodes the token\"*, because\nthat would be a URL somebody could replay to read an address out of a\nforwarded message. A POST that answers with the address is the same\nreadback with one more character typed, and a link scanner's automatic\n`List-Unsubscribe` POST reaches it without anybody clicking anything.\n\nSo the response carries only `scope` and `already`. The dashboard page\nsays \"pl4m will not send share notifications to this address\" without\nnaming it, which is a confirmation the person reading their own email can\ncheck perfectly well -- they know which address it arrived at.",
+        "properties": {
+          "already": {
+            "description": "True if this address was already suppressed. The answer is 200 either way: somebody who clicks the link twice has not made a mistake, and an error would read as though it had not worked.",
+            "title": "Already",
+            "type": "boolean"
+          },
+          "scope": {
+            "description": "What was stopped. `share_notify` -- the only scope an unsubscribe link can carry, so a sign-in email is never affected.",
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "already"
+        ],
+        "title": "UnsubscribeResponse",
+        "type": "object"
+      },
       "UpdateArtifactRequest": {
         "additionalProperties": false,
-        "description": "Rename an artifact, or switch its toolbar off.\n\nKind is immutable: it decides how bytes are built.\n\nEvery field here means \"leave this alone\" when absent \u2014 the route uses\n`exclude_unset`, so `{\"slug\": null}` clears the slug and an absent `slug`\ndoes not. `toolbar_enabled` has no null to clear, so absent is the only\nway it can mean \"leave it\".",
+        "description": "Rename an artifact, or change who may share it onwards.\n\nKind is immutable: it decides how bytes are built.\n\nEvery field here means \"leave this alone\" when absent \u2014 the route uses\n`exclude_unset`, so `{\"slug\": null}` clears the slug and an absent `slug`\ndoes not.",
         "properties": {
           "description": {
             "anyOf": [
@@ -3543,6 +4359,18 @@
             ],
             "description": "One-paragraph summary. Shown in the built-in site index and used as the OG description fallback.",
             "title": "Description"
+          },
+          "editors_may_share": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "May somebody granted `edit` on this artifact share it with other people? Default true, which is what `one-link-model.md` describes: \"Editors can share and invite; the owner can turn that off per artifact, as in Docs.\" Only a member of the owning account may change it. Turning it off stops NEW grants and evicts nobody -- taking a grant back is separate, and is always available.",
+            "title": "Editors May Share"
           },
           "slug": {
             "anyOf": [
@@ -3569,18 +4397,6 @@
               }
             ],
             "title": "Title"
-          },
-          "toolbar_enabled": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Whether the pl4m button may appear on this artifact's pages. Default true. It is shown to owners and editors; on a public page it waits for phase 3's comments. A site has the same switch, and off on either hides it.",
-            "title": "Toolbar Enabled"
           }
         },
         "title": "UpdateArtifactRequest",
@@ -3600,9 +4416,43 @@
         "title": "UpdateMemberRoleRequest",
         "type": "object"
       },
+      "UpdateShareRequest": {
+        "additionalProperties": false,
+        "description": "Change what one grant allows.\n\nThe role and nothing else. A grant's TARGET is immutable -- changing who\na share names is revoking one and creating another, and doing it in place\nwould leave the audit log saying somebody was given access they never\nwere.",
+        "properties": {
+          "message": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An optional plain-text note, included in the notification email if this change sends one. See `CreateShareRequest.message`.",
+            "title": "Message"
+          },
+          "permission": {
+            "description": "What this grant lets the person DO, not whether they may read: reading is common to all three and `can_read_artifact` never looks at this column. `view` reads; `comment` will also comment, when comments ship in phase 3; `edit` may also share this artifact onwards, unless the owner has turned `editors_may_share` off on it. Defaults to `view`, which is what every share created before M19c is.",
+            "enum": [
+              "view",
+              "comment",
+              "edit"
+            ],
+            "title": "Permission",
+            "type": "string"
+          }
+        },
+        "required": [
+          "permission"
+        ],
+        "title": "UpdateShareRequest",
+        "type": "object"
+      },
       "UpdateSiteRequest": {
         "additionalProperties": false,
-        "description": "The site-level fallbacks, and the site's toolbar switch.\n\nThere is no `audience` field, and that is the point of the access rule\nbeing derived from the owner's kind: an org site cannot be made public by\na request, so there is nothing for a request to say about it.\n\nThe two text fields are a FULL REPLACEMENT: omitting one clears it. Two\noptional fields that each meant \"leave this alone\" would make the request\nshape unable to express \"remove the description\", and `null` cannot mean\nboth.\n\n**`toolbar_enabled` is the one asymmetry, and it is deliberate** (M15).\n`null` means \"leave it\", because the argument above does not apply to a\nboolean: there is no \"remove the toolbar setting\" state for an absent\nvalue to express, so nothing is lost by letting absent mean \"unchanged\" \u2014\nand a setting that silently flipped back to its default because somebody\nrenamed their site is a worse contract than a small inconsistency in this\none model.",
+        "description": "The site-level fallbacks a mounted artifact inherits.\n\nThere is no `audience` field, and that is the point of the access rule\nbeing derived from the owner's kind: an org site cannot be made public by\na request, so there is nothing for a request to say about it.\n\nThe two text fields are a FULL REPLACEMENT: omitting one clears it. Two\noptional fields that each meant \"leave this alone\" would make the request\nshape unable to express \"remove the description\", and `null` cannot mean\nboth.\n\n**There is no longer an asymmetry here** (M19d). `toolbar_enabled` was\nthe one field where absent meant \"leave it\" rather than \"clear it\", and\nthe pl4m button switch it set is retired -- so every field in this model\nnow follows the same rule.",
         "properties": {
           "default_description": {
             "anyOf": [
@@ -3640,21 +4490,147 @@
             ],
             "description": "Which of your owners to act as. Defaults to your personal owner. Checked against your memberships before use: an owner you do not belong to returns `FORBIDDEN`, and a personal API token may only act as the owner it was minted for.",
             "title": "Owner Id"
+          }
+        },
+        "title": "UpdateSiteRequest",
+        "type": "object"
+      },
+      "UploadMode": {
+        "description": "How the bytes reach storage for one reserved version (M18).",
+        "enum": [
+          "direct",
+          "multipart",
+          "inline"
+        ],
+        "title": "UploadMode",
+        "type": "string"
+      },
+      "UploadPartTarget": {
+        "additionalProperties": false,
+        "description": "One part of a multipart upload, and where to PUT it.",
+        "properties": {
+          "part_number": {
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Part Number",
+            "type": "integer"
           },
-          "toolbar_enabled": {
+          "size": {
+            "description": "Exactly how many bytes this part takes. Every part but the last is the same size; that is an S3 rule, not a convention.",
+            "minimum": 1.0,
+            "title": "Size",
+            "type": "integer"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "part_number",
+          "url",
+          "size"
+        ],
+        "title": "UploadPartTarget",
+        "type": "object"
+      },
+      "UploadTarget": {
+        "additionalProperties": false,
+        "description": "Where the bytes for a reserved version go, and how.\n\nOne object rather than a URL, because \"where do I send it\" has three\nanswers now and a client that guessed between them would get a signature\nerror from a store with no explanation of which header was wrong.\n`headers` is therefore returned rather than described.",
+        "properties": {
+          "expires_in": {
+            "description": "Seconds the grant is valid for. Short by design, and never longer than the pending version's own hour: a URL that outlived its reservation would accept bytes nothing can ever finalize.",
+            "minimum": 1.0,
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Headers the client MUST send for a presigned request to verify. For `direct` this includes the exact `content-length` that was signed.",
+            "title": "Headers",
+            "type": "object"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/UploadMode"
+          },
+          "part_size": {
             "anyOf": [
               {
-                "type": "boolean"
+                "minimum": 1.0,
+                "type": "integer"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Whether the pl4m button may appear anywhere on this site. Default true. Unlike the two fields above, **omitting this leaves it unchanged** rather than resetting it: a boolean has no null to mean `clear`, so absent is the only way to say `do not touch`. Off here hides the button on every path, whatever each artifact says.",
-            "title": "Toolbar Enabled"
+            "description": "`multipart` only.",
+            "title": "Part Size"
+          },
+          "parts": {
+            "description": "`multipart` only, in ascending part order.",
+            "items": {
+              "$ref": "#/components/schemas/UploadPartTarget"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "upload_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`multipart` only. Echo it back to `finalize` (or to `abort`): it names the open upload, and the store refuses one that does not belong to this version's staging key -- which is a key the client cannot choose.",
+            "title": "Upload Id"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`direct`: the presigned PUT. `inline`: the write service's own `PUT /v1/versions/{id}/archive`. Absent for `multipart`, where each part has its own URL.",
+            "title": "Url"
           }
         },
-        "title": "UpdateSiteRequest",
+        "required": [
+          "mode",
+          "expires_in"
+        ],
+        "title": "UploadTarget",
+        "type": "object"
+      },
+      "UploadedPart": {
+        "additionalProperties": false,
+        "description": "What the client reports back for one part it uploaded (M18).",
+        "properties": {
+          "etag": {
+            "description": "The `ETag` response header the store returned for this part.",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Etag",
+            "type": "string"
+          },
+          "part_number": {
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Part Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "part_number",
+          "etag"
+        ],
+        "title": "UploadedPart",
         "type": "object"
       },
       "VersionListResponse": {
@@ -3914,6 +4890,146 @@
         "summary": "Liveness",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/v1/abuse-reports": {
+      "post": {
+        "description": "Works signed out, and is Turnstile-protected and rate-limited per address (M19b). Always answers 201 for a well-formed submission, whether or not the URL resolved to anything: the difference would make this an existence oracle for every code on the platform.\n\n**No notification is sent.** `one-link-model.md` defers that: M19b records the data and a later admin dashboard reads it.",
+        "operationId": "create_report_v1_abuse_reports_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AbuseReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AbuseReportResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Report an artifact or a page",
+        "tags": [
+          "abuse"
         ]
       }
     },
@@ -4259,9 +5375,9 @@
             "required": true,
             "schema": {
               "description": "The live content host's label: `<code>.<content domain>`.",
-              "maxLength": 12,
+              "maxLength": 16,
               "minLength": 10,
-              "pattern": "^[0-9a-hjkmnp-tv-z]{10,12}$",
+              "pattern": "^[0-9a-hjkmnp-tv-z]{10,16}$",
               "title": "Code",
               "type": "string"
             }
@@ -4386,6 +5502,149 @@
           }
         },
         "summary": "Get one artifact by its content-host code",
+        "tags": [
+          "artifacts"
+        ]
+      }
+    },
+    "/v1/artifacts/by-code/{code}/frame-token": {
+      "post": {
+        "description": "The short-lived viewer token `app.pl4m.com/a/<code>` puts in its frame's `src`, plus the content host to put it on.\n\n**Works signed out**, which is the point: an artifact whose general access is *Anyone with the link* is readable by anybody, and the holder of that link may have no account. A session is honoured when there is one -- the token then carries that viewer, so a named share or an org membership resolves at the edge.\n\n**It mints only after `can_read_artifact` says yes** for this exact artifact and viewer. A refusal is `NOT_FOUND`: one answer for an unknown code, a Restricted artifact and a taken-down one alike, because the difference enumerates the namespace (invariant 14).\n\nIn production this is answered by a Cloudflare Worker at `app.pl4m.com/a-token/<code>` instead, so opening a link never waits on a cold start. Both ask the same `can_read_artifact`; this one exists so the whole path runs on a laptop.",
+        "operationId": "mint_frame_token_v1_artifacts_by_code__code__frame_token_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "description": "The live content host's label: `<code>.<content domain>`.",
+              "maxLength": 16,
+              "minLength": 10,
+              "pattern": "^[0-9a-hjkmnp-tv-z]{10,16}$",
+              "title": "Code",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FrameTokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Mint the app view's frame token",
         "tags": [
           "artifacts"
         ]
@@ -4810,9 +6069,585 @@
             "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
           }
         },
-        "summary": "Rename an artifact, or switch its toolbar off",
+        "summary": "Rename an artifact, or change who may share it",
         "tags": [
           "artifacts"
+        ]
+      }
+    },
+    "/v1/artifacts/{artifact_id}/db-settings": {
+      "get": {
+        "description": "The stored level, what is in force, and whether there is a store.\n\nReadable by anybody who may read the artifact's owner's view of it, which\nis the door `GET .../shares` and `GET .../general-access` both use: this\nis the owner's setting, and a grantee asking what it is would be asking\nwhat everybody else may do with the artifact's data.",
+        "operationId": "get_db_settings_v1_artifacts__artifact_id__db_settings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "artifact_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Artifact Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtifactDbSettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Read who may write this artifact's shared data",
+        "tags": [
+          "shares"
+        ]
+      },
+      "put": {
+        "description": "Store the owner's stated intent.\n\n**Narrowing is never refused and never gated**, and that is the rule\nrather than an omission -- the same one `general_access.py` applies to\ngoing back to Restricted. An owner must always be able to stop accepting\nwrites; a limit that could refuse that would be a limit keeping an\nartifact's data open, which is the opposite of what limits are for.\nNothing here can refuse a narrowing because nothing here is a cap at all.\n\n**And the stored value is never clamped on the way in.** `link` on a\nRestricted artifact is a legal thing to store and resolves to `viewers`\nuntil access widens -- which is what makes re-widening restore the\nowner's choice with no second write. Rejecting it would make the owner\nset the same thing twice in an order nobody told them about.",
+        "operationId": "set_db_settings_v1_artifacts__artifact_id__db_settings_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "artifact_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Artifact Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetArtifactDbSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtifactDbSettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Set who may write this artifact's shared data",
+        "tags": [
+          "shares"
+        ]
+      }
+    },
+    "/v1/artifacts/{artifact_id}/general-access": {
+      "get": {
+        "description": "Restricted, or Anyone with the link.\n\nReadable by anybody who may read the artifact's owner's view of it, which\nis the same door `GET .../shares` uses: this is the owner's setting, and a\ngrantee asking what it is would be asking who else can see the artifact.",
+        "operationId": "get_general_access_v1_artifacts__artifact_id__general_access_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "artifact_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Artifact Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeneralAccessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Read an artifact's general access",
+        "tags": [
+          "shares"
+        ]
+      },
+      "put": {
+        "description": "Make it public, or take it back to Restricted.\n\n**Restricted is a DELETE and is never gated.** An owner must always be\nable to stop sharing -- a cooldown or a daily cap that could refuse it\nwould be a limit that keeps an artifact public, which is the opposite of\nwhat the limits are for. The same reasoning `routes/shares.py` gives for\nnot gating a revoke.",
+        "operationId": "set_general_access_v1_artifacts__artifact_id__general_access_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "artifact_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Artifact Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetGeneralAccessRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeneralAccessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Set an artifact's general access",
+        "tags": [
+          "shares"
         ]
       }
     },
@@ -4988,154 +6823,6 @@
           }
         },
         "summary": "List an artifact's link tokens",
-        "tags": [
-          "link-tokens"
-        ]
-      },
-      "post": {
-        "description": "Returns the token once. Only its sha256 hash is stored, so it cannot be shown again. A link-shared artifact is **not** public: the serve worker still calls `can_read_artifact()` for every request.",
-        "operationId": "create_link_token_v1_artifacts__artifact_id__link_tokens_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "artifact_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Artifact Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "header",
-            "name": "authorization",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateLinkTokenRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreateLinkTokenResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
-          },
-          "402": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "`QUOTA_EXCEEDED`."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Credential lacks the role or scope, or names another tenant."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "No such artifact, version, share or token for this owner."
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "State conflict, e.g. releasing a version that is not `ready`."
-          },
-          "413": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "`TOO_LARGE`."
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
-          }
-        },
-        "summary": "Mint a share link",
         "tags": [
           "link-tokens"
         ]
@@ -6054,6 +7741,164 @@
         "tags": [
           "shares"
         ]
+      },
+      "patch": {
+        "description": "The ROLE and nothing else. A grant's target is immutable: changing who a share names is revoking one and creating another, and doing it in place would leave the audit log saying somebody was given access they never had.\n\nReading is common to all three roles, so this never changes whether the person can open the artifact -- only what the app offers them.",
+        "operationId": "update_share_v1_artifacts__artifact_id__shares__share_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "artifact_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Artifact Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "share_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Share Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateShareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Change what one grant allows",
+        "tags": [
+          "shares"
+        ]
       }
     },
     "/v1/artifacts/{artifact_id}/versions": {
@@ -6712,6 +8557,406 @@
         ]
       }
     },
+    "/v1/billing": {
+      "get": {
+        "description": "Read from Postgres on every request. The `tier` is the EFFECTIVE tier -- the same answer `entitlement()` judges by -- so this cannot report a tier the API is refusing.",
+        "operationId": "read_billing_v1_billing_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "What this account is on, and what it could be on",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/v1/billing/checkout": {
+      "post": {
+        "description": "Returns a Stripe-hosted URL to navigate to at the top level. No card data and no Stripe.js touches pl4m (invariant 8).\n\nRefuses with 409 when the account already has an active subscription -- changing a plan is the Portal's job, and a second Checkout would be a second subscription on one customer.",
+        "operationId": "start_checkout_v1_billing_checkout_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedirectResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Start a hosted Checkout Session",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/v1/billing/portal": {
+      "post": {
+        "description": "Cancel at period end, update a payment method, see invoices, switch monthly<->annual. All of it is Stripe's page; this returns the URL.",
+        "operationId": "start_portal_v1_billing_portal_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedirectResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Open the hosted Customer Portal",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
     "/v1/invites/claim": {
       "post": {
         "description": "Convert every live invite for the caller's VERIFIED address.\n\nClaiming already happened in the dependency, which runs before any route\nbody, so this reports THAT result rather than claiming again \u2014 otherwise\nthe endpoint would always answer zero, which is true and useless to a\nclient wanting to show \"you were added to 2 teams\".\n\nIt still claims directly when the dependency found nothing pending, so\nthe endpoint is meaningful on its own and the whole path is exercised by\na test that calls only this.",
@@ -6961,6 +9206,253 @@
         "summary": "Redeem a share link for a viewer token",
         "tags": [
           "link-tokens"
+        ]
+      }
+    },
+    "/v1/link-tokens/resolve": {
+      "post": {
+        "description": "Resolve the token from a retired `/l/` URL to the artifact's short code and start path, so the app can redirect to `app.pl4m.com/a/<code>`.\n\n**It returns no token.** M19c retires `/l/\u2026` links (`one-link-model.md`) and the brief's condition is that they \"301 to `/a/<code>` with no token carried\" -- so the old link's secret stops existing at the redirect rather than being handed forward into a URL somebody can share again. The app view mints its own short-lived frame token after its own access check.\n\n**Unauthenticated**, like `/redeem`: the holder of an old link may have no account. And resolving grants nothing -- `/a/<code>` does the access check, so a link whose artifact is Restricted redirects and then shows no access.\n\nA **revoked** token resolves too, deliberately: the migration that turned link tokens into general access revoked all of them, so refusing revoked ones would break every `/l/` URL in existence. An unknown token, and a link to a deleted artifact, answer `NOT_FOUND` with nothing to tell them apart.\n\nRate-limited exactly as `/redeem` is, through the same counter: the two are the same unauthenticated lookup against the same table, and a limit one of them could be used to escape would be no limit.",
+        "operationId": "resolve_link_token_v1_link_tokens_resolve_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedeemLinkTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResolveLinkTokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Where an old /l/ share link now points",
+        "tags": [
+          "link-tokens"
+        ]
+      }
+    },
+    "/v1/notifications/unsubscribe": {
+      "post": {
+        "description": "Takes the signed token from a share email's footer, in `t`. Works with no credential, because the person reading the email may have no account.\n\n**POST and never GET**: link scanners fetch every URL in a message, and a suppression cannot be undone through this API. The same URL is RFC 8058's `List-Unsubscribe` one-click target, so a mail client's automatic POST and a person pressing a button on `app.pl4m.com/unsubscribe` are the same call.\n\nScoped to share notifications only. Sign-in email is never affected.",
+        "operationId": "unsubscribe_v1_notifications_unsubscribe_post",
+        "parameters": [
+          {
+            "description": "The signed token from the email's footer.",
+            "in": "query",
+            "name": "t",
+            "required": true,
+            "schema": {
+              "description": "The signed token from the email's footer.",
+              "title": "T",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsubscribeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Stop share-notification emails to one address",
+        "tags": [
+          "notifications"
         ]
       }
     },
@@ -7374,7 +9866,7 @@
         ]
       },
       "post": {
-        "description": "Create an org with the caller as its first `owner`.\n\nNo tenant is resolved and no role is checked, because there is no\nexisting owner to have a role in: anyone who can authenticate may create\nan org, exactly as anyone who signs up gets a personal owner. An API\ntoken or an OAuth access token may not, though \u2014 both are pinned to one\nowner, and letting one mint new tenants would be an escalation the\napproved scopes never described.",
+        "description": "Create an org with the caller as its first `owner`.\n\nNo ROLE is checked, because there is no existing owner to have a role in.\nAn API token or an OAuth access token may not do this, though \u2014 both are\npinned to one owner, and letting one mint new tenants would be an\nescalation the approved scopes never described.\n\n**From M19a it needs `org.create`** (Tyler, 2026-12-05), which only the\n`team` tier has. Until orgs ship that means nobody: orgs become a paid\nthing on the day they arrive rather than a thing already in the wild, and\nan admin can hand one out with an override in the meantime.\n\nThe entitlement is read from the caller's PERSONAL owner, which is the\nonly owner the question can be about \u2014 there is no org yet, and the\ncaller's membership of some other org says nothing about whether they may\nstart one. That is why the personal owner is ensured first rather than\nresolved lazily by `resolve_tenant` as everywhere else.",
         "operationId": "create_owner_v1_owners_post",
         "parameters": [
           {
@@ -7507,6 +9999,294 @@
           }
         },
         "summary": "Create an org",
+        "tags": [
+          "owners"
+        ]
+      }
+    },
+    "/v1/owners/{owner_id}/general-access": {
+      "get": {
+        "description": "Readable by any member (M19c re-review).\n\n`ARTIFACT_READ` and not `GENERAL_ACCESS_SET`, for the reason `get_handle`\ngives above: a member who is about to try to share something needs to\nknow whether the account allows it at all, and hiding the answer from\nthem only produces a refusal they cannot explain. Changing it is the\nnarrower right.",
+        "operationId": "get_owner_general_access_v1_owners__owner_id__general_access_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "owner_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Owner Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerGeneralAccessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "May this account's artifacts be set to Anyone with the link?",
+        "tags": [
+          "owners"
+        ]
+      },
+      "put": {
+        "description": "**Owners and admins only**, which is the half of `one-link-model.md`'s org rule that says who decides: *\"off by default and can be enabled by owners or admins\"*. The other half is the default itself, which `20261218000150` put in the data.\n\nAudited in the same transaction as the change: \"who made this organisation's pages publishable\" is the question somebody asks after one of them turns out to be phishing.\n\n**Turning it OFF stops serving, not just sharing.** `can_read_artifact` reads this on every request, so the account's existing public links go dark within the Worker's read cache. That is deliberate -- it is the control an admin needs when something has gone wrong -- and it is why the response reports the effective value rather than echoing the request.",
+        "operationId": "set_owner_general_access_v1_owners__owner_id__general_access_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "owner_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Owner Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetOwnerGeneralAccessRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerGeneralAccessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Turn Anyone-with-the-link on or off for a whole account",
         "tags": [
           "owners"
         ]
@@ -8980,7 +11760,7 @@
     },
     "/v1/quota": {
       "get": {
-        "description": "Usage is computed from sizes recorded in Postgres and measured by this service, never from a storage listing (`01-decisions/database.md`, 'Quotas'): a listing is eventually consistent and would make the quota disagree with the rows the reaper acts on.",
+        "description": "Usage is computed from sizes recorded in Postgres and measured by this service, never from a storage listing (`01-decisions/database.md`, 'Quotas'): a listing is eventually consistent and would make the quota disagree with the rows the reaper acts on.\n\n`usage.stored_bytes` counts EVERY version of every artifact the owner has not deleted, because each version is a full immutable copy \u2014 and `limits.max_stored_bytes` is the cap it is held against (M18). It is read from `owner_storage_usage`, a counter maintained by trigger from `versions.size_bytes`, whose agreement with the SUM it materialises is asserted in pgTAP after every mutation that can move either.\n\n`inline_publish_max_bytes` is for CLIENTS: at or below it, use the one-shot `POST /v1/publish`; above it, the three-call direct-to-storage flow. It is served here so the CLI, the MCP server and the dashboard read one number rather than each carrying a copy of it.",
         "operationId": "get_quota_v1_quota_get",
         "parameters": [
           {
@@ -9283,6 +12063,146 @@
         ]
       }
     },
+    "/v1/signup": {
+      "post": {
+        "description": "Provisions the caller's personal owner, verifying a Turnstile token first (M19b). Idempotent: an account that already exists is returned unchanged and no token is needed.\n\n**Why this endpoint exists.** Supabase Auth owns sign-up and the write service never sees it happen, so there is no hook to put a human check on. What the service can gate is the moment an account becomes able to hold anything -- its personal owner -- so that is what this gates, and every other endpoint answers `ACCOUNT_REQUIRED` rather than creating one.\n\n**Agents do not call it.** A personal API token can only exist for an account that already does, so a pinned credential is exempt and finds its owner already there.",
+        "operationId": "signup_v1_signup_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Create this session's personal account",
+        "tags": [
+          "owners"
+        ]
+      }
+    },
     "/v1/sites": {
       "get": {
         "description": "The site, whether or not anything is routed on it.\n\n`audience` is the thing worth reading here and is **not settable**: it is\nthe owner's kind. A user site is `public` and an org site is\n`org_members`, there are no public parts on an org site in phase 2, and\nno request can change that -- which is why `UpdateSiteRequest` has no\nfield for it.",
@@ -9430,7 +12350,7 @@
         ]
       },
       "patch": {
-        "description": "The fallbacks a mounted artifact that sets neither inherits, and the\nsite-wide toolbar switch.\n\nOwner/admin, with the index and the redirects, because public-sites.md\ngroups them: \"Only org owners and admins route outside `/u/`, including\nthe org's index at `/`, redirects and **site settings**.\" The toolbar\nbelongs with them for the same reason: it is a property of the site's\npages, not of one person's artifact.\n\nA full replacement for the two text fields: omitting one CLEARS it. Two\noptional fields that each mean \"leave this alone\" would make the request\nshape unable to express \"remove the description\", and `null` cannot mean\nboth. `toolbar_enabled` is the exception and `UpdateSiteRequest` says\nwhy.",
+        "description": "The fallbacks a mounted artifact that sets neither inherits.\n\nOwner/admin, with the index and the redirects, because public-sites.md\ngroups them: \"Only org owners and admins route outside `/u/`, including\nthe org's index at `/`, redirects and **site settings**.\"\n\nA full replacement: omitting a field CLEARS it. Two optional fields that\neach mean \"leave this alone\" would make the request shape unable to\nexpress \"remove the description\", and `null` cannot mean both.\n\n**The site-wide toolbar switch used to live here and is retired** (M19d):\nit was the one field where absent meant \"unchanged\", so the rule above\nnow has no exception.",
         "operationId": "update_site_v1_sites_patch",
         "parameters": [
           {
@@ -9562,7 +12482,7 @@
             "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
           }
         },
-        "summary": "Set the site's defaults, or switch its toolbar off",
+        "summary": "Set the site's defaults",
         "tags": [
           "sites"
         ]
@@ -11649,7 +14569,7 @@
     },
     "/v1/tokens/{token_id}": {
       "delete": {
-        "description": "Revoke one of the caller's own tokens, including the one in use.\n\nRevoking the credential presented on this very call is allowed on\npurpose: it is the \"I leaked my token\" path, and needing a second,\nun-leaked credential to shut the first one off would be the wrong answer\nat exactly the wrong moment.",
+        "description": "Revoke one of the caller's own tokens, including the one in use.\n\nRevoking the credential presented on this very call is allowed on\npurpose: it is the \"I leaked my token\" path, and needing a second,\nun-leaked credential to shut the first one off would be the wrong answer\nat exactly the wrong moment.\n\n**`owner_id` is the same choice `POST` and `GET` already take**, and its\nabsence here was a gap rather than a simplification: a token minted for\nan org (`POST /v1/tokens` with `owner_id`) is listed by\n`GET /v1/tokens?owner_id=\u2026` and could then never be revoked at all. This\nroute resolved the caller's PERSONAL owner unconditionally, and\n`api_tokens_data.revoke` filters on `(id, owner_id, user_id)` \u2014 so the\nrow was never found and the only credential anyone could shut off was one\non their own account. Found by `test_an_org_scoped_token_can_be_revoked`.\n\nIt widens nothing: `ctx.tenant()` checks the membership before the owner\nis used, the filter still pins the row to the CALLER, and a pinned\ncredential naming another owner is still `FORBIDDEN`.",
         "operationId": "revoke_api_token_v1_tokens__token_id__delete",
         "parameters": [
           {
@@ -11660,6 +14580,23 @@
               "format": "uuid",
               "title": "Token Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "owner_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Owner Id"
             }
           },
           {
@@ -11787,9 +14724,159 @@
         ]
       }
     },
+    "/v1/versions/{version_id}/abort": {
+      "post": {
+        "description": "Discards the staged bytes, aborts any open multipart upload and deletes the `pending` row, freeing one of the owner's in-flight upload slots immediately rather than when the reaper runs an hour later.\n\nOnly a `pending` version can be aborted. A `ready` version is an immutable snapshot; deleting one is the reaper's business, under the row lock it shares with the live pointer.\n\nIdempotent in the way that matters: a second call is a 404, and an abort of an upload the store has already reclaimed succeeds.",
+        "operationId": "abort_version_v1_versions__version_id__abort_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AbortVersionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Abandon a pending version (publish phase 3b)",
+        "tags": [
+          "versions"
+        ]
+      }
+    },
     "/v1/versions/{version_id}/archive": {
       "put": {
-        "description": "Raw request body: one zip or tar.gz for a multi-file artifact, or the file itself for a single HTML or JSX artifact. One upload per publish \u2014 there are no per-file PUTs, because a 2,000-file `dist/` would otherwise be 2,000 requests. Set `Content-Type` to `application/zip`, `application/gzip`, or the file's own type.\n\nOnly a `pending` version accepts an upload, and only once. Clients never talk to R2 directly: the write service holds the bucket-scoped token, and reads are proxied by the serve worker rather than by presigned URLs, which would bypass the CSP and `frame-ancestors` headers.\n\nThe body is held in a staging prefix and validated at `finalize`, so nothing unvalidated is ever written where the serve worker reads.",
+        "description": "Raw request body: one zip or tar.gz for a multi-file artifact, or the file itself for a single HTML or JSX artifact. One upload per publish \u2014 there are no per-file PUTs, because a 2,000-file `dist/` would otherwise be 2,000 requests. Set `Content-Type` to `application/zip`, `application/gzip`, or the file's own type.\n\n**This is the `inline` upload target** (M18). A deployment hands back a presigned PUT straight to the bucket instead, so the bytes never pass through this service; this endpoint is what a backend with no URL to presign falls back to \u2014 the laptop's filesystem and in-memory adapters \u2014 and what a client gets when it did not say how many bytes it is sending. Use the `upload` target from `POST /v1/artifacts/{id}/versions`; do not assume this path.\n\nReads are still never presigned: artifact bytes are proxied by the serve worker, because a presigned GET would bypass the CSP and `frame-ancestors` headers.\n\nOnly a `pending` version accepts an upload, and only once. The body is held in a staging prefix and validated at `finalize`, so nothing unvalidated is ever written where the serve worker reads.",
         "operationId": "upload_version_archive_v1_versions__version_id__archive_put",
         "parameters": [
           {

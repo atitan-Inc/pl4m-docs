@@ -6,7 +6,7 @@ icon: Rocket
 
 ## 1. Make an account
 
-<Callout>Sign in at [app.pl4m.com](https://app.pl4m.com). A free owner gets 25 artifacts and a site of their own.</Callout>
+<Callout>Sign in at [app.pl4m.com](https://app.pl4m.com). A free owner gets 25 artifacts.</Callout>
 
 ## 2. Connect your agent
 
@@ -26,30 +26,34 @@ In your agent, in words:
 The agent calls `publish_artifact`. What comes back is the artifact's id, its
 version number, and a URL.
 
-**On a Free owner the publish is live immediately.** On Pro it is a draft until
+**On a Free or Standard owner the publish is live immediately.** On Pro it is a draft until
 you release it, so that publishing twice while you are still working does not
 move the live address. `list_orgs` reports which, per owner.
 
 ## 4. Decide who can open it
 
-Nothing is public, and there is no "make public" switch. There are three ways to
-let somebody in, and they are different in kind:
+Nothing is public by default, and there is no "make public" switch. Your agent
+has two tools for letting somebody in, and they are different in kind:
 
 | | What it does | Who can read it |
 |---|---|---|
 | `share` | grants access to a named person or org | that person, signed in |
-| `create_link` | mints an unlisted link, shown once | anybody holding the link |
 | `mount_artifact` | puts the artifact at a path on your site | **anybody on the internet**, with no credential |
 
-`mount_artifact` is the one that creates a public address. On an org site the
-path is readable by every member and nobody else.
+`mount_artifact` is the one that creates a public address. There is no tool that
+mints a link: an artifact has one address, and whether anyone holding it may
+open it is a setting on the artifact itself. [Sharing and
+links](/concepts/sharing-and-links) has the details.
+
+On an org site the path is readable by every member and nobody else.
 
 ## 5. Publish again
 
 The next publish of the same artifact is version 2. `release_version` moves the
 live pointer forward and `rollback` moves it back; a viewer sees the change
-within about ten seconds. Every version you have kept is still there — a Free
-owner keeps the live version plus one previous, and Pro keeps the full history.
+within about ten seconds. Every version you have kept is still there — Free
+keeps the live version plus one previous, Standard the last ten, and Pro the full
+history.
 
 ## If you would rather use a terminal
 

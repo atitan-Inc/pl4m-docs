@@ -8,13 +8,24 @@ icon: Terminal
 dashboard call. It is for a person at a terminal, and for an agent that can run
 commands but cannot add an MCP server.
 
-<Callout type="warn">
-  **Not distributed yet.** There is no `npm install -g pl4m` and no release to
-  download: the CLI lives in the service's own repository, which is not public.
-  Everything below is its actual surface, so that it is written down — but
-  getting it onto your machine is not something this page can tell you yet.
+## Installing
 
-  It also needs a personal API token, and **minting one has no self-serve screen
+It is on npm as [`@pl4m/cli`](https://www.npmjs.com/package/@pl4m/cli), and needs
+Node 20 or newer. Any one of these:
+
+```sh
+npm i -g @pl4m/cli                          # a global install
+npx @pl4m/cli --help                        # no install, one run
+curl -fsSL https://pl4m.com/install.sh | sh # the same npm install, as a script
+```
+
+The script is short on purpose, because it is meant to be read before it is
+piped: it checks for Node and npm, runs one `npm install -g`, and runs the
+binary to check it worked. It does not use `sudo` and does not edit your shell
+profile.
+
+<Callout type="warn">
+  The CLI needs a personal API token, and **minting one has no self-serve screen
   yet**. [Connecting over HTTP](/connect) needs neither.
 </Callout>
 
@@ -77,15 +88,19 @@ or your agent, decide.
 ## Sharing, releasing, rolling back
 
 ```sh
-pl4m share <id> --to <email|user-id>     # a person
-pl4m share <id> --to <owner-id> --org    # an org
-pl4m share <id> --link [--label L]       # an unlisted link, shown once
+pl4m share <id> --to <email|user-id> [--message TEXT]   # a person
+pl4m share <id> --to <owner-id> --org                   # an org
 pl4m release <id> [version-id]
 pl4m rollback <id> [--to version-id]
 ```
 
-`--link` prints the link once; only its hash is stored, so it cannot be shown
-again. `pl4m release <id>` with no version releases the **newest ready**
+`--message` is a note that goes into the notification email. It is dropped if no
+email is sent, for example when the person has unsubscribed.
+
+There is no `--link`. **It is retired**, and passing it is an error that says so:
+whether anyone holding an artifact's address may open it is a setting on the
+artifact, not a credential the CLI mints. See [Sharing and
+links](/concepts/sharing-and-links). `pl4m release <id>` with no version releases the **newest ready**
 version, which is the usual follow-up to a Pro publish.
 
 ## Your site

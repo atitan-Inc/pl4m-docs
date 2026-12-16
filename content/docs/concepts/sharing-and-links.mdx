@@ -1,19 +1,20 @@
 ---
 title: Sharing and links
-description: Three ways to let somebody in, and how they differ.
+description: How somebody gets in — shared by name, general access, or mounted on a site — and how they differ.
 ---
 
-**Nothing you publish is public.** An artifact is readable by nobody — not by a
-guessed URL, not by anyone you have not named — until you do one of three
-things. They are different in kind, not in degree:
+**Nothing you publish is public by default.** A new artifact is readable by
+nobody — not by a guessed URL, not by anyone you have not named — until you
+change that. There are three ways to, and they are different in kind, not in
+degree:
 
 | | Who can read it | Revocable |
 |---|---|---|
 | **Share** with a person or an org | that person, signed in | yes, immediately |
-| **Link** | anybody holding the link | yes, within about ten seconds |
+| **General access** — "Anyone with the link" | anybody holding the artifact's address | yes — set it back to Restricted |
 | **Mount** on your site | **anybody on the internet**, with no credential | yes — un-mounting |
 
-There is no "make public" switch. [Mounting](/concepts/sites) is the only thing
+There is no "make public" tool. [Mounting](/concepts/sites) is the only thing
 that creates a public address, and the tool that does it says so in its first
 paragraph.
 
@@ -38,24 +39,36 @@ Removing a share takes effect on the next request. The audit log keeps the
 record of the grant and its removal — and removing the share is what lets the
 same person be invited again.
 
-## Links
+## General access
 
-A link is unlisted, not secret-by-obscurity: it is a credential. Three things
-follow from that.
+An artifact has **one address**: `app.pl4m.com/a/<code>`. Whether anybody who
+holds that address may open it is a **setting on the artifact**, with two
+values — *Restricted*, which is the default, and *Anyone with the link*. It is
+not a second credential minted alongside the artifact.
 
-**It is shown once.** Only a hash is stored, so it cannot be shown again. If it
-is lost, revoke it and mint another.
+A minted link token would be a credential, and credentials end up in chat logs,
+so nothing mints one: the `create_link` tool and
+`pl4m share --link` are retired. General access is something the owner chooses
+for the artifact, in the app, rather than something an agent hands out. The
+`share` tool says so itself, and points there.
 
-**The token lives in the URL fragment** — `/l/<slug>#<token>` — so it is never
-sent to a server, and so it never reaches an access log or a `Referer` header.
-The slug is cosmetic: derived from the title so a recipient can see what they
-are about to open. The credential is the fragment.
+Two things stay the same. **A restricted artifact is still not public** — access
+is checked on every request. And an artifact set to *Anyone with the link* is
+open to whoever holds the address, so treat the address like what it then is.
 
-**A link-shared artifact is still not public.** Access is checked on every
-request; the link is what passes the check. Revoking it stops working within
-about ten seconds, because the link's hash is re-checked every time.
+### Links minted before the change
 
-A link can carry a **path**, so you can share the About page rather than `/`.
+When links were retired, every existing link token was converted to **general
+access** on its artifact. An old `/l/` link now just forwards to
+`app.pl4m.com/a/<code>`, so it opens exactly when the artifact's general
+access is *Anyone with the link* — the token it carries no longer grants
+anything on its own. To cut off a legacy link, set general access back to
+**Restricted**, the same as for anyone else holding the address. Nothing
+mints a new one.
+
+(`revoke_share` still accepts a `link_token_id` and marks that token revoked,
+but the token's state no longer controls access on this path — the
+general-access setting does.)
 
 ## What an agent cannot see
 
