@@ -132,9 +132,10 @@ export const descriptions = {
     "creates a draft, not who may move the live pointer.",
 
   "/paths//v1/artifacts/{artifact_id}/link-tokens/{link_token_id}/delete/description":
-    "Revokes a share link. It stops working within about five minutes at the " +
-    "edge, which is a known limitation rather than a bug: the token is verified " +
-    "without a lookup, so revocation takes effect when the cached result expires.",
+    "Marks a pre-retirement link token revoked. This no longer controls access: " +
+    "an old `/l/` link forwards to `/a/<code>` and follows the artifact's " +
+    "general access, so revoking the token changes nothing a visitor can see — " +
+    "setting the artifact to Restricted is what actually cuts it off.",
 
   "/paths//v1/artifacts/{artifact_id}/shares/{share_id}/delete/description":
     "Removes a share, for every target kind including a pending invite. The " +
@@ -227,8 +228,9 @@ export const descriptions = {
     "component (`jsx`), or a prebuilt directory (`vite`).",
 
   "/components/schemas/ArtifactResponse/properties/url/description":
-    "Canonical content URL of the live version, `https://<code>.pl4m.site/`. " +
-    "Private by default: opening it needs a viewer token, a share or a link.",
+    "Canonical URL of the live version, `https://app.pl4m.com/a/<code>` — the " +
+    "one link. Private by default: opening it follows the artifact's general " +
+    "access, so it needs a viewer token or a share.",
 
   "/components/schemas/AuditAction/description":
     "Everything worth a durable record.",
@@ -289,8 +291,9 @@ export const descriptions = {
     "`owner`.",
 
   "/components/schemas/LinkTokenResponse/description":
-    "A share link, without the link itself. It is returned once, when it is " +
-    "created.",
+    "A pre-retirement link token on an artifact, without the token itself. " +
+    "Nothing in the current API creates one: the record describes a link that " +
+    "existed before link tokens were retired.",
 
   "/components/schemas/MountRouteRequest/description":
     "Mount an artifact at a path on the site. **This is the one call that " +
@@ -312,10 +315,11 @@ export const descriptions = {
     "API calls.",
 
   "/components/schemas/PublishResponse/properties/code/description":
-    "The artifact's short code, which is its live host label: the live URL is " +
-    "`<code>.pl4m.site`. Permanent and immutable, and not a credential — every " +
-    "request to it is still authorised. It sits next to `url` so a caller that " +
-    "needs the label does not have to take a URL apart to get it.",
+    "The artifact's short code: the content-host label its raw bytes are " +
+    "served under, not a live URL on its own. Permanent and immutable, and not " +
+    "a credential — every request is still authorised. It sits next to `url` " +
+    "so a caller that needs the label does not have to take a URL apart to get " +
+    "it.",
 
   "/components/schemas/PublishResponse/properties/draft_host/description":
     "The draft host label for this version. Always present, because a released " +
@@ -356,10 +360,11 @@ export const descriptions = {
   "/components/schemas/VersionResponse/description": "One version of an artifact.",
 
   "/components/schemas/ArtifactResponse/properties/code/description":
-    "The artifact's content-host label: `<code>.pl4m.site`. Immutable, unique, " +
-    "and **not a secret** — every request to it is still authorised, so a guessed " +
-    "code buys a 403. It stands in for the artifact's id in the host, which was " +
-    "36 characters of noise in every share and every screenshot.",
+    "The artifact's content-host label, the hostname its raw bytes are served " +
+    "under. Immutable, unique, and **not a secret** — every request to it is " +
+    "still authorised, so a guessed code buys a 403. It stands in for the " +
+    "artifact's id in the host, which was 36 characters of noise in every " +
+    "share and every screenshot.",
 
   "/components/schemas/CreateArtifactRequest/properties/slug/description":
     "Unique per owner. A path on your site can be mapped to it.",
