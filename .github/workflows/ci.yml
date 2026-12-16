@@ -32,8 +32,9 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          # wrangler requires Node >= 22.12.
-          node-version: '22.12.0'
+          # wrangler requires Node >= 22.12; 22.x also gets native TS type-stripping,
+          # which scripts/openapi-pages.mjs needs to import lib/openapi.ts.
+          node-version: '22.x'
           cache: npm
 
       - run: npm ci
@@ -79,7 +80,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '22.12.0'
+          node-version: '22.x'
           cache: npm
 
       # For the lockfile-pinned wrangler; the site itself is NOT rebuilt here.
