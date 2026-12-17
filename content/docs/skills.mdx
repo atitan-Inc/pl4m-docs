@@ -1,46 +1,248 @@
 ---
 title: Skills
-description: Coming soon — no pl4m skill exists yet.
+description: The pl4m plugin for Claude Code — the MCP server plus two skills, installed together.
 icon: BookOpen
 ---
 
-<Callout type="warn">
-  **No pl4m skill exists yet.** Nothing on this page is installable. It is here
-  so the shape is written down, and so that this page is the one that changes
-  when there is something to install — rather than a new page appearing
-  somewhere else.
-</Callout>
-
-## What a skill would be for
-
-[The MCP server](/connect) gives an agent sixteen tools and the schemas to call
-them with. That is enough to publish, but it is not enough to publish *well*:
-the tool schemas cannot say which of the three publishable shapes your project
-is, when a draft is the right thing and when to release, or that mounting is the
-one irreversible-feeling step because it creates a public address.
-
-A skill is where that judgement would live — instructions an agent loads
-alongside the tools.
-
-## The intended shape
-
-Deliberately a sketch. None of it is built, and any of it may change.
+There is one plugin, **`pl4m`** ("Platform"), for Claude Code. From its
+manifest: *"Publish, share and host artifacts on Platform (pl4m): the pl4m MCP
+server, a skill for publishing well, and a skill that builds link-in-bio
+pages."* It lives at
+[github.com/tylew/pl4m-plugin](https://github.com/tylew/pl4m-plugin) and
+installs three things at once:
 
 | | |
 |---|---|
-| **What it would contain** | when to publish versus release, how to choose between a single file and a built directory, what to do with the warnings a publish returns, and the one paragraph about mounting being public |
-| **What it would not contain** | a second copy of the tool schemas. `tools/list` is the authority, and a skill that restated it would be the copy that goes stale |
-| **How it would install** | not decided |
-| **Where it would live** | not decided |
+| the MCP server entry | `https://app.pl4m.com/mcp`, the same server [the connect pages](/connect) document. No token or key in the plugin or in your config — you sign in with OAuth on first use |
+| the `pl4m` skill | the judgement the tool schemas cannot carry: what shape to publish, draft versus release, what makes something public, how to read errors |
+| the `pl4m-links` skill | builds a link-in-bio page from one `links.json`, publishes it, and — with your confirmation, on a plan that includes a site — mounts it |
 
-## What to do in the meantime
+[The MCP server](/connect) gives an agent sixteen tools and the schemas to call
+them with. That is enough to publish, but not enough to publish *well*: a
+schema cannot say when a draft is the right thing, or that mounting is the one
+step that creates a public address. The skills are where that judgement lives.
 
-Tell your agent, in the project's own instructions, the two things the tool
-descriptions already say but that are worth repeating where your agent will read
-them first:
+## Install
 
-- nothing is public until it is mounted on a site;
-- on a Pro owner a publish is a draft, so publishing is safe and releasing is
-  the decision.
+In Claude Code:
 
-[The quickstart](/quickstart) is the short version of both.
+```
+/plugin marketplace add tylew/pl4m-plugin
+/plugin install pl4m@pl4m
+```
+
+or from a shell:
+
+```sh
+claude plugin marketplace add tylew/pl4m-plugin
+claude plugin install pl4m@pl4m
+```
+
+On Claude Code 2.1.275 or later it is one step:
+`/plugin install pl4m --marketplace tylew/pl4m-plugin`.
+
+Then run `/mcp`, pick **pl4m**, and sign in. That sign-in is the same OAuth
+flow documented on [the MCP server page](/connect): the server is an OAuth 2.1
+authorization server, so there is no client id to copy and no token to paste.
+Ask for something like "publish this page to pl4m" or "make me a link-in-bio
+page" — the skills load on their own.
+
+## The `pl4m` skill
+
+The general skill. It does not restate the tool schemas (`tools/list` stays the
+authority); it carries the calls the schemas cannot:
+
+- **Choosing the shape.** One self-contained HTML file publishes as `html`; one
+  React component as `jsx`, built against Claude's library set; a multi-file
+  app is built locally and the **output directory** is published. The remote
+  MCP server cannot read your disk, so a directory goes through
+  [the CLI](/cli) instead (`npx @pl4m/cli publish dist/`).
+- **Draft versus release.** Decided from `releases_on_publish` in what
+  `list_orgs` reports, not from a plan name. When it is `false` (Pro), a
+  publish is a draft the skill previews and releases deliberately; when `true`
+  (Free and Standard), a publish goes live immediately, so the skill treats
+  the publish itself as the decision.
+- **Sites are Standard and Pro only.** The skill reads `may_enable_site` and
+  `may_claim_handle` from `list_orgs` before ever offering a public address. On
+  a Free owner a mount attempt would be refused with `QUOTA_EXCEEDED`, so the
+  skill does not make one: it stops at the artifact's one link and says a
+  public site address needs Standard or higher. When a site is available,
+  mounting still waits for your explicit yes to the exact URL.
+- **Rollback depth is a plan limit.** Free keeps the live version plus one
+  previous (one step back), Standard the last ten, Pro everything. The skill
+  checks `list_versions` rather than promising history that is not there.
+- **Artifact storage rules.** A page can save data with `window.storage` and
+  `claude.use("db")`. Shared data is readable by everyone who can open the
+  page; data stored per viewer is private to that viewer **and the owner
+  cannot read it back** — so there is no place for "visitors submit, only I
+  can read", and the skill refuses to build, say, email capture on storage.
+  Who may *write* shared data is an owner setting in the app's Share dialog,
+  not a tool.
+- **Errors and limits.** Every tool result carries `ok`; on failure the skill
+  reads the `code` and `hint` and fixes the input rather than asking you what
+  went wrong. It knows which refusals not to retry (`QUOTA_EXCEEDED`, the
+  hourly publish cap) and ships a full error table in its `reference/errors.md`.
+
+<Callout type="warn">
+  The site workspace — pull mounted pages into a local folder, preview with
+  real routing, check links and conflicts before a mount — is **coming soon,
+  not available today**. The skill says so itself and works around it manually.
+  No tool or CLI command for it exists yet.
+</Callout>
+
+## The `pl4m-links` skill
+
+A link-in-bio page — "Linktree, but more configurable" — built from **one
+config file, `links.json`**. A no-dependency build script turns it into one
+self-contained `index.html`, which is published as a single HTML artifact.
+
+Four templates to start from:
+
+| Template | For |
+|---|---|
+| `minimal` | a writer or personal page: a few links, quiet styling |
+| `creator` | avatar, socials, media embeds, merch |
+| `business` | hours, a map card, booking, contact |
+| `portfolio` | a work grid |
+
+Two behaviours worth knowing before you ask for one:
+
+- **Mounting is gated the same way as everything else.** The page's address is
+  its one link until the skill has checked `list_orgs` (Standard or Pro, with
+  a site) *and* you have confirmed the exact public URL. On Free, the one link
+  is the address, full stop.
+- **Click counting is opt-in and bounded.** `analytics.clicks: true` uses
+  artifact storage, so it counts only when the page is opened through its one
+  link — not on a site path — and only after the owner sets "Saved data" to
+  allow visitor writes in the app's Share dialog. The counts are visible to
+  anyone who can open the page. The skill explains that trade-off before
+  turning it on.
+
+Updating later is the whole point of the one-file design: edit `links.json`,
+rebuild, republish to the same artifact. The URL does not change, and a
+mounted page needs no re-mount — the site serves whatever version is live.
+
+## `links.json`
+
+The contract is a JSON Schema (draft-07),
+[`reference/links.schema.json`](https://github.com/tylew/pl4m-plugin/blob/main/skills/pl4m-links/reference/links.schema.json)
+in the plugin. This is the `minimal` template, trimmed:
+
+```json title="links.json"
+{
+  "$schema": "https://pl4m.com/schemas/links.schema.json",
+  "version": 1,
+  "page": {
+    "title": "Sam Rivera",
+    "description": "Writer and editor. Links to my work, newsletter and contact.",
+    "favicon": "✏️"
+  },
+  "profile": {
+    "name": "Sam Rivera",
+    "tagline": "Writer & editor",
+    "bio": "Essays on cities, food and the people who make both.",
+    "avatar": { "src": "https://images.example.com/sam-rivera.jpg", "alt": "Sam Rivera" }
+  },
+  "socials": [
+    { "network": "instagram", "url": "https://instagram.com/example" },
+    { "network": "substack", "url": "https://example.substack.com" },
+    { "network": "email", "url": "mailto:hello@example.com" }
+  ],
+  "theme": {
+    "colors": {
+      "background": "#ffffff",
+      "text": "#18181b",
+      "accent": "#18181b",
+      "accentText": "#ffffff"
+    },
+    "buttons": { "style": "outline", "radius": "pill" }
+  },
+  "sections": [
+    {
+      "blocks": [
+        {
+          "type": "link",
+          "id": "latest-essay",
+          "label": "Latest essay: The Last Diner on 4th",
+          "url": "https://example.com/essays/last-diner",
+          "pinned": true
+        },
+        {
+          "type": "link",
+          "id": "newsletter",
+          "label": "Newsletter",
+          "description": "Every other Sunday",
+          "url": "https://example.substack.com",
+          "icon": "mail"
+        }
+      ]
+    }
+  ]
+}
+```
+
+The moving pieces:
+
+| | |
+|---|---|
+| `page` | `<title>`, meta description, Open Graph tags, favicon (an emoji works) |
+| `profile` | name, tagline, bio, avatar |
+| `socials` | icon row; twenty-odd networks from `instagram` to `email` |
+| `theme` | colors, backgrounds, fonts, button style, layout |
+| `sections[].blocks` | the content. Every clickable block carries a short stable `id` — click counts and edits key on it |
+
+Block types beyond `link`: `text`, `image`, `gallery`, `embed`, `product`,
+`booking`, `tip`, `subscribe`, `contact`, `faq`, `countdown`, `post`, `hours`,
+`map`. One platform constraint shapes several of them: pl4m serves every page
+with `frame-src 'self'`, so there are **no third-party iframes**. An `embed`
+(YouTube, Spotify, …) renders as a rich card that opens on the provider's
+site, and a `map` is an address card with Google Maps and Apple Maps buttons —
+not an inline player or an embedded map.
+
+## Other MCP clients
+
+The plugin mechanism is Claude Code's, but the server it configures is a plain
+remote MCP server (Streamable HTTP) with OAuth discovered from the server
+itself. Any MCP client points at the same URL, `https://app.pl4m.com/mcp`, with
+no key:
+
+- **Cursor** — in `~/.cursor/mcp.json`, then sign in from Cursor's MCP
+  settings ([details](/connect/cursor)):
+  ```json
+  { "mcpServers": { "pl4m": { "url": "https://app.pl4m.com/mcp" } } }
+  ```
+- **VS Code** — an HTTP server:
+  ```json
+  { "servers": { "pl4m": { "type": "http", "url": "https://app.pl4m.com/mcp" } } }
+  ```
+- **claude.ai / Claude Desktop / Cowork** — a custom connector with that URL;
+  on Team and Enterprise an owner adds it once for the organisation
+  ([details](/connect/claude)).
+- **ChatGPT** — Plugins → **+** → *Add custom MCP server* (desktop: Settings →
+  MCP servers, type Streamable HTTP), name `pl4m`, the URL above, sign-in
+  method **OAuth**. On ChatGPT web this is a Business / Enterprise / Edu
+  feature ([details](/connect/chatgpt)).
+- **Codex** — `url = "https://app.pl4m.com/mcp"` under the server in
+  `~/.codex/config.toml`.
+- **Gemini CLI** —
+  `gemini mcp add --transport http pl4m https://app.pl4m.com/mcp`.
+- **Anything else** — a remote HTTP MCP server at that URL;
+  [other clients](/connect/other-clients) has the general recipe.
+
+The skills themselves are plain Markdown (`skills/*/SKILL.md` plus their
+`reference/` files), so an agent that is not Claude Code can still use them:
+copy the folder into its skills or instructions directory.
+
+## Without MCP: the CLI
+
+An agent that can run commands but cannot add an MCP server — or a built
+directory, which a remote server cannot read from your disk — goes through the
+CLI:
+
+```sh
+npx @pl4m/cli login --token     # paste a personal API token on stdin
+npx @pl4m/cli publish dist/
+```
+
+[The CLI page](/cli) has the rest of the surface, and the caveat about minting
+a token.

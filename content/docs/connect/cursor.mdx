@@ -1,6 +1,6 @@
 ---
 title: Cursor
-description: What pl4m needs from Cursor, and what is not verified yet.
+description: Connect Cursor to pl4m's MCP server — the install deeplink, or one entry in ~/.cursor/mcp.json.
 ---
 
 ## What to point it at
@@ -13,12 +13,26 @@ Streamable HTTP, with either OAuth through the browser or an
 `Authorization: Bearer pl4m_pat_…` header. [The MCP server
 page](/connect) has both.
 
-<Callout type="warn">
-  **TODO — not verified against Cursor.** Cursor's MCP configuration file, and
-  which transports and credential shapes the current version accepts, are
-  Cursor's to document and change. The pl4m half is the URL above and nothing
-  else. This page gets a worked example once somebody has connected it.
-</Callout>
+## Install
+
+The quickest path is the install deeplink. pl4m's dashboard (Settings → API
+keys → **Connect agents** panel, on app.pl4m.com) generates a
+`cursor://anysphere.cursor-deeplink/mcp/install?…` link for you — clicking it
+opens Cursor, which shows the server and asks before adding anything.
+Approving it writes the entry into `~/.cursor/mcp.json`:
+
+```json
+{ "mcpServers": { "pl4m": { "url": "https://app.pl4m.com/mcp" } } }
+```
+
+The same JSON pasted into `~/.cursor/mcp.json` by hand does the same job.
+Either way, sign in from Cursor's MCP settings pane afterward.
+
+One note on the vendor's own documentation: Cursor was acquired and renamed,
+so its page on install links (cursor.com/docs/mcp/install-links) now redirects
+to docs.grok.com under the "Grok Build" brand. That is the same product, and it
+still documents this exact `cursor://` deeplink scheme — the redirect is
+expected.
 
 ## What works regardless
 

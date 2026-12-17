@@ -12,7 +12,21 @@ https://app.pl4m.com/mcp
 
 ## Claude Code
 
-As `.mcp.json` in a project, or in your user configuration:
+The easiest path is **the pl4m plugin**, which installs this server's
+`.mcp.json` entry and two skills together:
+
+```
+/plugin marketplace add tylew/pl4m-plugin
+/plugin install pl4m@pl4m
+```
+
+(on Claude Code 2.1.275 or later, one step:
+`/plugin install pl4m --marketplace tylew/pl4m-plugin`). Then `/mcp`, pick
+**pl4m**, sign in. [The Skills page](/skills) covers what the skills do.
+
+If you would rather configure it by hand — for CI, or a setup without plugins —
+the entry is still just this, as `.mcp.json` in a project or in your user
+configuration:
 
 ```json title=".mcp.json"
 {
