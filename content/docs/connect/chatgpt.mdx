@@ -1,6 +1,6 @@
 ---
 title: ChatGPT and Codex
-description: What pl4m needs from an OpenAI client, and what is not verified yet.
+description: Connect ChatGPT or Codex to pl4m's MCP server — the setup steps for each.
 ---
 
 pl4m is provider-neutral: anything that speaks MCP connects on the same terms as
@@ -22,14 +22,42 @@ Streamable HTTP. Authenticate one of two ways:
 
 Both are described on [the MCP server page](/connect).
 
-<Callout type="warn">
-  **TODO — not verified against an OpenAI client.** The two facts above are the
-  whole of what pl4m provides, and they are confirmed. What is *not* written down
-  anywhere we can point at is where ChatGPT or Codex puts a remote MCP server
-  today, what it calls the field, and which of the two credential shapes it
-  accepts. Rather than print a config block that might be wrong, this page waits
-  for somebody to connect one and report back.
-</Callout>
+## ChatGPT
+
+- On the web, open **Plugins**, press **+**, and choose *Add custom MCP
+  server*. In the desktop app it is Settings → MCP servers → Add server, with
+  **Streamable HTTP** as the type.
+- Name it `pl4m` and paste `https://app.pl4m.com/mcp` under Connection, as the
+  Server URL.
+- Choose **OAuth** as the sign-in method — not "No authentication".
+- Review the risk warning, select *I understand and want to continue*, then
+  *Create as a plugin*.
+
+One caveat: on ChatGPT web, custom MCP servers are a Business / Enterprise /
+Edu feature, and the server URL has to be a public HTTPS endpoint.
+`app.pl4m.com` already is, so for pl4m only the plan requirement matters. (A
+server on a private network would need a Secure MCP Tunnel instead — that does
+not apply here.)
+
+## Codex
+
+Add to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.pl4m]
+url = "https://app.pl4m.com/mcp"
+```
+
+Or let the CLI write it: `codex mcp add pl4m --url https://app.pl4m.com/mcp`.
+
+Start Codex; the first time it connects, it opens the approval page in your
+browser. If the `url` looks ignored, the Codex build is old and needs
+`experimental_use_rmcp_client = true` at the top of the config file — though
+updating Codex is the better fix.
+
+For either client, pl4m's dashboard (Settings → API keys → **Connect agents**
+panel, on app.pl4m.com) generates the exact snippet for the client you pick,
+so none of this has to be typed by hand.
 
 ## If your client cannot add an MCP server
 
