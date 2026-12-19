@@ -1,0 +1,91 @@
+---
+title: Teams
+description: One flat price for a team of any size, one workspace at <team>.pl4m.site, and storage you add in blocks.
+---
+
+A **team** is an account that several people share. It is billed once, at one
+flat price, however many people are in it, and it holds one workspace: the
+artifacts the team publishes and the [site](/concepts/sites) they are mounted
+on. [pl4m.com/pricing](https://pl4m.com/pricing) is the authority on what Team
+costs; this page is how it works.
+
+## What Team includes
+
+| | |
+|---|---|
+| Price | **$20**/mo, or **$200**/yr (two months free) |
+| Members | unlimited — the price is not per seat |
+| Workspaces | **one**, served at `https://<team>.pl4m.site/` |
+| Storage | **200 GiB**, plus any number of **+100 GiB** blocks |
+| A storage block | **$5**/mo, or **$50**/yr on an annual team |
+| [Custom domains](/concepts/custom-domains) | one per workspace |
+
+**One workspace per team for now.** A team cannot create a second one, and
+there is nothing to buy that changes that.
+
+## Roles
+
+A team has two roles that run it: **owner** and **admin**. Both manage billing
+— the plan, storage blocks, and the payment method — from the dashboard's
+**Billing** page. Only an owner can delete the team or transfer it.
+
+Everyone else is a member of the team's workspace, with the role they hold
+there. A role in some other workspace grants nothing here: an admin of another
+team's workspace is a stranger to this team's billing.
+
+## The site
+
+The team's workspace is served at `https://<team>.pl4m.site/`, where `<team>`
+is the team's handle. Mounting, paths, the index and redirects work as they do
+on any [site](/concepts/sites), and the workspace can be served from
+[a domain of your own](/concepts/custom-domains) instead.
+
+## Storage
+
+A team starts with **200 GiB**. GiB here is binary, as everywhere on pl4m:
+1 GiB is 1024³ bytes. Stored bytes count every version of every artifact the
+team has not deleted.
+
+### Adding storage
+
+Storage is added in **blocks of 100 GiB**, any number of them. An owner or an
+admin sets how many on the **Billing** page; nobody else on the team can. There
+is no metering: a block is a fixed quantity you choose, and the bill is the
+same whatever you actually store.
+
+- **Adding** blocks is charged when you add them, prorated for the rest of the
+  billing period. The storage is available once that payment goes through.
+- **Removing** blocks is credited against the next bill, prorated.
+
+### Monthly or annual
+
+Team is **$20 a month**, or **$200 a year** paid up front — two months free. A
+storage block bills on the same interval as the plan: $5 a month on a monthly
+team, $50 a year on an annual one, ten times the monthly price and the same two
+months free.
+
+<Callout type="warn">
+  **Switching a team that holds storage blocks between monthly and annual is not
+  self-serve yet.** The billing portal cannot move the plan and the blocks
+  together, and a block is never billed on a different interval from its plan.
+</Callout>
+
+### Going past it
+
+**A paid team is never stopped for storage.** Past what it includes, publishing
+keeps working and the dashboard prompts you to add storage, which an owner or
+admin does on the Billing page.
+
+### Removing storage never deletes anything
+
+You cannot take the number of blocks below what the team is storing. Lowering
+it that far is refused, with the numbers, and nothing is removed. Delete
+something first, then remove the blocks.
+
+## Related
+
+- [Plans and limits](/concepts/plans-and-limits) — Team next to the other plans.
+- [Sites](/concepts/sites) — handles, paths, and the one step that makes
+  something public.
+- [Custom domains](/concepts/custom-domains) — serving the team's site from a
+  domain you own.
