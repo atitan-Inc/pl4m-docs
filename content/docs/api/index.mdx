@@ -32,10 +32,8 @@ Authorization: Bearer pl4m_pat_…
 A personal API token. It is pinned to one owner, carries a set of scopes, and is
 stored hashed — it is shown once, when it is created.
 
-<Callout type="warn">
-  **TODO — minting a token has no self-serve screen yet.** `POST /v1/tokens`
-  exists and needs a signed-in session, but the dashboard has no page for it.
-</Callout>
+Create one in the dashboard under **Connect agents**, at
+[app.pl4m.com/settings/api-keys](https://app.pl4m.com/settings/api-keys).
 
 **An OAuth token from the MCP flow does not work here.** It is bound to
 `/mcp` as its resource, and honouring it on the REST API too would make that
@@ -75,15 +73,16 @@ lists every value.
 ## What this reference leaves out
 
 It is generated from a **snapshot** of the service's own contract, with a
-documented list of exclusions — 49 operations are published and 23 are withheld.
-The withheld ones fall into four groups:
+documented list of exclusions — 84 operations are published and 40 are withheld.
+The withheld ones fall into these groups:
 
 | | Why |
 |---|---|
 | Liveness | tells a load balancer the process is up, and nothing a caller can act on |
-| The OAuth consent step, sign-up, and share-link redemption and forwarding | driven by a signed-in browser, not by an API credential |
-| Viewer- and frame-token minting | reached through `get_preview_url` and `pl4m open`, which hand you a URL. The URL format is not a contract |
-| The dashboard's own reads, the three-phase upload, undocumented features, and custom-domain hostname management | internal or in flux. Custom domains themselves are live on Pro and Team: see [Custom domains](/concepts/custom-domains) |
+| The OAuth consent step, sign-up, early-access invites, checkout, and share-link and download-link redemption | driven by a signed-in browser or a link a caller follows, not by an API credential |
+| Viewer- and frame-token minting, and the dashboard's live-update token | reached through `get_preview_url` and `pl4m open`, which hand you a URL, or used only by the dashboard. The URL format is not a contract |
+| The dashboard's "shared with you" reads | an API credential is pinned to one owner, so it has no "shared with you" to read |
+| The three-phase upload, artifact database settings, view analytics, team storage add-ons, and custom-domain hostname management | internal, in flux, or not documented here yet. Custom domains themselves are live on Pro and Team: see [Custom domains](/concepts/custom-domains) |
 
 The list, with a reason for each entry, is one file in this repository. It is
 applied by a script that prints what it kept and what it dropped, so an endpoint

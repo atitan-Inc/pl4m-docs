@@ -112,6 +112,59 @@ export const exclude = [
       "Worker that serves artifact bytes. It is infrastructure talking to " +
       "infrastructure.",
   },
+  {
+    path: "/v1/shared/*",
+    reason:
+      "One row of the dashboard's 'shared with you' list, read when its live " +
+      "channel announces a new share. Withheld for the same reason as " +
+      "/v1/shared: an API credential is pinned to one owner and has no " +
+      "'shared with you' to read.",
+  },
+  {
+    path: "/v1/live/token",
+    reason:
+      "Mints the dashboard's own push-channel credential. A signed-in browser " +
+      "session only; an API token is refused.",
+  },
+  {
+    path: "/v1/downloads/*",
+    reason:
+      "Redeems the five-minute link that the download route returns as " +
+      "`download_url`. A caller follows that URL; it does not build one. " +
+      "Same category as link redemption.",
+  },
+  {
+    path: "/v1/early-access/redeem",
+    reason:
+      "Redeems an early-access invite inside the dashboard's sign-in. Driven " +
+      "by a signed-in browser from an invite link, not by an API credential.",
+  },
+  {
+    path: "/v1/early-access/invites/*",
+    reason:
+      "What an invite link's landing page reads to render itself. " +
+      "Unauthenticated and browser-driven, like link redemption.",
+  },
+  {
+    path: "/v1/billing/checkout-intent",
+    reason:
+      "The embedded checkout on pl4m.com: unauthenticated, behind a bot check, " +
+      "and called by that page rather than by an API caller.",
+  },
+  {
+    path: "/v1/billing/checkout-intent/*",
+    reason: "As above — the checkout page polling its own progress.",
+  },
+  {
+    path: "/v1/billing/checkout-intent/*/contact",
+    reason: "As above — the checkout page attaching the buyer's address.",
+  },
+  {
+    path: "/v1/billing/checkout-handoff",
+    reason:
+      "Mints the link the dashboard's Upgrade button opens on the pl4m.com " +
+      "checkout. A browser hand-off, not an API surface.",
+  },
 
   // --- in flux -----------------------------------------------------------
   {
@@ -147,6 +200,36 @@ export const exclude = [
       "Reads and writes an artifact's database settings, a feature nothing in " +
       "these docs documents yet. Withheld until it is a documented surface.",
   },
+  {
+    path: "/v1/artifacts/*/views",
+    reason:
+      "View analytics, a feature these docs do not document yet. Withheld " +
+      "with the rest of the analytics routes until it is a documented surface.",
+  },
+  {
+    path: "/v1/artifacts/*/views/*",
+    reason: "As above — the per-artifact analytics breakdowns.",
+  },
+  {
+    path: "/v1/owners/*/views",
+    reason: "As above — a workspace's view analytics.",
+  },
+  {
+    path: "/v1/owners/*/views/*",
+    reason: "As above — a workspace's analytics breakdowns.",
+  },
+  {
+    path: "/v1/owners/*/gtm",
+    reason:
+      "Sets a Google Tag Manager container for an account's pages, part of the " +
+      "same undocumented analytics surface.",
+  },
+  {
+    path: "/v1/billing/addons/*",
+    reason:
+      "Team storage add-ons. The Team plan is not available yet, and these " +
+      "docs do not document its billing.",
+  },
 
   // --- custom domains: live, but not part of this reference --------------
   //
@@ -174,6 +257,24 @@ export const exclude = [
   {
     path: "/v1/sites/hostnames/*/refresh",
     reason: "As above.",
+  },
+];
+
+/**
+ * Operations filed under a different group than the contract gives them.
+ *
+ * The reference has one page per group, at `/api/<group>`, so a group named
+ * like a route this site already serves would collide with it at build time.
+ *
+ * @type {{ from: string, to: string, reason: string }[]}
+ */
+export const regroup = [
+  {
+    from: "search",
+    to: "artifacts",
+    reason:
+      "`/api/search` is this site's own search endpoint. `GET /v1/search` finds " +
+      "artifacts (and workspaces), so it sits with the artifact operations.",
   },
 ];
 
@@ -222,7 +323,7 @@ export const tags = [
   },
   {
     name: "artifacts",
-    description: "The things you publish. List, read, rename and delete them.",
+    description: "The things you publish. List, search, read, rename, move and delete them.",
   },
   {
     name: "versions",
@@ -233,12 +334,20 @@ export const tags = [
     description: "Give a named person or an org access to one artifact.",
   },
   {
+    name: "folders",
+    description: "Organise a workspace's artifacts into folders, share a folder with named people, and see what a folder holds.",
+  },
+  {
+    name: "tags",
+    description: "A workspace's tags, and which artifacts carry them. Tags organise; they never change who can read anything.",
+  },
+  {
     name: "link-tokens",
     description: "Share links minted before links were retired: list them, and mark a token revoked. Old /l/ links forward to /a/<code> and follow the artifact's general-access setting, not the token's state. Nothing mints a new one.",
   },
   {
     name: "sites",
-    description: "Your personal or org site: what is mounted where, the index, and 301s a move left behind.",
+    description: "Your personal or team site: what is mounted where and who can read it, folders published to it, the index, 301s a move left behind, dry runs, and link checks.",
   },
   {
     name: "owners",
