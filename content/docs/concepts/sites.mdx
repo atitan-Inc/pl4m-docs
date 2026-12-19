@@ -4,19 +4,29 @@ description: Your own address, and the one step that makes something public.
 ---
 
 A **site** is an address of your own — `https://<handle>.pl4m.site/` — with
-artifacts mounted at paths on it. A person gets a personal site and an org gets
-an org site, and the difference between them is who may read it. A site is not
-on every plan — see [Plans and limits](/concepts/plans-and-limits).
+artifacts mounted at paths on it. Each workspace has one site: a personal
+account's, or a team workspace's. A site is not on every plan — see [Plans and
+limits](/concepts/plans-and-limits).
 
-| | Readable by | Needs a credential |
-|---|---|---|
-| **Personal site** | anybody on the internet | no |
-| **Org site** | every member of the org, and nobody else | yes — a short-lived site token |
+**Who can read a site is its audience**, one setting for the whole site:
+
+| | Audience | Readable by | Needs a credential |
+|---|---|---|---|
+| **Personal site** | always `public` | anybody on the internet | no |
+| **Team workspace site** | `org_members` by default | every member of the workspace, and nobody else | yes — a short-lived site token |
+| **Team workspace site, made public** | `public` | anybody on the internet | no |
+
+A team workspace's owners and admins choose its audience — [Workspaces and
+roles](/concepts/workspaces-and-roles#who-can-read-the-site) has how. There are
+no public pages on a members-only site, and no members-only pages on a public
+one. `list_site`, `get_site_manifest` and `pl4m site ls` report the audience:
+read it rather than inferring it from the kind of account.
 
 <Callout type="warn">
-  **Mounting is the one step that makes something public.** Everything else in
-  pl4m publishes privately. On a personal site, a mounted path is readable by
-  anyone with no credential at all. Un-mounting makes it private again.
+  **Mounting is the one step that makes something readable on a site.**
+  Everything else in pl4m publishes privately. On a public site, a mounted path
+  is readable by anyone with no credential at all. Un-mounting makes it private
+  again.
 </Callout>
 
 ## Handles
@@ -59,24 +69,25 @@ something out of a section is a change to that section.
 
 ## Org sites and member sections
 
-On an org site, members have their own section at `/u/<handle>/`. Only owners
-and admins route **outside** `/u/` — the org's index at `/`, the redirects, and
-the site's settings are theirs.
+On a team workspace's site, members have their own section at `/u/<handle>/`.
+Only owners and admins route **outside** `/u/` — the index at `/`, the
+redirects, the handle, the audience and the site's other settings are theirs.
+A viewer cannot mount anything.
 
 An owner or admin may also take a route down, including one inside a member's
 section. **That is a takedown and is recorded as one**, separately from an
 ordinary un-mount.
 
-## Opening an org site
+## Opening a site
 
 `get_site_url(handle)` — or `pl4m site open <handle>` — answers "what URL opens
-this site, and what does it need". One response shape covers both kinds, so a
-client never has to branch:
+this site, and what does it need". One response shape covers both audiences,
+so a client never has to branch:
 
-- a **personal site** needs no credential, so the token comes back null and the
+- a **public site** needs no credential, so the token comes back null and the
   URL is just the address;
-- an **org site** is members-only, so a **site token** is minted for the caller
-  and the URL is a handshake that carries it.
+- a **members-only site** needs one, so a **site token** is minted for the
+  caller and the URL is a handshake that carries it.
 
 Three things about that token, because they are what make it safe to hand to an
 agent:
@@ -87,15 +98,75 @@ agent:
   into a different kind of token.
 - **300 seconds, not configurable.** It bounds how long a holder can go without
   a handshake, not how long access lasts: membership is re-read on every
-  request, so removing somebody from the org stops their existing token within
-  about ten seconds.
-- **every refusal is `NOT_FOUND`** — an unclaimed handle, a released one, and an
-  org you do not belong to are one answer. A `FORBIDDEN` would confirm that an
-  org exists under a guessed name, which is the thing a members-only site exists
-  to keep private.
+  request, so removing somebody from the workspace stops their existing token
+  within about ten seconds.
+- **every refusal is `NOT_FOUND`** — an unclaimed handle, a released one, and a
+  members-only site you do not belong to are one answer. A `FORBIDDEN` would
+  confirm that a workspace exists under a guessed name, which is the thing a
+  members-only site exists to keep private.
 
 There is also a plain address with no credential in it. That is the one to log,
 print or pass on; the handshake URL carries a live token for five minutes.
+
+## Before you mount: dry runs
+
+Two calls answer "what would this do" and **change nothing on the site**:
+
+| | Dry run of | What it reports |
+|---|---|---|
+| `plan_mount` | `mount_artifact` | whether the mount would succeed and, if not, the exact refusal; conflicts (the path is taken or reserved, it takes part of another route's tree, it replaces a redirect or the index); the route table afterwards; whether it makes the artifact **public**; and the links in the site's pages that work now and would break |
+| `move_route(dry_run=true)` | `move_route` | the route changes, the 301s it leaves and repoints, any conflict at the new path, and every link that would stop working |
+
+They run the same checks as the real call, so a path the mount would refuse
+comes back as a conflict rather than an error. The broken-link half counts
+against the [hourly link checks](#checking-links); when those are used up, a dry
+run still answers, without its broken-link list, and says so. Over the API they
+are `POST /v1/sites/routes/plan` and `POST /v1/sites/routes/{route_id}/move/plan`.
+
+## The whole site in one call
+
+`get_site_manifest` (`GET /v1/sites/manifest`) is everything a local copy needs:
+every path with the artifact behind it and **the exact live version it
+serves**, who may read the site, its custom domains and their status, its
+redirects and its index. Any member of the workspace can read it.
+`download_version` fetches the files behind any of those versions — see
+[Artifacts and versions](/concepts/artifacts-and-versions#downloading-a-version).
+
+[The CLI](/cli#working-on-a-whole-site-locally) builds on it: `pl4m pull --site`
+pulls the whole site into a folder, `pl4m preview` serves it locally with the
+site's routing, and `pl4m check` checks its links — in the CLI's next release.
+
+## Checking links
+
+`check_site_links` (`pl4m check`, `POST /v1/sites/link-check`) reads every
+mounted page **from pl4m's own storage** — nothing is fetched from the internet —
+and reports each problem with its page, file, line and column:
+
+| Code | Means |
+|---|---|
+| `BROKEN_LINK` | an internal link to a path that will 404 |
+| `MISSING_ASSET` | an image, script or stylesheet missing from the archive |
+| `MISSING_ANCHOR` | `#section` with no element of that id on the page |
+| `CODE_HOST_LINK` | a link to an artifact's own address — link to the path it is mounted at instead |
+| `PRIVATE_LINK` | such a link to an artifact visitors cannot open |
+
+It can also check **local files as if they were mounted** — a build you have
+not published yet — without publishing or mounting anything. Over MCP that is
+`local_dir` and `path`, on the stdio transport only.
+
+A check reads at most 500 pages and 32 MiB, within 15 seconds, and lists at most
+500 findings. A check that hits a bound says it is incomplete rather than
+failing.
+
+**Link checks are metered per workspace, per hour**, and dry runs share the
+same allowance:
+
+| | Standard | Pro |
+|---|---|---|
+| Link checks per hour | 30 | 120 |
+
+Every response says how many are used. Over the limit is `RATE_LIMITED`, with
+the time to retry.
 
 ## Why artifacts are not on your account's domain
 

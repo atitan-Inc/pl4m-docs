@@ -1,0 +1,117 @@
+---
+title: Folders
+description: Organising a workspace's artifacts, sharing a folder with people, and publishing a folder to a site path.
+---
+
+A **folder** organises a workspace's artifacts. Folders nest, an artifact is in
+at most one folder, and a folder belongs to one workspace. Folders are managed
+in the dashboard and [the API](/api/folders); there is no MCP tool or CLI
+command for them.
+
+| | |
+|---|---|
+| Nesting | up to 8 levels deep. A move that would go deeper is refused, counting everything inside the folder being moved |
+| Name | 1–200 characters, for display |
+| Slug | lowercase letters and digits joined by single hyphens, up to 96 characters, unique among the folders in the same place. Made from the name if you do not give one. It only matters when the folder is [published to a site](#publishing-a-folder-to-the-site) |
+| Deleting | only an **empty** folder — no subfolders and no artifacts. Anything else is `INVALID_STATE`, saying what is in it. Nothing is deleted recursively |
+
+Owners, admins and members can create, rename, move and delete folders, and
+move artifacts between them; a viewer can only look. Moving an artifact needs
+permission to rename that artifact. Over a [personal API
+token](/cli#signing-in), reading folders needs `artifacts:read` and changing
+them needs `artifacts:write`.
+
+In a team workspace, every member also has [a folder of their
+own](/concepts/workspaces-and-roles#your-own-folder), which only they can
+change.
+
+## Sharing a folder
+
+A folder can be shared with a **named** person, an org, or an email address —
+never "Anyone with the link". It is not on every plan: folder sharing comes
+with the plans that include a site.
+
+A folder share reaches **every artifact in the folder and its subfolders**
+that follows the folder's sharing. People it is shared with find those
+artifacts under **Shared with me**. An unclaimed email address is a pending
+invite that grants nothing until it is claimed, as for [an artifact
+share](/concepts/sharing-and-links#sharing-with-a-person).
+
+Each artifact can opt out — in its Share dialog, *Don't inherit sharing from
+&lt;folder&gt;, and don't publish it with the folder* — and a subfolder can stop
+following its parent.
+
+Changing a folder's shares needs `shares:write` on a token, and somebody a
+folder was shared with to edit cannot share it onward.
+
+### Moving into a shared folder
+
+Moving something into a folder that is shared with anybody **changes who can
+read it**, so pl4m asks rather than guessing:
+
+| Choice | Means |
+|---|---|
+| `inherit` — *Share it with the folder's people* | the folder's people can read it |
+| `keep_private` — *Keep it private* | only people it is shared with directly can |
+
+In the dashboard that is a dialog with neither option preselected. Over the
+API, a move into a shared folder with no `folder_sharing` is refused with
+`CHOICE_REQUIRED`. Choosing `inherit` needs `shares:write` on a token: an
+`artifacts:write` token can file things, and cannot hand them to a folder's
+people.
+
+## Publishing a folder to the site
+
+**Publish to site** puts a folder's artifacts on your [site](/concepts/sites)
+in one step: one route per artifact, at
+
+```
+<path>/<subfolder slugs>/<artifact slug>/
+```
+
+<Callout type="warn">
+  **This is mounting, so it makes things readable on the site** — by whoever
+  the site's audience lets in, whatever the folder's own sharing says. On a
+  personal site that is anybody on the internet.
+</Callout>
+
+- **You choose what goes up.** Each item is *included*, *excluded*, or follows
+  the setting nearest above it; the folder's own setting is **Publish new
+  items added to this folder**, off by default in the dialog. The dialog shows
+  the path each item would get before anything is written.
+- **What is skipped, and why, is shown** rather than left out silently: an
+  artifact that opted out of the folder's sharing, has no slug or no live
+  version, would sit on a path that is already taken (an existing route is
+  never overwritten), or links its assets by absolute path.
+- **It keeps up.** Releasing, rolling back, renaming the slug, or moving an
+  artifact in updates the site; moving an artifact out, opting it out, or
+  deleting it takes its route down.
+- **Unpublishing** removes the routes this folder put up and nothing else.
+- A folder can be published at one path, and a path holds one folder.
+
+The same rules as any mount apply: the plan must include a site, and on a team
+site a member can publish only under `/u/<their handle>/`. Unpublishing is
+never blocked by the plan.
+
+## In the dashboard
+
+The sidebar is one tree: your personal workspace, each team workspace, and
+**Shared with me**.
+
+- A folder shows how many items it holds, a globe when it is published to the
+  site, and — for a member's own folder — that member's avatar.
+- **Drag and drop** moves artifacts and folders, within one workspace. **Move
+  to…** does the same from a menu.
+- A folder's menu has **Rename**, **Share folder…**, **Publish to site…**,
+  **Move to…** and **Delete folder**.
+- The **Filter** menu narrows the tree by tag, sets how many items each space
+  shows, and sorts by last modified or by name. It is remembered on that
+  device.
+- **Search everything** (⌘K, or Ctrl+K) searches every workspace you belong to
+  and what is shared with you. It matches artifact titles and slugs, the names
+  of the tags an artifact carries, and workspace names — not folder names.
+
+**The dashboard updates itself.** When somebody else publishes, renames, moves
+or shares something, or changes a folder or the site, open lists change
+without a reload. When something is shared with you, a notice says who shared
+what, with a link to open it.

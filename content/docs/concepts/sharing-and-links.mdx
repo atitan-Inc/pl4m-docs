@@ -12,7 +12,7 @@ degree:
 |---|---|---|
 | **Share** with a person or an org | that person, signed in | yes, immediately |
 | **General access** — "Anyone with the link" | anybody holding the artifact's address | yes — set it back to Restricted |
-| **Mount** on your site | **anybody on the internet**, with no credential | yes — un-mounting |
+| **Mount** on your site | the site's audience — on a public site, **anybody on the internet**, with no credential | yes — un-mounting |
 
 There is no "make public" tool. [Mounting](/concepts/sites) is the only thing
 that creates a public address, and the tool that does it says so in its first
@@ -34,6 +34,9 @@ and nothing leaks to whoever ends up holding that address unless they can prove
 they hold it.
 
 You can also share with an **org**, which grants every member of it.
+
+A whole **folder** can be shared too, reaching every artifact in it that
+follows the folder's sharing — see [Folders](/concepts/folders#sharing-a-folder).
 
 Removing a share takes effect on the next request. The audit log keeps the
 record of the grant and its removal — and removing the share is what lets the
