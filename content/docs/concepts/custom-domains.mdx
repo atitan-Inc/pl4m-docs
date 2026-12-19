@@ -24,17 +24,16 @@ setup.
 The domain can be the **apex** of a domain you own (`example.com`) or a
 **subdomain** of it (`notes.example.com`).
 
-<Callout type="warn">
-  **There is no self-serve setup yet.** The dashboard has no screen for adding
-  a hostname, and the hostname routes are not part of the public API. The
-  feature itself is live — a domain that has been attached serves — but
-  attaching one is not yet something you can do yourself.
-</Callout>
-
 ## Setting it up
 
-Your side of the setup is DNS: you make changes at whatever DNS host serves
-your domain. Two records are involved:
+In the dashboard, open the workspace's **Settings → Custom domain** tab and
+choose **Add a custom domain**. Only the workspace's owners and admins can add
+or remove one; other members can see it. The hostname routes are not part of
+the public API, so this is done in the dashboard, not over MCP, the CLI or the
+API.
+
+The rest is DNS: you make changes at whatever DNS host serves your domain. The
+tab lists the records, each with a copy button. Two are involved:
 
 1. **A CNAME** from your hostname to `cdn.pl4m.site`.
 2. **A TXT validation record** — a name and value pl4m provides while a
@@ -49,7 +48,8 @@ your domain. Two records are involved:
 </Callout>
 
 DNS changes and the certificate for your hostname can take a few minutes. The
-domain starts serving once it is active.
+tab re-checks on its own while it is open, and **Check again** asks right away;
+the domain starts serving once it shows as active.
 
 ### Apex domains need flattening or an ALIAS
 
