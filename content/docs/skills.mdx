@@ -69,7 +69,8 @@ authority); it carries the calls the schemas cannot:
   public site address needs Standard or higher. When a site is available,
   mounting still waits for your explicit yes to the exact URL.
 - **Rollback depth is a plan limit.** Free keeps the live version plus one
-  previous (one step back), Standard the last ten, Pro everything. The skill
+  previous (one step back); Standard and Pro keep the full history, which
+  counts against account storage. The skill
   checks `list_versions` rather than promising history that is not there.
 - **Artifact storage rules.** A page can save data with `window.storage` and
   `claude.use("db")`. Shared data is readable by everyone who can open the
