@@ -25,6 +25,7 @@ const shots = [
   { path: "/connect/claude", name: "connect-claude" },
   { path: "/api/publish", name: "api-publish" },
   { path: "/cli", name: "cli" },
+  { path: "/concepts/teams", name: "teams" },
   { path: "/concepts/plans-and-limits", name: "plans-and-limits" },
 ];
 
