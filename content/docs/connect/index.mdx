@@ -1,6 +1,6 @@
 ---
 title: The MCP server
-description: Two transports, two kinds of credential, and sixteen tools.
+description: Two transports, two kinds of credential, and twenty-three tools.
 ---
 
 pl4m's MCP server is **the primary way content gets into pl4m**. A person says
@@ -21,9 +21,9 @@ which installs the server and two skills together.
 They differ in exactly two ways, and both follow from the transport rather than
 from a policy:
 
-- **`publish_artifact(file_path=…)` works over stdio and is refused over
-  HTTP.** Reading a path on behalf of a remote caller would mean reading the
-  *server's* filesystem. Over stdio the server runs as the person whose files
+- **`publish_artifact(file_path=…)` and `check_site_links(local_dir=…)` work
+  over stdio and are refused over HTTP.** Reading a path on behalf of a remote
+  caller would mean reading the *server's* filesystem. Over stdio the server runs as the person whose files
   they are, so the path means what you think it means. See [publishing a local
   directory](#publishing-a-local-directory).
 - **An OAuth access token is refused over stdio.** The MCP specification keeps
@@ -64,28 +64,32 @@ Two details worth knowing:
 and carries a set of scopes; a call outside them is refused at that one tool,
 with an envelope naming the scope it wanted.
 
-<Callout type="warn">
-  **TODO — minting a token has no self-serve screen yet.** The endpoint exists
-  (`POST /v1/tokens`, which needs a signed-in session), but the dashboard has no
-  page for it. Until it does, OAuth over HTTP is the path that works end to end.
-</Callout>
+Create one in the dashboard under Settings → **Connect agents**, at
+[app.pl4m.com/settings/agents](https://app.pl4m.com/settings/agents): pick
+its scopes — a new key starts with `artifacts:read` and `artifacts:write` — and
+copy it then, because it is shown once. A key is pinned to the workspace you
+create it in, and can never do more than you can there.
 
 ## The tools
 
-Sixteen of them. `tools/list` is the authority — the schemas and descriptions
-there are written for an agent rather than for this table — but this is the
-shape of the surface.
+Twenty-three of them. `tools/list` is the authority — the schemas and
+descriptions there are written for an agent rather than for this table — but
+this is the shape of the surface.
 
 ### Publishing
 
 | Tool | What it does |
 |---|---|
-| `publish_artifact` | create or update an artifact and upload its bytes |
-| `list_artifacts` | list the owner's artifacts |
+| `publish_artifact` | create or update an artifact and upload its bytes; `tags` attaches tags by name |
+| `list_artifacts` | list the owner's artifacts; `tag` filters to those carrying all the named tags |
 | `get_artifact` | read one; passing `title` or `slug` renames it |
 | `list_versions` | every version, newest first |
+| `download_version` | a version's file manifest, and a five-minute link to all of it as one zip |
 | `release_version` | make a version live |
 | `rollback` | move the live pointer back |
+
+In a team workspace a new artifact is filed in [your own
+folder](/concepts/workspaces-and-roles#your-own-folder).
 
 ### Access
 
@@ -96,17 +100,33 @@ shape of the surface.
 | `get_preview_url` | a URL that opens an artifact now, with an optional `path` to land on |
 | `list_orgs` | the owners this credential may act as, and whether a publish releases |
 
-### Sites
+### Tags
 
-These six are **the only tools that touch a public address**, and
-`mount_artifact` is the one that creates one.
+[Tags](/concepts/tags) organise; they never change who can read anything.
 
 | Tool | What it does |
 |---|---|
-| `mount_artifact` | put an artifact at a path on the site — **this makes it public** |
+| `list_tags` | the workspace's tags, with how many artifacts carry each |
+| `manage_tag` | create, rename, recolour or delete a tag |
+| `tag_artifact` | add, remove or replace an artifact's tags, by name |
+
+### Sites
+
+These nine are **the only tools that touch a site**, and `mount_artifact` is
+the one that makes something readable there. Three of them change nothing:
+`plan_mount` and `move_route(dry_run=true)` are [dry
+runs](/concepts/sites#before-you-mount-dry-runs), and `check_site_links` only
+reads.
+
+| Tool | What it does |
+|---|---|
+| `plan_mount` | what `mount_artifact` would do — conflicts, exposure, broken links — with nothing written |
+| `mount_artifact` | put an artifact at a path on the site — **this makes it readable by the site's audience** |
 | `unmount` | take it off again |
-| `move_route` | move a path, leaving a 301 behind |
-| `list_site` | everything routed on the site, and where |
+| `move_route` | move a path, leaving a 301 behind; `dry_run` shows what it would do first |
+| `list_site` | everything routed on the site, where, and who can read it |
+| `get_site_manifest` | the whole route table, with the exact live version behind every path |
+| `check_site_links` | find broken links, missing assets and anchors across the site — [metered per hour](/concepts/sites#checking-links) |
 | `configure_index` | move the built-in index, change what it lists, or switch it off |
 | `get_site_url` | the URL that opens a site, and what it needs to open it |
 
@@ -115,9 +135,13 @@ resolves a path into a route before changing it. `mount_artifact` needs only the
 write — so a credential with write alone can mount and cannot unmount, and the
 refusal says exactly that.
 
+There are no folder tools: [folders](/concepts/folders) are managed in the
+dashboard and [the API](/api/folders).
+
 ### Two things that are not tools
 
-- **There is no "make public".** Only mounting creates public access.
+- **There is no "make public".** Mounting is the only tool that puts an
+  artifact at a site address, and the site's audience decides who can read it.
 - **There is no "shared with me".** Every MCP credential is pinned to one
   owner, and an artifact shared with *you personally* belongs to no owner — so
   such a tool would answer "nothing is shared with you" and an agent would read

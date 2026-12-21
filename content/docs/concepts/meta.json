@@ -4,6 +4,9 @@
   "pages": [
     "artifacts-and-versions",
     "sharing-and-links",
+    "workspaces-and-roles",
+    "folders",
+    "tags",
     "sites",
     "custom-domains",
     "teams",

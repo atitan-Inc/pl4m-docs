@@ -21,7 +21,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { exclude, securitySchemes, servers, tags } from "../openapi/public.config.mjs";
+import { exclude, regroup, securitySchemes, servers, tags } from "../openapi/public.config.mjs";
 import { descriptions, guards } from "../openapi/descriptions.config.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -75,6 +75,27 @@ for (const [path, item] of Object.entries(document.paths)) {
 document.paths = paths;
 document.servers = servers;
 document.tags = tags;
+
+// An operation's group decides which reference page it lands on, and a page's
+// path is the group's name — so a group whose name is already a route on this
+// site has to be filed under another. `regroup` in the config says which and
+// why; a rule that moves nothing fails the build like a stale exclusion.
+for (const rule of regroup) {
+  let moved = 0;
+  for (const item of Object.values(document.paths)) {
+    for (const operation of Object.values(item)) {
+      if (!Array.isArray(operation?.tags)) continue;
+      if (!operation.tags.includes(rule.from)) continue;
+      operation.tags = operation.tags.map((tag) => (tag === rule.from ? rule.to : tag));
+      moved += 1;
+    }
+  }
+  if (moved === 0) {
+    console.error(`\nopenapi: the regroup rule ${rule.from} -> ${rule.to} moved no operation.`);
+    process.exit(1);
+  }
+  console.log(`openapi: ${moved} operation(s) regrouped ${rule.from} -> ${rule.to}`);
+}
 
 // Withholding a path leaves its schemas behind, and those schemas carry the
 // descriptions of a surface this document no longer has — the upload flow, the

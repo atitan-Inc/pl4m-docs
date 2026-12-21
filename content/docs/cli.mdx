@@ -24,10 +24,27 @@ piped: it checks for Node and npm, runs one `npm install -g`, and runs the
 binary to check it worked. It does not use `sudo` and does not edit your shell
 profile.
 
-<Callout type="warn">
-  The CLI needs a personal API token, and **minting one has no self-serve screen
-  yet**. [Connecting over HTTP](/connect) needs neither.
-</Callout>
+`pl4m --version` prints the installed version.
+
+## Which commands are in the published release
+
+The published release on npm is **0.1.0**. Some of the commands on this page
+are newer than that and **are not in 0.1.0 yet** — they arrive with the next
+release. Each one is marked *next release* below.
+
+| | In 0.1.0 | Next release |
+|---|---|---|
+| `login`, `logout` | yes | yes |
+| `publish`, `ls`, `open` | yes | yes, plus `--tag` |
+| `share`, `release`, `rollback` | yes | yes |
+| `site ls`, `site mount`, `site open` | yes | yes |
+| `tag`, `tags` | — | yes |
+| `pull`, `pull --site` | — | yes |
+| `preview`, `check` | — | yes |
+
+On 0.1.0, a command it does not have is an `unknown command` error. Do not
+pass `--tag` to 0.1.0: it does not know the option, and the name after it is
+read as an argument.
 
 ## Signing in
 
@@ -36,6 +53,12 @@ pl4m login --token                  # paste the token, or pipe it in
 echo "$TOKEN" | pl4m login --token
 pl4m logout                         # forget it
 ```
+
+The CLI needs a **personal API token** (`pl4m_pat_…`). Create one in the
+dashboard under Settings → **Connect agents**, at
+[app.pl4m.com/settings/agents](https://app.pl4m.com/settings/agents). A
+token is pinned to the workspace it was created in, carries the scopes you
+tick, and is shown once.
 
 **The token is read from stdin, never from an argument.** `--token` is a flag
 that must not carry a value, and `--token=<value>` is refused rather than
@@ -58,6 +81,7 @@ would set up a local agent without putting a secret in a host's config.
 ```sh
 pl4m publish <file|dir|archive> [artifact-id]
       --title T  --slug S  --owner ID  --release  --kind html|jsx|vite
+      --tag a,b                                   # next release
 ```
 
 The kind is inferred from what you point it at — `.html`/`.htm` is `html`,
@@ -73,17 +97,69 @@ artifact instead of creating one.
 `--release` forces the new version live. There is no `--no-release`: a Free
 owner may not decline, and a Pro owner already gets a draft.
 
+`--tag a,b` attaches [tags](/concepts/tags) by name, creating any the workspace
+does not have yet. *Next release.*
+
+In a team workspace, a new artifact is filed in [your own
+folder](/concepts/workspaces-and-roles#your-own-folder).
+
 ## Reading
 
 ```sh
-pl4m ls [--owner ID] [--limit N]
+pl4m ls [--owner ID] [--limit N] [--tag a,b]
 pl4m open <id> [--version ID] [--path /about]
 ```
 
-`pl4m open` **prints** a URL rather than launching it. The URL carries a signed
-viewer token that expires in minutes, and handing it to the platform's browser
-opener would also hand it to whatever that opener logs — so printing it lets you,
-or your agent, decide.
+`--tag` lists only artifacts carrying **all** of the named tags. *Next
+release.*
+
+`pl4m open` **prints** a URL rather than launching it. For the live version that
+is the artifact's one link, `app.pl4m.com/a/<code>`: it carries no credential,
+does not expire, and whoever opens it is checked. `--version` pins one
+version — the way to look at a draft — and prints that version's own draft
+host instead, which is owner-only and carries a short-lived signed token. That
+is why it is printed rather than handed to the platform's browser opener,
+which would log it.
+
+## Tags
+
+*Next release.*
+
+```sh
+pl4m tag <id> [--add a,b] [--remove c]          # tag or untag one artifact
+pl4m tags [--owner ID]                          # the workspace's tags, and how many artifacts carry each
+pl4m tags create <name> [--color C] [--owner ID]
+pl4m tags rename <name> <new-name> [--owner ID]
+pl4m tags color <name> <color> [--owner ID]
+pl4m tags delete <name> [--owner ID]
+```
+
+Tags are named, not numbered: every command takes the name, ignoring case.
+`--color` is one of `gray`, `red`, `orange`, `amber`, `green`, `teal`, `blue`,
+`indigo`, `purple`, `pink`, and a new tag is `gray` unless you say otherwise.
+Deleting a tag takes it off every artifact; the artifacts stay. [Tags](/concepts/tags)
+has the rules.
+
+## Downloading a version
+
+*Next release.*
+
+```sh
+pl4m pull <id> [--version ID] [--out DIR] [--force]
+```
+
+Writes a version's files to disk — the live version unless `--version` names
+another, into `./<code>` unless `--out` says where. stdout is the directory and
+nothing else, so `cd "$(pl4m pull <id>)"` works.
+
+- **Verified, then written.** Every file is checked against the version's
+  manifest before anything touches the disk, so a pull that fails leaves
+  nothing half-written.
+- **A non-empty directory is refused** unless you pass `--force`, which
+  overwrites the files the version contains and leaves every other file
+  alone. It deletes nothing.
+- Anyone who can read an artifact can pull its live version. A version that is
+  not live is the owning workspace's only.
 
 ## Sharing, releasing, rolling back
 
@@ -95,7 +171,8 @@ pl4m rollback <id> [--to version-id]
 ```
 
 `--message` is a note that goes into the notification email. It is dropped if no
-email is sent, for example when the person has unsubscribed.
+email is sent, for example when the person has unsubscribed; the output says
+whether an email went out.
 
 There is no `--link`. **It is retired**, and passing it is an error that says so:
 whether anyone holding an artifact's address may open it is a setting on the
@@ -112,19 +189,101 @@ pl4m site open <handle>
 ```
 
 <Callout type="warn">
-  `pl4m site mount` is the one command that makes something public. A path on
-  your personal site is readable by anyone, with no credential. On an org site it
-  is readable by every member and nobody else. Un-mounting makes it private
+  `pl4m site mount` is the one command that makes something readable on a
+  site, and the site's **audience** decides by whom. A personal site is public:
+  anyone, with no credential. A team workspace's site is members-only unless its
+  owners or admins made it public. `pl4m site ls` prints the audience next to
+  the address — read it before mounting. Un-mounting makes the path private
   again.
 </Callout>
 
-`pl4m site open` prints a URL. A personal site is public, so there is no
-credential in it. An org site is members-only, so the URL carries a five-minute
-sign-in token — and the plain address, the one to pass on, is printed to stderr
-instead.
+After a mount, the CLI prints the full URL and says on stderr who can now read
+it, from the audience the service reports.
+
+`pl4m site open` prints a URL. A public site needs no credential, so there is
+none in it. A members-only site's URL carries a five-minute sign-in token — and
+the plain address, the one to pass on, is printed to stderr instead.
 
 Un-mounting, moving a route, redirects and the index are the [API](/api) and the
 [MCP tools](/connect); the CLI does not wrap them.
+
+## Working on a whole site locally
+
+*Next release.* Three commands, meant to be used in this order: pull the site,
+edit and preview it, check its links before anything goes live.
+
+```sh
+pl4m pull --site [--owner ID] [--out DIR] [--force]
+pl4m preview [--dir DIR] [--port 4321] [--runtime-origin URL]
+pl4m check [--owner ID]
+pl4m check <dir> --path /docs/ [--owner ID]
+```
+
+### `pl4m pull --site`
+
+Pulls every mounted path into `./pl4m-site/` (or `--out DIR`): **one folder
+per path**, not per artifact — `_root/` for `/`, `about/` for `/about/`,
+`docs--api/` for `/docs/api/` — plus `pl4m.site.json`, which records the site's
+routes and the live version each folder came from.
+
+Pulling again brings each folder up to the site's live version and prints one
+line per path saying what moved. **It never overwrites a local change without
+`--force`:** a folder you have edited whose page has *also* changed on the site
+is a conflict, and the pull stops with nothing written, naming each file. A
+folder you have edited whose page has not changed is left alone. With
+`--force`, files you added are kept and the old version's files are replaced
+or removed.
+
+Every download is checked against the version's manifest before anything is
+written. A path that is no longer on the site keeps its folder — it may hold
+the only copy of your edits — and the pull says so. A non-empty directory that
+is not a pulled site is refused unless you pass `--force`.
+
+### `pl4m preview`
+
+Serves the pulled folder on `http://127.0.0.1:4321/` with the site's own
+routing, so what you see is what the site would serve once published. It is
+**not the site**: it answers only on `127.0.0.1`, nothing in it is published
+or mounted, and edits show on reload. If the port is taken it says so and
+stops. Ctrl-C stops it.
+
+- The pages are framed by a bar like the app's. The pages themselves are served
+  on the next port up (4322 by default).
+- To preview a page that is not on the site yet, add its path to
+  `pl4m.site.json` by hand — `"/contact/": { "folder": "contact" }` — and it is
+  served too.
+- The bar's **Share** and **Versions** act on the real artifact, and a folder
+  with nothing published behind it gets a **Publish** button that asks first.
+  Publish creates the artifact in the site's workspace; it does not mount it.
+  All three go through a local proxy that adds your `pl4m login` token; **the
+  token never reaches the browser.** Signed out, the pages still preview, and
+  those three are unavailable.
+- JSX pages need `--runtime-origin` for their runtime to load.
+
+### `pl4m check`
+
+Checks every link on your site, **on the service, from pl4m's own storage** —
+nothing is fetched from the internet. With `<dir> --path /docs/` it checks as if
+that local build were mounted at `/docs/`, so you can check before you publish
+or mount; the directory is read under the same five rules as
+`pl4m publish <dir>`.
+
+One line per finding — `page  file:line:col  CODE  href` — then the message and
+a hint:
+
+| Code | Means |
+|---|---|
+| `BROKEN_LINK` | an internal link to a path that will 404 |
+| `MISSING_ASSET` | an image, script or stylesheet missing from the archive |
+| `MISSING_ANCHOR` | `#section` with no element of that id on the page |
+| `CODE_HOST_LINK` | a link to an artifact's own address — link to the path it is mounted at instead |
+| `PRIVATE_LINK` | such a link to an artifact visitors cannot open |
+
+**It exits 1 when there is a finding, or when the check could not read every
+page**, like a linter — so `pl4m check && pl4m site mount …` does what it says.
+Each check spends one of the workspace's [hourly link
+checks](/concepts/sites#checking-links), and the output says how many of the
+hour's checks are used.
 
 ## Everywhere
 
@@ -134,6 +293,7 @@ Un-mounting, moving a route, redirects and the index are the [API](/api) and the
 | `--api URL` | override the API origin for one call |
 | `--insecure` | allow a non-loopback `http` origin |
 | `pl4m --help` | the whole surface |
+| `pl4m --version` | the installed version |
 
 ## Environment
 
@@ -142,6 +302,17 @@ Un-mounting, moving a route, redirects and the index are the [API](/api) and the
 | `PL4M_TOKEN` | a personal API token. Wins over the stored file, which is the better shape for CI — nothing is written to disk |
 | `PL4M_API_ORIGIN` | the API origin. Production is `https://app.pl4m.com/api` |
 | `PL4M_CONFIG_HOME` | the directory holding `config.json` |
+
+## Exit codes
+
+| | |
+|---|---|
+| `0` | it worked |
+| `1` | the service refused, or `pl4m check` found a problem |
+| `2` | the arguments are wrong |
+
+The detail is in the envelope `--json` prints: branch on its `code`, not on the
+exit status.
 
 ## No retries
 

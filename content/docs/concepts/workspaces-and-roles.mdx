@@ -1,0 +1,101 @@
+---
+title: Workspaces and roles
+description: Personal accounts, teams and their workspace, the four roles, and the folder each member gets.
+---
+
+Everything you publish belongs to a **workspace**. A personal account is one
+workspace with one member — you, as its owner. A **team** (an org) has two
+levels, and they answer different questions:
+
+| | Who is in it | What it decides |
+|---|---|---|
+| **The team** | its owners and admins | billing, and who administers the team |
+| **The workspace** | its members, each with a role | who can read and change the artifacts, folders, tags and site |
+
+Being in one workspace grants nothing in another. A team's owners and admins
+are admins of its workspace automatically.
+
+**A team has one workspace today**, served at `<team>.pl4m.site`. A second
+workspace per team is not available.
+
+In the dashboard a personal workspace is at `/me` and a team's at
+`/team/<handle>`. An artifact's own page, `/a/<code>`, is the same wherever it
+lives.
+
+## Roles in a workspace
+
+Four roles. Every check runs on the service, on every request, so a role is
+the same over [MCP](/connect), [the CLI](/cli), [the API](/api) and the
+dashboard.
+
+| | owner | admin | member | viewer |
+|---|---|---|---|---|
+| read the workspace's artifacts, folders, tags and site | yes | yes | yes | yes |
+| publish, release, roll back, share | yes | yes | yes | no |
+| create, move and delete folders; create and attach tags | yes | yes | yes | no |
+| delete an artifact | yes | yes | only ones they created | no |
+| set an artifact's general access | yes | yes | no | no |
+| mount on the site | anywhere | anywhere | only under `/u/<their handle>/` | no |
+| the site's index, redirects, handle and publicity | yes | yes | no | no |
+| invite and remove members, change roles | yes | yes, but not owners | no | no |
+| read the audit log | yes | yes | no | no |
+| rename the workspace or change its logo; delete a team workspace | yes | no | no | no |
+
+A **viewer** is read-only: they can open everything in the workspace,
+including its analytics, and every write is refused. A viewer cannot open an
+unreleased draft. The invite form defaults to `member`.
+
+On a team, the last row and billing belong to the **team's** roles rather than
+the workspace's: renaming or deleting the team is for a team owner, and
+billing is for a team owner or admin.
+
+A [personal API token](/cli#signing-in) can never do more than the person who
+created it: the role decides what that person may do, and the token's scopes
+narrow it further.
+
+## Your own folder
+
+In a team workspace, **every member gets a folder reserved for them**, named
+after them, at the top of the workspace. Everyone in the workspace can read
+what is in it. **Only that member can change it**: rename, publish new
+versions, release, share, delete, create subfolders, or move things in or out.
+
+- **A new artifact lands there.** Publishing in a team workspace — from the
+  dashboard, MCP, the CLI or the API — files the new artifact in your own
+  folder.
+- **Admins and owners cannot write in somebody else's folder** either. The
+  role still applies on top, so a viewer cannot write in their own.
+- **The folder itself** — renaming, moving or deleting it, or giving it to
+  somebody else — is for the team's owners and admins.
+- **When a member leaves, the folder stays**, readable by the workspace and
+  marked as a former member's. Nobody can change what is in it until a team
+  owner or admin gives it to a current member or turns it into an ordinary
+  folder.
+- **It is not a site path.** It has nothing to do with `/u/<handle>/`; where a
+  page appears on the site is the [site's own rule](/concepts/sites#org-sites-and-member-sections).
+
+If your folder is shared with somebody, or [published to the
+site](/concepts/folders#publishing-a-folder-to-the-site), a new artifact
+published into it **inherits neither**: it stays unshared and off the site
+until you choose to let it follow the folder. See
+[Folders](/concepts/folders#moving-into-a-shared-folder).
+
+A personal account has no reserved folder: you are its only member.
+
+## Who can read the site
+
+Each workspace's site has one **audience**, for the whole site:
+
+| | Audience | Who can read every mounted path |
+|---|---|---|
+| **Personal site** | always `public` | anybody on the internet, with no credential |
+| **Team workspace site** | `org_members` by default | the workspace's members, and nobody else |
+
+A team workspace's owners and admins can make its site **public**, and switch it
+back, from the workspace's **Settings → Site & publicity** tab in the dashboard, or with `PUT /v1/sites/publicity`. It
+is all or nothing: there are no public pages on a members-only site, and no
+members-only pages on a public one. A change reaches visitors within about ten
+seconds.
+
+`list_site`, `get_site_manifest` and `pl4m site ls` report the audience. Read it
+before mounting — [Sites](/concepts/sites) has the rest.

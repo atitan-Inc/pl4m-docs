@@ -208,6 +208,131 @@ export const descriptions = {
     "promise to everybody still holding an old link, and breaking one is not a " +
     "member's call even when the path it points at is inside their section.",
 
+  "/paths//v1/artifacts/get/description":
+    "One page of an owner's artifacts. Ties are broken by `id`, so paging never " +
+    "skips or repeats one.\n\n" +
+    "`folder_id` narrows to one folder, or to `root` — the artifacts filed in no " +
+    "folder. Leave it out for every folder, flattened. `author` narrows to what " +
+    "one user created. `tag` narrows to artifacts carrying every named tag.\n\n" +
+    "`page.next_cursor` continues this listing only: it carries its sort and " +
+    "order, and presenting it with a different `sort` or `order` is " +
+    "`VALIDATION_ERROR`. Filters are not in the cursor; keep them the same while " +
+    "paging.",
+
+  "/paths//v1/artifacts/{artifact_id}/patch/description":
+    "Renames an artifact, or moves it: `folder_id` moves it into a folder, and " +
+    "`null` takes it out of one. **A move changes who can read it, " +
+    "immediately**, because a folder's sharing applies to whatever is inside it " +
+    "now. So a move into a folder that is shared with anybody requires " +
+    "`folder_sharing` — `inherit` or `keep_private` — and is `CHOICE_REQUIRED` " +
+    "without it: there is no default for who can read something. " +
+    "`folder_sharing` sent without a move flips the setting in place. A rename " +
+    "and a move in one request happen together or not at all.",
+
+  "/paths//v1/artifacts/{artifact_id}/tags/patch/description":
+    "By name, ignoring case. `add` attaches each name and **creates a tag the " +
+    "workspace does not have yet** (in `gray`, within the workspace's tag " +
+    "limit); `remove` detaches and ignores a name the artifact does not carry; " +
+    "`replace` sets the whole list and cannot be combined with the other two. " +
+    "All or nothing, and recorded in the audit log. At most 20 tags on one " +
+    "artifact.",
+
+  "/paths//v1/artifacts/{artifact_id}/versions/{version_id}/archive/get/description":
+    "The bytes this version serves, packed as one zip. The same access rule as " +
+    "`/download`: the live version for anyone who can read the artifact, any " +
+    "ready version for the owning account.",
+
+  "/paths//v1/folders/{folder_id}/delete/description":
+    "Only an **empty** folder: no subfolders and no artifacts, or " +
+    "`INVALID_STATE` saying what is in it. Its own shares go with it, and the " +
+    "audit log records which.",
+
+  "/paths//v1/folders/{folder_id}/patch/description":
+    "Renames or moves a folder. **A move changes who can read everything beneath " +
+    "the folder, immediately.** So moving into a parent that is shared with " +
+    "anybody requires `folder_sharing` — `inherit` or `keep_private` — and is " +
+    "`CHOICE_REQUIRED` without it: pl4m never chooses who can read something. " +
+    "`folder_sharing` sent without a move flips the setting in place.",
+
+  "/paths//v1/owners/{owner_id}/delete/description":
+    "**Owner role only.** An admin or member gets `FORBIDDEN`, and a credential " +
+    "with no membership of the owner gets the same `FORBIDDEN` as one naming an " +
+    "owner that does not exist.\n\n" +
+    "Deletes a team workspace with its artifacts, versions, shares, site, " +
+    "members and invites, all at once. Irreversible.\n\n" +
+    "Refused with `INVALID_STATE`, deleting nothing, when:\n\n" +
+    "- the owner is a **personal** workspace — that is the account itself;\n" +
+    "- a subscription has **not ended**, or the workspace has a billing record " +
+    "at all;\n" +
+    "- the site still has **custom domains**, in any state.\n\n" +
+    "The handle is released first and stays reserved for 90 days. Recorded in " +
+    "the audit log, and that record outlives the workspace.",
+
+  "/paths//v1/owners/{owner_id}/patch/description":
+    "Renames a workspace or changes its logo. **Owner role only**: an admin " +
+    "manages people and the site, not the workspace's identity. A credential " +
+    "with no membership of the owner gets the same `FORBIDDEN` as one naming an " +
+    "owner that does not exist, so an id cannot be probed.\n\n" +
+    "A partial update: an absent field is untouched, `null` clears it, and a " +
+    "body naming no field is `VALIDATION_ERROR`. Applies to a personal " +
+    "workspace too — its single member is always `owner`. Each change is " +
+    "recorded in the audit log; setting a field to the value it already has " +
+    "changes nothing.",
+
+  "/paths//v1/search/get/description":
+    "Artifacts, and the workspaces themselves, across every workspace the caller " +
+    "belongs to — grouped by workspace — plus artifacts other people shared with " +
+    "them, as their own `shared` group.\n\n" +
+    "`q` matches an artifact's title and slug, the names of the tags it carries, " +
+    "and a workspace's name and handle — ignoring case, and literally: `%` and " +
+    "`_` match themselves. Shared artifacts are matched by title and slug only. " +
+    "Results whose title or slug starts with `q` come first. An empty `q` " +
+    "returns empty groups.\n\n" +
+    "`limit` bounds each group on its own. There is no cursor: narrow `q` to see " +
+    "more.\n\n" +
+    "**A credential pinned to one owner searches that owner only** — a personal " +
+    "API token acts as the owner it was issued for, so `workspaces` holds at " +
+    "most that one group and `shared` is always empty.",
+
+  "/paths//v1/sites/folder-mounts/post/description":
+    "Publishes a folder to a site path: one route per included artifact, at " +
+    "`<path_prefix><subfolder slugs>/<artifact slug>/`, and the decisions about " +
+    "which items to include.\n\n" +
+    "**This makes every published item readable by the site's audience** — on a " +
+    "public site, anybody on the internet — whatever the folder's own sharing " +
+    "says. A folder's shares do not apply on the site.",
+
+  "/paths//v1/sites/link-check/post/description":
+    "Reads every mounted page from pl4m's own storage — nothing is fetched from " +
+    "the internet — and reports, per page with the file and line: internal " +
+    "links that will 404 (`BROKEN_LINK`), images, scripts and stylesheets " +
+    "missing from the archive (`MISSING_ASSET`), `#id` anchors with no such " +
+    "element (`MISSING_ANCHOR`), links to an artifact's own address that should " +
+    "be a site path (`CODE_HOST_LINK`), and such links to an artifact a visitor " +
+    "cannot open (`PRIVATE_LINK`).\n\n" +
+    "`pending` checks local, unpublished files as if they were mounted — nothing " +
+    "is published or mounted.\n\n" +
+    "**Metered**: each check spends one of the workspace's hourly link checks; " +
+    "over the limit is `RATE_LIMITED` with `Retry-After`.",
+
+  "/paths//v1/sites/publicity/put/description":
+    "Who can read a workspace's whole site. **Owner or admin of the workspace** " +
+    "— the same people who configure the index and route outside `/u/`. " +
+    "`public`: anybody may read every page. `org_members`: the workspace's " +
+    "members only. A team workspace's site starts `org_members`. A personal site " +
+    "is always public, so asking for `org_members` there is `INVALID_STATE`. A " +
+    "change reaches visitors within about ten seconds, and is recorded in the " +
+    "audit log; setting the current value changes nothing.",
+
+  "/paths//v1/sites/routes/plan/post/description":
+    "The same checks `POST /v1/sites/routes` runs, plus what only the site's " +
+    "current routes can say: is the path taken, does it take part of another route's " +
+    "tree, is a redirect or the index replaced, would it make anything public — " +
+    "and which links in the site's other pages would stop working. Nothing on " +
+    "the site changes and nothing is recorded in the audit log. Its link scan " +
+    "counts against the hourly link checks; when those are used up, the plan " +
+    "still answers, without broken links, and says so.",
+
   // --- schemas ------------------------------------------------------------
   "/components/schemas/ApiTokenResponse/description":
     "A personal API token, without the secret. The token itself is returned once, " +

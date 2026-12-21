@@ -17,7 +17,7 @@ installs three things at once:
 | the `pl4m` skill | the judgement the tool schemas cannot carry: what shape to publish, draft versus release, what makes something public, how to read errors |
 | the `pl4m-links` skill | builds a link-in-bio page from one `links.json`, publishes it, and — with your confirmation, on a plan that includes a site — mounts it |
 
-[The MCP server](/connect) gives an agent sixteen tools and the schemas to call
+[The MCP server](/connect) gives an agent its tools and the schemas to call
 them with. That is enough to publish, but not enough to publish *well*: a
 schema cannot say when a draft is the right thing, or that mounting is the one
 step that creates a public address. The skills are where that judgement lives.
@@ -85,10 +85,12 @@ authority); it carries the calls the schemas cannot:
   hourly publish cap) and ships a full error table in its `reference/errors.md`.
 
 <Callout type="warn">
-  The site workspace — pull mounted pages into a local folder, preview with
-  real routing, check links and conflicts before a mount — is **coming soon,
-  not available today**. The skill says so itself and works around it manually.
-  No tool or CLI command for it exists yet.
+  **The skills predate the site workspace.** They still describe pulling,
+  previewing and checking a site as coming soon, tell the agent not to use
+  those tools, and work around them by hand: preview a file locally, read
+  `list_site` before a mount or move, then ask. The `pl4m` skill also still
+  counts sixteen tools. [The MCP server](/connect#the-tools) has the current
+  list, including `plan_mount`, `get_site_manifest` and `check_site_links`.
 </Callout>
 
 ## The `pl4m-links` skill

@@ -73,6 +73,26 @@ How far back you can go is the plan's version retention: a Free owner keeps the
 live version plus one previous, and Pro keeps the full history. See [plans and
 limits](/concepts/plans-and-limits).
 
+## Downloading a version
+
+`download_version` — `POST /v1/artifacts/{id}/versions/{version_id}/download`
+over the API — gives a version's files back: the **live** version unless you
+name another.
+
+- `files` lists every stored file with its `size` and `sha256`, so a local copy
+  can be compared file by file.
+- `download_url` returns the whole version as one zip to a plain `GET` with no
+  credential, for **five minutes**. It acts as the person it was minted for and
+  is checked again when it is used, so treat it like a credential while it
+  lasts.
+- `version_id` and `is_live` say which bytes these are.
+
+The files are exactly what is served. **Anyone who can read an artifact may
+download its live version**; a version that is not live is for the owning
+workspace's members who can preview drafts, and a taken-down artifact cannot be
+downloaded at all. [The CLI](/cli#downloading-a-version) has `pl4m pull`, which
+writes the files to disk.
+
 ## Deleting
 
 Deleting an artifact stops it being readable immediately; its stored bytes are
