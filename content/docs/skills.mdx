@@ -8,7 +8,7 @@ There is one plugin, **`pl4m`** ("Platform"), for Claude Code. From its
 manifest: *"Publish, share and host artifacts on Platform (pl4m): the pl4m MCP
 server, a skill for publishing well, and a skill that builds link-in-bio
 pages."* It lives at
-[github.com/tylew/pl4m-plugin](https://github.com/tylew/pl4m-plugin) and
+[github.com/atitan-Inc/pl4m-plugin](https://github.com/atitan-Inc/pl4m-plugin) and
 installs three things at once:
 
 | | |
@@ -27,19 +27,19 @@ step that creates a public address. The skills are where that judgement lives.
 In Claude Code:
 
 ```
-/plugin marketplace add tylew/pl4m-plugin
+/plugin marketplace add atitan-Inc/pl4m-plugin
 /plugin install pl4m@pl4m
 ```
 
 or from a shell:
 
 ```sh
-claude plugin marketplace add tylew/pl4m-plugin
+claude plugin marketplace add atitan-Inc/pl4m-plugin
 claude plugin install pl4m@pl4m
 ```
 
 On Claude Code 2.1.275 or later it is one step:
-`/plugin install pl4m --marketplace tylew/pl4m-plugin`.
+`/plugin install pl4m --marketplace atitan-Inc/pl4m-plugin`.
 
 Then run `/mcp`, pick **pl4m**, and sign in. That sign-in is the same OAuth
 flow documented on [the MCP server page](/connect): the server is an OAuth 2.1
@@ -128,7 +128,7 @@ mounted page needs no re-mount — the site serves whatever version is live.
 ## `links.json`
 
 The contract is a JSON Schema (draft-07),
-[`reference/links.schema.json`](https://github.com/tylew/pl4m-plugin/blob/main/skills/pl4m-links/reference/links.schema.json)
+[`reference/links.schema.json`](https://github.com/atitan-Inc/pl4m-plugin/blob/main/skills/pl4m-links/reference/links.schema.json)
 in the plugin. This is the `minimal` template, trimmed:
 
 ```json title="links.json"

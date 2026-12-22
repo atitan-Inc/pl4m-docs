@@ -8,11 +8,22 @@ regenerated itself from a moving contract would change without a commit.
 | | |
 |---|---|
 | Source file | `contracts/openapi.json` (private repo) |
-| Source commit | `302d36898d43103648ba21a2665eddef60283237` (hosty `origin/main`) |
+| Source commit | `302d36898d43103648ba21a2665eddef60283237` (`pl4m-app` `origin/main`) |
 | Commit that last changed the contract | `4bb83c54d1c6787907b31e80fe4cf3b00d360f4a`, 2026-12-19 |
-| Snapshot `sha256` | `74b910c4eaac60c0f8478cad53f8521b5911a4237b97b85496c24543ab5747bc` |
+| Snapshot `sha256` | `84447e485aee2dc12b5c871c006a5d7c9fba9fa8fccb60e1d2c23242ba6e92f0` (after the rename edit below) |
 | Taken | 2026-12-19 |
 | OpenAPI version | 3.1.0 |
+
+**One deliberate divergence from the source commit (2026-12-22).** The app repo
+is being renamed to `pl4m-app` (old prefix → `pl4m_*`), and this snapshot was
+edited to match ahead of that rename's contract refresh: SQL/function names in
+descriptions (`pl4m_*`), the `PL4M_*` env var, the health `service` constant
+(`pl4m-api`), the placeholder hostname (`example.com`), a quoted decision's
+attribution, and `info.contact` (aTitan Inc., `info@atitan.tech`,
+`github.com/atitan-Inc/pl4m-app`). The source snapshot `sha256` was
+`74b910c4eaac60c0f8478cad53f8521b5911a4237b97b85496c24543ab5747bc`. The next
+refresh from `pl4m-app` should be byte-identical to its contract again; if
+the old names reappear in a diff, the app's contract has not been renamed yet.
 
 ## Refreshing it
 
