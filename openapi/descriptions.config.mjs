@@ -47,7 +47,7 @@ export const guards = [
   {
     why: "names a database object or a storage detail",
     pattern:
-      /\bRLS\b|\bmigrations?\b|\btables?\b|\brows?\b|\bcolumns?\b|\btriggers?\b|\bunique index\b|\bdeferred constraint\b|\bresolve_[a-z_]+\(\)|\bcan_read_artifact\(\)|\bhosty_[a-z_]+\b|\bdata\/[a-z]+\.[A-Z_]+\b|\b(?:artifacts|versions|owners|owner_members|owner_invites|audit_log|shares|sites|site_access_rules|plan_limits|api_tokens|oauth_tokens|link_tokens)\.[a-z_]+\b/i,
+      /\bRLS\b|\bmigrations?\b|\btables?\b|\brows?\b|\bcolumns?\b|\btriggers?\b|\bunique index\b|\bdeferred constraint\b|\bresolve_[a-z_]+\(\)|\bcan_read_artifact\(\)|\bpl4m_(?!pat_)[a-z_]+\b|\bdata\/[a-z]+\.[A-Z_]+\b|\b(?:artifacts|versions|owners|owner_members|owner_invites|audit_log|shares|sites|site_access_rules|plan_limits|api_tokens|oauth_tokens|link_tokens)\.[a-z_]+\b/i,
   },
   {
     why: "names an internal host or a local stand-in",

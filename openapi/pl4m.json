@@ -102,7 +102,7 @@
         "description": "Point a hostname you own at this site.\n\nOne field and no `is_primary`. The **first** hostname a site gets becomes\nits primary automatically, because a site with hostnames and no canonical\none is a state with no use; after that, promoting one is\n`POST /v1/sites/hostnames/{id}/primary`, which is a different decision\ntaken at a different time and should not be a flag on a create.",
         "properties": {
           "hostname": {
-            "description": "A hostname the site is served at, e.g. `tyler.com` or `www.tyler.com`. Lowercased; no wildcard, no trailing dot, not an IP address.",
+            "description": "A hostname the site is served at, e.g. `example.com` or `www.example.com`. Lowercased; no wildcard, no trailing dot, not an IP address.",
             "maxLength": 253,
             "minLength": 4,
             "title": "Hostname",
@@ -326,7 +326,7 @@
         "type": "string"
       },
       "ArtifactAccessState": {
-        "description": "`public.artifact_access_state` \u2014 who the owner has let in (M2a).\n\nDerived in SQL by `hosty_artifact_access_state()` from the four\nconfigured inputs \u2014 `shares` rows, the general-access row, the owner\nswitch and `site_routes` \u2014 and carried by the list and get routes so the\nexplorer can draw its dot. **Display-only, never an access check**:\n`can_read_artifact()` stays the only answer to whether a request may\nread (invariant 2), and the two deliberately disagree when an\nentitlement mutes a configured link. Widest audience wins, so the order\nhere is the precedence.",
+        "description": "`public.artifact_access_state` \u2014 who the owner has let in (M2a).\n\nDerived in SQL by `pl4m_artifact_access_state()` from the four\nconfigured inputs \u2014 `shares` rows, the general-access row, the owner\nswitch and `site_routes` \u2014 and carried by the list and get routes so the\nexplorer can draw its dot. **Display-only, never an access check**:\n`can_read_artifact()` stays the only answer to whether a request may\nread (invariant 2), and the two deliberately disagree when an\nentitlement mutes a configured link. Widest audience wins, so the order\nhere is the precedence.",
         "enum": [
           "private",
           "people",
@@ -597,7 +597,7 @@
           },
           "access_state": {
             "$ref": "#/components/schemas/ArtifactAccessState",
-            "description": "Who the OWNER has let in, as configured (M2a): `private`, `people` (named shares or pending invites), `link` ('Anyone with the link', while the account's switch allows it), or `public_on_site` (mounted on a public site). Computed in SQL by `hosty_artifact_access_state()` from the artifact alone, so a share grantee sees the owner's state, not a state computed from their own access.\n\n**Display-only \u2014 never an access check.** It is the explorer dot and nothing else: `can_read_artifact()` remains the only answer to whether a request may read, and the two can disagree (an entitlement can mute a configured link without moving this label)."
+            "description": "Who the OWNER has let in, as configured (M2a): `private`, `people` (named shares or pending invites), `link` ('Anyone with the link', while the account's switch allows it), or `public_on_site` (mounted on a public site). Computed in SQL by `pl4m_artifact_access_state()` from the artifact alone, so a share grantee sees the owner's state, not a state computed from their own access.\n\n**Display-only \u2014 never an access check.** It is the explorer dot and nothing else: `can_read_artifact()` remains the only answer to whether a request may read, and the two can disagree (an entitlement can mute a configured link without moving this label)."
           },
           "capabilities": {
             "$ref": "#/components/schemas/Capabilities",
@@ -650,7 +650,7 @@
                 "type": "null"
               }
             ],
-            "description": "The display name of the cheapest plan that HAS the editor role, for a client to name when `may_grant_edit` is false -- the Share dialog greys `Editor` out and badges it with this.\n\nDerived from data, never from a tier name in code: the cheapest actively priced plan whose `share.editor_role` entitlement is true (`hosty_cheapest_tier_with_entitlement`). Price is the ordering because `public.tiers` deliberately has no rank.\n\n**Null is a normal answer and means \"name no plan\"** -- a deployment with no active prices has nothing to sell, and a client should say something plan-agnostic rather than guess. It is also null-ish in the uninteresting case: when `may_grant_edit` is true there is nothing to upsell, though the field is still populated so a client need not ask twice if the account is downgraded under it.",
+            "description": "The display name of the cheapest plan that HAS the editor role, for a client to name when `may_grant_edit` is false -- the Share dialog greys `Editor` out and badges it with this.\n\nDerived from data, never from a tier name in code: the cheapest actively priced plan whose `share.editor_role` entitlement is true (`pl4m_cheapest_tier_with_entitlement`). Price is the ordering because `public.tiers` deliberately has no rank.\n\n**Null is a normal answer and means \"name no plan\"** -- a deployment with no active prices has nothing to sell, and a client should say something plan-agnostic rather than guess. It is also null-ish in the uninteresting case: when `may_grant_edit` is true there is nothing to upsell, though the field is still populated so a client need not ask twice if the account is downgraded under it.",
             "title": "Editor Role Plan"
           },
           "editors_may_share": {
@@ -1319,7 +1319,7 @@
       },
       "BillingAddon": {
         "additionalProperties": false,
-        "description": "One add-on, as it stands for this account (team billing v2).\n\nFixed quantities the account chooses -- never metered. Everything here is\nworked out in SQL (`hosty_owner_addon_state`), so a client compares\nnothing and decides nothing: it renders `quantity`, offers a stepper when\n`price` is present, and never lets the stepper go below\n`minimum_quantity` -- which the server enforces anyway.",
+        "description": "One add-on, as it stands for this account (team billing v2).\n\nFixed quantities the account chooses -- never metered. Everything here is\nworked out in SQL (`pl4m_owner_addon_state`), so a client compares\nnothing and decides nothing: it renders `quantity`, offers a stepper when\n`price` is present, and never lets the stepper go below\n`minimum_quantity` -- which the server enforces anyway.",
         "properties": {
           "comp_quantity": {
             "description": "Units granted on top by staff (a complimentary plan). Counted in the entitlement; not billed, and not something the stepper changes.",
@@ -1490,7 +1490,7 @@
             "type": "string"
           },
           "is_upgrade": {
-            "description": "Whether buying this would move the account UP, from `hosty_billing_plan_is_upgrade`: its effective tier costs less per year than this plan's tier does. False for a plan the account is already on or better than, and false for an unconfirmed address -- so a client must not start a Checkout when this is false.",
+            "description": "Whether buying this would move the account UP, from `pl4m_billing_plan_is_upgrade`: its effective tier costs less per year than this plan's tier does. False for a plan the account is already on or better than, and false for an unconfirmed address -- so a client must not start a Checkout when this is false.",
             "title": "Is Upgrade",
             "type": "boolean"
           },
@@ -1522,7 +1522,7 @@
       },
       "BillingState": {
         "additionalProperties": false,
-        "description": "What this account is on, and what it could be on.\n\nRead from Postgres on every request and never from client state: the tier\nhere is `hosty_effective_tier()`, which is the same answer\n`entitlement()` judges by -- so this page cannot say \"Pro\" about an\naccount the API is refusing.",
+        "description": "What this account is on, and what it could be on.\n\nRead from Postgres on every request and never from client state: the tier\nhere is `pl4m_effective_tier()`, which is the same answer\n`entitlement()` judges by -- so this page cannot say \"Pro\" about an\naccount the API is refusing.",
         "properties": {
           "addons": {
             "description": "Every add-on in the catalogue, as it stands for this account.",
@@ -3996,13 +3996,13 @@
             "type": "boolean"
           },
           "service": {
-            "const": "hosty-api",
-            "default": "hosty-api",
+            "const": "pl4m-api",
+            "default": "pl4m-api",
             "title": "Service",
             "type": "string"
           },
           "version": {
-            "description": "`hosty_api.__version__`.",
+            "description": "`pl4m_api.__version__`.",
             "title": "Version",
             "type": "string"
           }
@@ -5683,7 +5683,7 @@
             "type": "object"
           },
           "tier": {
-            "description": "The tier the caller's owner is JUDGED by: `hosty_effective_tier()`, so `unverified` when the account's email address is not confirmed even though `GET /v1/owners` still reports the tier it is on.",
+            "description": "The tier the caller's owner is JUDGED by: `pl4m_effective_tier()`, so `unverified` when the account's email address is not confirmed even though `GET /v1/owners` still reports the tier it is on.",
             "pattern": "^[a-z][a-z0-9_]{0,30}$",
             "title": "Tier",
             "type": "string"
@@ -7059,7 +7059,7 @@
         "description": "A custom hostname, without the DNS-setup detail `/v1/sites/hostnames` has.",
         "properties": {
           "hostname": {
-            "description": "A hostname the site is served at, e.g. `tyler.com` or `www.tyler.com`. Lowercased; no wildcard, no trailing dot, not an IP address.",
+            "description": "A hostname the site is served at, e.g. `example.com` or `www.example.com`. Lowercased; no wildcard, no trailing dot, not an IP address.",
             "maxLength": 253,
             "minLength": 4,
             "title": "Hostname",
@@ -8737,7 +8737,7 @@
       },
       "UsageState": {
         "additionalProperties": false,
-        "description": "The owner's verdict from the hourly rollup (U4's `owner_usage_state`).\n\nRead, never recomputed here: `hosty_usage_rollup_apply` is the one place\nthe verdict is derived (invariant 17), and this is what the dashboard's\nbanner and an agent read. The meters above are DISPLAY and may run ahead\nof it by up to an hour.",
+        "description": "The owner's verdict from the hourly rollup (U4's `owner_usage_state`).\n\nRead, never recomputed here: `pl4m_usage_rollup_apply` is the one place\nthe verdict is derived (invariant 17), and this is what the dashboard's\nbanner and an agent read. The meters above are DISPLAY and may run ahead\nof it by up to an hour.",
         "properties": {
           "computed_at": {
             "description": "When the rollup last judged this owner.",
@@ -9142,8 +9142,9 @@
   },
   "info": {
     "contact": {
-      "name": "Hosty",
-      "url": "https://github.com/tylew/hosty"
+      "email": "info@atitan.tech",
+      "name": "aTitan Inc.",
+      "url": "https://github.com/atitan-Inc/pl4m-app"
     },
     "description": "The pl4m write service. Every write to artifacts, versions, shares and\ntokens goes through here \u2014 the MCP server, the CLI, the dashboard and the\npublic API all call these endpoints, so there are no separate code paths.\n\n**Phase 1 is local only.** There is no deployment, no Cloudflare account and\nno real domain. URLs in responses point at the local stand-ins.\n\nTwo rules hold everywhere in this API:\n\n* The owner is resolved from the caller's credential. `owner_id` is optional\n  wherever it appears and is a *choice* among the owners that credential\n  already belongs to \u2014 checked against `owner_members` before use \u2014 never a\n  claim. A personal API token may only act as the owner it was minted for.\n* Every failure returns the same structured envelope\n  (`{ok: false, stage?, errors[], warnings[]}`) with a machine-readable\n  `code`, so a calling agent can fix the problem and retry.\n\nAuthenticate with `Authorization: Bearer <credential>`, which is either a\npersonal API token (`pl4m_pat_\u2026`) or a Supabase Auth session JWT. Both\nresolve to a user and an owner.\n\nThe MCP server is mounted at `/mcp` (Streamable HTTP) and is **not described\nin this document**: its tools and their schemas are discovered over the\nprotocol itself, with `tools/list`. Its OAuth 2.1 authorization server \u2014\n`/authorize`, `/token`, `/register`, `/revoke` and the two `.well-known`\nmetadata documents \u2014 is not here either, because RFC 8414, RFC 7591 and RFC\n9728 already specify those shapes and the `mcp` SDK serves them verbatim.\nWhat *is* in this document is the consent step those specs leave to the\nimplementation: `/v1/oauth/pending/{request_id}` and `/v1/oauth/consent`.\n`docs/mcp.md` is the human-readable guide to all of it.",
     "summary": "Publish, version, release and share pl4m artifacts.",
@@ -17414,7 +17415,7 @@
     },
     "/v1/live/token": {
       "post": {
-        "description": "An `hl1` token for the signed-in user, ten minutes, signed with `HOSTY_LIVE_TOKEN_SECRET`. The dashboard offers it in the WebSocket handshake of `app.pl4m.com/live`; it is spent there, and an open socket is never re-checked.\\n\\n**A browser session only**: an API token or an OAuth token is `FORBIDDEN`. `NOT_FOUND` when the deployment has no live channel configured, so the dashboard stops asking and refreshes on focus instead.",
+        "description": "An `hl1` token for the signed-in user, ten minutes, signed with `PL4M_LIVE_TOKEN_SECRET`. The dashboard offers it in the WebSocket handshake of `app.pl4m.com/live`; it is spent there, and an open socket is never re-checked.\\n\\n**A browser session only**: an API token or an OAuth token is `FORBIDDEN`. `NOT_FOUND` when the deployment has no live channel configured, so the dashboard stops asking and refreshes on focus instead.",
         "operationId": "mint_live_v1_live_token_post",
         "parameters": [
           {
@@ -18077,7 +18078,7 @@
         ]
       },
       "post": {
-        "description": "Hold the handle and start Team checkout. **Creates no owner** (M5b).\n\nTyler, 2026-12-14: \"No team workspace exists before payment, not even an\nempty or unusable one.\" The org, the caller's `owner` membership and the\nsubscription binding are created by the verified\n`checkout.session.completed` webhook, in one transaction\n(`billing/team_org.py`). What this route creates is the hold\n(`checkout_intents`, M5a) and the Session it promises, from one deadline.\n\n**`org.create` no longer decides.** It was the M19a gate, true only on\nthe tier this checkout SELLS -- so asking it here would refuse exactly the\npeople buying it. The key stays: it is what `22_entitlements.sql` asserts\nthe tier differs by, and it is how this route finds the plan to sell\nwithout naming a tier (`billing_data.workspace_price`).\n\nThe gates that remain, in order: a credential pinned to one owner may not\nstart a new tenant (escalation its scopes never described); the caller\nmust have an account (provisioning the personal owner is the sign-up\ngate); a deployment with payments off has no way to create an org at all\n(404, the billing kill switch's answer); and the caller's address must be\nconfirmed, the same `EMAIL_UNVERIFIED` every checkout gives.",
+        "description": "Hold the handle and start Team checkout. **Creates no owner** (M5b).\n\nDecision, 2026-12-14: \"No team workspace exists before payment, not even an\nempty or unusable one.\" The org, the caller's `owner` membership and the\nsubscription binding are created by the verified\n`checkout.session.completed` webhook, in one transaction\n(`billing/team_org.py`). What this route creates is the hold\n(`checkout_intents`, M5a) and the Session it promises, from one deadline.\n\n**`org.create` no longer decides.** It was the M19a gate, true only on\nthe tier this checkout SELLS -- so asking it here would refuse exactly the\npeople buying it. The key stays: it is what `22_entitlements.sql` asserts\nthe tier differs by, and it is how this route finds the plan to sell\nwithout naming a tier (`billing_data.workspace_price`).\n\nThe gates that remain, in order: a credential pinned to one owner may not\nstart a new tenant (escalation its scopes never described); the caller\nmust have an account (provisioning the personal owner is the sign-up\ngate); a deployment with payments off has no way to create an org at all\n(404, the billing kill switch's answer); and the caller's address must be\nconfirmed, the same `EMAIL_UNVERIFIED` every checkout gives.",
         "operationId": "create_owner_v1_owners_post",
         "parameters": [
           {
@@ -25102,7 +25103,7 @@
     },
     "/v1/sites/routes/{route_id}/move": {
       "post": {
-        "description": "Change where a route answers.\n\npublic-sites.md: \"Changing a path leaves a 301 redirect from the old path\nto the new one. The owner can delete the redirect.\" `leave_redirect:\nfalse` declines the 301 -- somebody may not have the old link -- and the\ndefault is `true`, because somebody usually does.\n\n**Both ends are authorised, and against the person MOVING it.** The new\npath, because that is where the content lands; the old path, because\nmoving something out of a section is a change to that section. And it is\n`updated_by` the database checks, not `created_by`: M11's review found\nthat checking whoever mounted a route let a plain member repoint an\nadmin's `/blog/` route at their own artifact while the guard verified the\nadmin's authority.\n\n`/u/` section moves leave no 301 **if the handle is what moved** -- but\nthat is the handle rename's own path (`hosty_owners_release_handle`), not\nthis one. A member moving their own page from `/u/me/old/` to\n`/u/me/new/` gets the 301 like anybody else.",
+        "description": "Change where a route answers.\n\npublic-sites.md: \"Changing a path leaves a 301 redirect from the old path\nto the new one. The owner can delete the redirect.\" `leave_redirect:\nfalse` declines the 301 -- somebody may not have the old link -- and the\ndefault is `true`, because somebody usually does.\n\n**Both ends are authorised, and against the person MOVING it.** The new\npath, because that is where the content lands; the old path, because\nmoving something out of a section is a change to that section. And it is\n`updated_by` the database checks, not `created_by`: M11's review found\nthat checking whoever mounted a route let a plain member repoint an\nadmin's `/blog/` route at their own artifact while the guard verified the\nadmin's authority.\n\n`/u/` section moves leave no 301 **if the handle is what moved** -- but\nthat is the handle rename's own path (`pl4m_owners_release_handle`), not\nthis one. A member moving their own page from `/u/me/old/` to\n`/u/me/new/` gets the 301 like anybody else.",
         "operationId": "move_route_v1_sites_routes__route_id__move_post",
         "parameters": [
           {
