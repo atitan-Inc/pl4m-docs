@@ -39,6 +39,16 @@ The manual commands in the rest of this doc remain as the **fallback** — for
 when CI is down, or a deploy has to happen from a laptop. Nothing about them
 changed.
 
+## Deploy tags
+
+After the deploy and its verification both pass, the deploy job tags the
+deployed commit `deploy-YYYY-MM-DD.N` (UTC date, `N` counting that day's
+deploys from 1, computed by `scripts/next-deploy-tag.sh`) and writes it to the
+run's job summary. The tags are the record of what went live and when:
+`git tag --list 'deploy-*' --sort=-creatordate | head`. A failed deploy or
+failed verification is never tagged, and neither is a manual fallback deploy
+unless you tag it yourself. See `RELEASING.md`.
+
 ## What is where
 
 | | |

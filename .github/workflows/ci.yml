@@ -8,8 +8,9 @@
 # `deploy` runs only on `main` — a push, or a manual dispatch run against
 # `main`; never on a PR, never from another ref. It redeploys the existing `pl4m-docs` Worker from the `out/` the
 # build job produced, and then runs the "Verifying a deploy" checklist from
-# docs/deploy.md against the live site. It touches nothing else: no routes,
-# no DNS, no wrangler.jsonc changes.
+# docs/deploy.md against the live site, and only if that passes, tags the
+# deployed commit `deploy-YYYY-MM-DD.N` (see RELEASING.md). It touches nothing
+# else: no routes, no DNS, no wrangler.jsonc changes.
 
 name: ci
 
@@ -18,6 +19,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+
+# Read-only by default. Only the deploy job widens this, to push its tag.
+permissions:
+  contents: read
 
 # A newer push to the same PR cancels that PR's stale build, but a main
 # push/dispatch build is never auto-cancelled. The deploy job has its own
@@ -51,6 +56,9 @@ jobs:
 
       - run: npm run seocheck
 
+      # Unit tests for the deploy-tag counter the deploy job uses.
+      - run: bash scripts/next-deploy-tag.test.sh
+
       - name: Upload the static export
         uses: actions/upload-artifact@v4
         with:
@@ -82,6 +90,9 @@ jobs:
     concurrency:
       group: pl4m-docs-production
       cancel-in-progress: false
+    # Write access to contents only, for pushing the deploy tag.
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -200,3 +211,27 @@ jobs:
             echo "::error::one or more post-deploy checks failed"
           fi
           exit "$fail"
+
+      # Only reached when the deploy and its verification both succeeded.
+      # The fixed concurrency group above serializes deploys, so two runs
+      # should never race for the same N; if a push is rejected anyway
+      # (the tag already exists), this step fails rather than retrying.
+      - name: Tag the deploy
+        run: |
+          set -euo pipefail
+          day=$(date -u +%F)
+          tag=$(git ls-remote --tags origin | bash scripts/next-deploy-tag.sh "$day")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" "$GITHUB_SHA" -m "Production deploy of $GITHUB_SHA (run $GITHUB_RUN_ID)"
+          if ! git push origin "refs/tags/$tag"; then
+            echo "::error::could not push $tag (already exists? a concurrent deploy?). The deploy itself succeeded; tag it by hand."
+            exit 1
+          fi
+          echo "Tagged $GITHUB_SHA as $tag"
+          {
+            echo ""
+            echo "## Deploy tag"
+            echo ""
+            echo "\`$tag\` → \`$GITHUB_SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"
