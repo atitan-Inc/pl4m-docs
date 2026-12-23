@@ -1,7 +1,10 @@
+[![ci](https://github.com/atitan-Inc/pl4m-docs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/atitan-Inc/pl4m-docs/actions/workflows/ci.yml) [![deploys](https://img.shields.io/badge/deploys-tags-informational)](https://github.com/atitan-Inc/pl4m-docs/tags) [![@pl4m/cli](https://img.shields.io/npm/v/@pl4m/cli)](https://www.npmjs.com/package/@pl4m/cli) · [Docs](https://docs.pl4m.com) · [Website](https://pl4m.com) · [Changelog](https://github.com/atitan-Inc/pl4m-docs/tags)
+
 # pl4m-docs
 
-[docs.pl4m.com](https://docs.pl4m.com) — how to publish to pl4m from an agent,
-a terminal or the API.
+The source of [docs.pl4m.com](https://docs.pl4m.com): how to publish to pl4m
+from an agent, a terminal (the `@pl4m/cli`) or the API.
+Owned by aTitan Inc. Every merge to `main` deploys; see [RELEASING.md](RELEASING.md).
 
 [Fumadocs](https://fumadocs.dev) on Next.js, exported statically and served by
 Cloudflare Workers Static Assets. The same stack as
