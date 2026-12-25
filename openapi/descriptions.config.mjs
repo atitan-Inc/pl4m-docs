@@ -117,7 +117,8 @@ export const descriptions = {
     "What `publish_artifact` and `pl4m publish` call. One request creates the " +
     "artifact if it does not exist, uploads the bytes, builds them if they need " +
     "building, and — on a Free owner, or with `release: true` — makes the new " +
-    "version live. Returns `{ok, artifact_id, version, url, warnings}`.",
+    "version live. Returns `{ok, artifact_id, version, url, warnings}`. On a " +
+    "Free owner every artifact is public: anyone with its link can open it.",
 
   "/paths//v1/artifacts/{artifact_id}/delete/description":
     "Deletes the artifact and clears its live pointer. It stops being readable " +
@@ -136,6 +137,11 @@ export const descriptions = {
     "an old `/l/` link forwards to `/a/<code>` and follows the artifact's " +
     "general access, so revoking the token changes nothing a visitor can see — " +
     "setting the artifact to Restricted is what actually cuts it off.",
+
+  "/paths//v1/artifacts/{artifact_id}/general-access/put/description":
+    "Sets the artifact to Restricted or to Anyone with the link. On a Free " +
+    "owner every artifact is public: anyone with the link can open it, and it " +
+    "is not listed or indexed.",
 
   "/paths//v1/artifacts/{artifact_id}/shares/{share_id}/delete/description":
     "Removes a share, for every target kind including a pending invite. The " +
@@ -354,8 +360,9 @@ export const descriptions = {
 
   "/components/schemas/ArtifactResponse/properties/url/description":
     "Canonical URL of the live version, `https://app.pl4m.com/a/<code>` — the " +
-    "one link. Private by default: opening it follows the artifact's general " +
-    "access, so it needs a viewer token or a share.",
+    "one link. Opening it follows the artifact's general access. On Standard, " +
+    "Pro and Team that is Restricted by default, so it needs a viewer token or " +
+    "a share; on Free every artifact is public, open to anyone with the link.",
 
   "/components/schemas/AuditAction/description":
     "Everything worth a durable record.",

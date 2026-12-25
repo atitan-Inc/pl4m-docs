@@ -54,6 +54,9 @@ read it**, so pl4m asks rather than guessing:
 | `inherit` — *Share it with the folder's people* | the folder's people can read it |
 | `keep_private` — *Keep it private* | only people it is shared with directly can |
 
+On Free, every artifact is public at its one link whichever you choose; the
+choice decides only who it is shared with.
+
 In the dashboard that is a dialog with neither option preselected. Over the
 API, a move into a shared folder with no `folder_sharing` is refused with
 `CHOICE_REQUIRED`. Choosing `inherit` needs `shares:write` on a token: an

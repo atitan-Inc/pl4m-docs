@@ -3,10 +3,29 @@ title: Sharing and links
 description: How somebody gets in — shared by name, general access, or mounted on a site — and how they differ.
 ---
 
-**Nothing you publish is public by default.** A new artifact is readable by
-nobody — not by a guessed URL, not by anyone you have not named — until you
-change that. There are three ways to, and they are different in kind, not in
-degree:
+**Who can open a new artifact depends on your plan.**
+
+| Plan | A new artifact is |
+|---|---|
+| **Free** | **public** — anyone with the link can open it |
+| **Standard, Pro, Team** | **private** — only you, and people you share it with |
+
+In a [team workspace](/concepts/workspaces-and-roles), the workspace's members
+can open its artifacts as well.
+
+*Public* here means one thing: anyone holding the artifact's address can open
+it. It is not listed anywhere and not indexed by search engines — it is
+general access set to *Anyone with the link*.
+
+<Callout type="warn">
+  **Free accounts cannot publish private artifacts.** Everything a Free account
+  publishes is public. Private artifacts come with Standard, Pro and Team — see
+  [Plans and limits](/concepts/plans-and-limits).
+</Callout>
+
+On Standard, Pro and Team a private artifact is readable by nobody else — not by
+a guessed URL, not by anyone you have not named — until you change that. There
+are three ways to, and they are different in kind, not in degree:
 
 | | Who can read it | Revocable |
 |---|---|---|
@@ -14,9 +33,16 @@ degree:
 | **General access** — "Anyone with the link" | anybody holding the artifact's address | yes — set it back to Restricted |
 | **Mount** on your site | the site's audience — on a public site, **anybody on the internet**, with no credential | yes — un-mounting |
 
-There is no "make public" tool. [Mounting](/concepts/sites) is the only thing
-that creates a public address, and the tool that does it says so in its first
-paragraph.
+There is no "make public" tool. Apart from a Free account's artifacts, which
+are public from the first publish, [mounting](/concepts/sites) is the only
+thing an agent can do that makes an artifact readable without a share, and the
+tool that does it says so in its first paragraph.
+
+### Moving to Free
+
+A private artifact **stays private** when an account moves to Free: nothing is
+made public for you. It **cannot be updated** while the account is on Free,
+until you make it public or upgrade again.
 
 ## Sharing with a person
 
@@ -46,8 +72,9 @@ same person be invited again.
 
 An artifact has **one address**: `app.pl4m.com/a/<code>`. Whether anybody who
 holds that address may open it is a **setting on the artifact**, with two
-values — *Restricted*, which is the default, and *Anyone with the link*. It is
-not a second credential minted alongside the artifact.
+values — *Restricted*, which is the default on Standard, Pro and Team, and
+*Anyone with the link*, which is what every artifact on Free is. It is not a
+second credential minted alongside the artifact.
 
 A minted link token would be a credential, and credentials end up in chat logs,
 so nothing mints one: the `create_link` tool and
@@ -66,7 +93,8 @@ access** on its artifact. An old `/l/` link now just forwards to
 `app.pl4m.com/a/<code>`, so it opens exactly when the artifact's general
 access is *Anyone with the link* — the token it carries no longer grants
 anything on its own. To cut off a legacy link, set general access back to
-**Restricted**, the same as for anyone else holding the address. Nothing
+**Restricted**, the same as for anyone else holding the address — which takes
+Standard, Pro or Team, since a Free account's artifacts are public. Nothing
 mints a new one.
 
 (`revoke_share` still accepts a `link_token_id` and marks that token revoked,
