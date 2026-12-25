@@ -42,15 +42,15 @@ This is the one behaviour that differs by plan:
 
 | | |
 |---|---|
-| **Free** | a publish is released immediately — publish is live |
-| **Pro** | a publish is a **draft** until you release it |
+| **Free** and **Standard** | a publish is released immediately — publish is live |
+| **Pro** and **Team** | a publish is a **draft** until you release it |
 
 The reason is that publishing twice while you are still working should not move a
 live address that other people are holding. `list_orgs` reports
 `releases_on_publish` per owner, so an agent can tell you which it is rather than
 guess.
 
-Releasing is available on both plans. The plan decides whether a *publish*
+Releasing is available on every plan. The plan decides whether a *publish*
 creates a draft, not who may move the pointer.
 
 ## Previewing a draft
