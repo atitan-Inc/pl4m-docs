@@ -157,9 +157,11 @@ function scrub(node, pointer) {
     const here = `${pointer}/${key}`;
     if ((key === "description" || key === "summary") && typeof value === "string") {
       const guard = trips(value);
-      if (!guard) continue;
-
       const replacement = descriptions[here];
+      // A clean description stands unless this repo replaces it — which it does
+      // only where the generated text is wrong about what the service does.
+      if (!guard && replacement === undefined) continue;
+
       if (replacement === undefined) {
         // A summary has nowhere to fall back to — it is the operation's name in
         // the sidebar — so a leaky one is a build failure rather than a drop.

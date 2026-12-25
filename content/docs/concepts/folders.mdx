@@ -64,6 +64,10 @@ API, a move into a shared folder with no `folder_sharing` is refused with
 `artifacts:write` token can file things, and cannot hand them to a folder's
 people.
 
+**On Free nothing is asked.** If the move would let anyone new open the item,
+it lands `keep_private`, and an explicit `inherit` is refused. If the move adds
+nobody, the item keeps its setting and `inherit` is allowed.
+
 ## Publishing a folder to the site
 
 **Publish to site** puts a folder's artifacts on your [site](/concepts/sites)
