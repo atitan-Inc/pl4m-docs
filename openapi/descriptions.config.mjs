@@ -117,13 +117,7 @@ export const descriptions = {
     "What `publish_artifact` and `pl4m publish` call. One request creates the " +
     "artifact if it does not exist, uploads the bytes, builds them if they need " +
     "building, and — on a Free owner, or with `release: true` — makes the new " +
-    "version live. Returns `{ok, artifact_id, version, url, warnings}`. On a " +
-    "Free owner every new artifact is public: anyone with its link can open " +
-    "it. An artifact that is already private (an existing Free account's, or " +
-    "one from before the account moved to Free) stays private and cannot get " +
-    "a new version, a settings change (name, tags, folder, site) or a new " +
-    "share until it is made public or the account upgrades. Making it public " +
-    "is the one change its owner can make.",
+    "version live. Returns `{ok, artifact_id, version, url, warnings}`.",
 
   "/paths//v1/artifacts/{artifact_id}/delete/description":
     "Deletes the artifact and clears its live pointer. It stops being readable " +
@@ -142,18 +136,6 @@ export const descriptions = {
     "an old `/l/` link forwards to `/a/<code>` and follows the artifact's " +
     "general access, so revoking the token changes nothing a visitor can see — " +
     "setting the artifact to Restricted is what actually cuts it off.",
-
-  "/paths//v1/artifacts/{artifact_id}/general-access/put/description":
-    "Sets the artifact to Restricted or to Anyone with the link. What the MCP " +
-    "tool `set_general_access` calls; an agent calls it only after the person " +
-    "has said yes. Anyone with the link is public: anyone holding the link can " +
-    "open it, no sign-in, and it is not listed or indexed. On a Free owner " +
-    "every new artifact is public, and Restricted is refused with " +
-    "`PUBLIC_ONLY`. An artifact that is already private (an existing Free " +
-    "account's, or one from before the account moved to Free) stays private " +
-    "and cannot get a new version, a settings change (name, tags, folder, " +
-    "site) or a new share until it is made public here or the account " +
-    "upgrades. Making it public is the one change its owner can make.",
 
   "/paths//v1/artifacts/{artifact_id}/shares/{share_id}/delete/description":
     "Removes a share, for every target kind including a pending invite. The " +
@@ -372,10 +354,8 @@ export const descriptions = {
 
   "/components/schemas/ArtifactResponse/properties/url/description":
     "Canonical URL of the live version, `https://app.pl4m.com/a/<code>` — the " +
-    "one link. Opening it follows the artifact's general access. On Standard, " +
-    "Pro and Team that is Restricted by default, so it needs a viewer token or " +
-    "a share; on Free every new artifact is public, open to anyone with the " +
-    "link, while an artifact that was already private stays private.",
+    "one link. Private by default: opening it follows the artifact's general " +
+    "access, so it needs a viewer token or a share.",
 
   "/components/schemas/AuditAction/description":
     "Everything worth a durable record.",
@@ -403,7 +383,10 @@ export const descriptions = {
     "A built-in index answers at `/` by default. The owner can switch it off.",
 
   "/components/schemas/CreateShareRequest/description":
-    "Grant read access to exactly one target. By email is the usual call: an " +
+    "Grant read access to exactly one target. Sharing with specific people " +
+    "needs Standard, Pro or Team: on Free a new share is refused, while " +
+    "existing shares keep working and can still be removed. By email is the " +
+    "usual call: an " +
     "address that already belongs to a confirmed account is resolved to that " +
     "person and shared directly, while an unknown or unconfirmed one becomes a " +
     "**pending invite**. That is not an error, and it grants nothing until it is " +

@@ -19,10 +19,8 @@ caller actually meets.
 | Org site | — | — | — | one workspace, at `<team>.pl4m.site` |
 | [Custom domains](/concepts/custom-domains) | 0 | 0 | 1 per workspace | 1 per workspace |
 | Account storage | 1 GiB | 1 GiB | 100 GiB | 200 GiB, plus +100 GiB blocks |
-| [Private artifacts](/concepts/sharing-and-links) | — every new artifact is public | yes | yes | yes |
-| Who can open a new artifact | anyone with the link | you, and who you share it with | you, and who you share it with | you, the workspace's members, and who you share it with |
-| [Sharing with named people](/concepts/sharing-and-links#sharing-with-a-person) | yes, view or comment; no edit role — anyone with the link can still open it | yes, view or comment; no edit role | yes | yes |
-| [Folder sharing](/concepts/folders#sharing-a-folder) | — | yes | yes | yes |
+| Share with anyone by link | yes | yes | yes | yes |
+| Share with specific people | — | yes | yes | yes |
 | Analytics, checkout, conversions | — | — | coming soon | coming soon |
 | Member sections, admin controls, audit log | — | — | — | yes |
 | SSO (SAML / OIDC) and SCIM | — | — | — | coming soon |
@@ -31,27 +29,16 @@ caller actually meets.
 \* Unlimited for normal personal and professional use. Counts against your
 account storage and subject to our [fair use policy](https://pl4m.com/fair-use).
 
-**Private artifacts start at Standard.** Every new artifact a Free account
-publishes is public: anyone with the link can open it, though it is not listed
-or indexed. Free cannot publish a new private artifact. On Standard, Pro and
-Team a new artifact is private — only you and the people you share it with —
-until you share it; in a team workspace its members can open it too.
+Every new artifact starts private to you, on every plan. **On Free, sharing
+means "Anyone with the link"**; sharing with specific people — by name, by
+email, or with an org — starts at Standard. If you move to Free, people you
+already shared with keep access, and you can't add new ones; you can still
+remove them. [Sharing and links](/concepts/sharing-and-links#if-you-move-to-free)
+has the details.
 
-On Free you can still share an artifact with named people or a team, to view or
-comment (there is no edit role), but that does not limit who can open it: the
-link stays open to anyone. Free has no folder sharing.
-
-Artifacts that are **already private stay private**: an existing Free
-account's private artifacts, and those of an account that moves to Free.
-Nothing is made public for you. Such an artifact cannot get a new version, a
-settings change (name, tags, folder, site) or a new share until it is made
-public or the account upgrades. Making it public is the one change its owner
-can make. The owner can still open, download and delete it, and its existing named shares keep working.
-[Sharing and links](/concepts/sharing-and-links#private-artifacts-on-free) has
-the details.
-
-A **username and a personal site** start at Standard. On Free there is no handle
-to claim and nothing to [mount](/concepts/sites).
+A **username and a personal site** start at Standard. On Free you can publish
+and share by link, but there is no handle to claim and nothing to
+[mount](/concepts/sites).
 
 **Team is a flat price for a team of any size**: $20 a month or $200 a year
 (two months free) — it is not per seat. It comes with:

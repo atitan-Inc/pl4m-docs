@@ -3,55 +3,38 @@ title: Sharing and links
 description: How somebody gets in — shared by name, general access, or mounted on a site — and how they differ.
 ---
 
-**Who can open a new artifact depends on your plan.**
+**Nothing you publish is public by default.** On every plan, a new artifact is
+private to you — readable by nobody else, not by a guessed URL, not by anyone
+you have not named — until you share it. There are three ways to, and they are
+different in kind, not in degree:
 
-| Plan | A new artifact is |
-|---|---|
-| **Free** | **public** — anyone with the link can open it |
-| **Standard, Pro, Team** | **private** — only you, and people you share it with |
+| | Who can read it | Revocable | Plans |
+|---|---|---|---|
+| **Share** with a person or an org | that person, signed in | yes, immediately | Standard, Pro and Team |
+| **General access** — "Anyone with the link" | anybody holding the artifact's address | yes — set it back to Restricted | every plan, including Free |
+| **Mount** on your site | the site's audience — on a public site, **anybody on the internet**, with no credential | yes — un-mounting | Standard, Pro and Team (the plans with a [site](/concepts/sites)) |
 
-In a [team workspace](/concepts/workspaces-and-roles), the workspace's members
-can open its artifacts as well.
+**On Free, sharing means "Anyone with the link".** Sharing with specific
+people — by name, by email, or with an org — comes with Standard, Pro and
+Team. In a [Team workspace](/concepts/teams), its members can open an artifact
+in it.
 
-*Public* here means one thing: anyone holding the artifact's address can open
-it. It is not listed anywhere and not indexed by search engines — it is
-general access set to *Anyone with the link*.
-
-<Callout type="warn">
-  **Free accounts cannot publish new private artifacts.** Every new artifact a
-  Free account publishes is public. Private artifacts come with Standard, Pro and Team — see
-  [Plans and limits](/concepts/plans-and-limits).
-</Callout>
-
-On Standard, Pro and Team a private artifact is readable by nobody else — not by
-a guessed URL, not by anyone you have not named — until you change that. There
-are three ways to, and they are different in kind, not in degree:
-
-| | Who can read it | Revocable |
+| | Free | Standard, Pro, Team |
 |---|---|---|
-| **Share** with a person or an org | that person, signed in | yes, immediately |
-| **General access** — "Anyone with the link" | anybody holding the artifact's address | yes — set it back to Restricted |
-| **Mount** on your site | the site's audience — on a public site, **anybody on the internet**, with no credential | yes — un-mounting |
+| Private to you | yes | yes |
+| Anyone with the link | yes | yes |
+| Only the people you choose | — | yes |
 
-There is no separate "make public": setting general access to *Anyone with
-the link* **is** making it public. An agent does that with the MCP tool
-`set_general_access`, and only after you have said yes — see [General
-access](#general-access). The other way an agent makes an artifact readable
-without a share is [mounting](/concepts/sites) it on a site, and the tool that
-does it says so in its first paragraph.
-
-### Private artifacts on Free
-
-Artifacts that are **already private stay private**: an existing Free
-account's private artifacts, and those of an account that moves to Free.
-Nothing is made public for you. Such an artifact cannot get a new version, a
-settings change (name, tags, folder, site) or a new share until it is made
-public or the account upgrades. Making it public is the one change its owner
-can make. The owner can still open, download and delete it, and its existing named shares keep working
-and can be removed. Making it public (general access *Anyone with the link*)
-unlocks it on Free.
+There is no "make public" tool. [Mounting](/concepts/sites) is the only thing
+that creates a public address, and the tool that does it says so in its first
+paragraph.
 
 ## Sharing with a person
+
+<Callout>
+  Sharing with a person or an org needs **Standard, Pro or Team**. On Free a
+  new share is refused; removing one always works.
+</Callout>
 
 By email is the usual call, because it is what somebody says: *share this with
 alex@example.com*. What happens next depends on the address:
@@ -68,50 +51,37 @@ they hold it.
 
 You can also share with an **org**, which grants every member of it.
 
-An agent's `share` tool grants **view** access. The owner can change that to
-**comment** in the app's Share dialog on any plan, or to **edit** on Pro and
-Team.
-
-**On Free you can share a public artifact by name too** — with a person or a
-team — but that does not limit who can open the page: the link stays open, so
-anyone with it can still open the page. A named share on Free can be view or
-comment; there is no edit role.
-
-A whole **folder** can be shared too, on Standard, Pro and Team, reaching every
-artifact in it that follows the folder's sharing — see
-[Folders](/concepts/folders#sharing-a-folder). Free has no folder sharing.
+A whole **folder** can be shared too (Standard and up), reaching every artifact in it that
+follows the folder's sharing — see [Folders](/concepts/folders#sharing-a-folder).
 
 Removing a share takes effect on the next request. The audit log keeps the
 record of the grant and its removal — and removing the share is what lets the
 same person be invited again.
 
+### If you move to Free
+
+Moving to Free takes nothing away from anyone who already has access:
+
+- **People you already shared with keep access.** Shares made on a paid plan
+  go on working.
+- **You can't add new ones.** A new share with a person or an org is refused
+  until you are on Standard, Pro or Team again.
+- **You can still remove them.** Removing a share always works, on every plan.
+
+"Anyone with the link" is unaffected: it is on every plan.
+
 ## General access
 
 An artifact has **one address**: `app.pl4m.com/a/<code>`. Whether anybody who
 holds that address may open it is a **setting on the artifact**, with two
-values — *Restricted*, which is the default on Standard, Pro and Team, and
-*Anyone with the link*, which is what every new artifact on Free gets. It is not a
-second credential minted alongside the artifact.
+values — *Restricted*, which is the default, and *Anyone with the link*. It is
+not a second credential minted alongside the artifact.
 
 A minted link token would be a credential, and credentials end up in chat logs,
 so nothing mints one: the `create_link` tool and
 `pl4m share --link` are retired. General access is something the owner chooses
-for the artifact: in the app's Share dialog, or by asking an agent, which calls
-`set_general_access`.
-
-`set_general_access` takes the artifact and an `access` of `anyone_with_link`
-or `restricted`, and optionally a `permission` for anyone with the link: `view`
-(the default) or `comment`. **An agent calls it only after you have said yes** —
-never on its own initiative, and never just because an error offered making the
-page public as a way out. The rules it follows:
-
-- On Free, `restricted` is refused with `PUBLIC_ONLY`: private artifacts need a
-  paid plan. Setting a [private artifact on Free](#private-artifacts-on-free) to
-  *Anyone with the link* is how it is unlocked.
-- An organisation's artifact needs an owner or admin of that organisation, and
-  the organisation must have links that anyone can open switched on.
-- Making an artifact public is refused, as any new share is, for a taken-down
-  artifact, past the daily share limit, and during the new-account cooldown.
+for the artifact, in the app, rather than something an agent hands out. The
+`share` tool says so itself, and points there.
 
 Two things stay the same. **A restricted artifact is still not public** — access
 is checked on every request. And an artifact set to *Anyone with the link* is
@@ -124,8 +94,7 @@ access** on its artifact. An old `/l/` link now just forwards to
 `app.pl4m.com/a/<code>`, so it opens exactly when the artifact's general
 access is *Anyone with the link* — the token it carries no longer grants
 anything on its own. To cut off a legacy link, set general access back to
-**Restricted**, the same as for anyone else holding the address — which takes
-Standard, Pro or Team, since a new artifact on Free is public. Nothing
+**Restricted**, the same as for anyone else holding the address. Nothing
 mints a new one.
 
 (`revoke_share` still accepts a `link_token_id` and marks that token revoked,

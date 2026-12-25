@@ -6,7 +6,7 @@ icon: Rocket
 
 ## 1. Make an account
 
-<Callout>Sign in at [app.pl4m.com](https://app.pl4m.com). A free owner gets 25 artifacts, and every new artifact it publishes is public — anyone with the link can open it. Private artifacts start at Standard.</Callout>
+<Callout>Sign in at [app.pl4m.com](https://app.pl4m.com). A free owner gets 25 artifacts.</Callout>
 
 ## 2. Connect your agent
 
@@ -32,26 +32,19 @@ move the live address. `list_orgs` reports which, per owner.
 
 ## 4. Decide who can open it
 
-**On Free, it is already public:** anyone with the link can open it, though it
-is not listed or indexed, and a Free account cannot publish a new private artifact.
-**On Standard, Pro and Team it is private** — only you, and in a team workspace
-its members. Your agent has three tools for letting somebody in, and they are
-different in kind:
+Nothing is public by default, and there is no "make public" switch. Your agent
+has two tools for letting somebody in, and they are different in kind:
 
 | | What it does | Who can read it |
 |---|---|---|
-| `share` | grants access to a named person or org | that person, signed in |
-| `set_general_access` | sets general access to *Anyone with the link* (or back to *Restricted*) — this is making it public; there is no separate "make public" | **anybody holding the link**, no sign-in |
+| `share` | grants access to a named person or org — Standard, Pro and Team; refused on Free | that person, signed in |
 | `mount_artifact` | puts the artifact at a path on your site | **anybody on the internet**, with no credential |
 
-Your agent calls `set_general_access` only after you have said yes. On Free you
-can still `share` with named people, but that does not limit who can open the
-page: anyone with the link still can.
-
-`mount_artifact` is the one that puts it at a site address. There is no tool that
+`mount_artifact` is the one that creates a public address. There is no tool that
 mints a link: an artifact has one address, and whether anyone holding it may
-open it is a setting on the artifact itself. [Sharing and
-links](/concepts/sharing-and-links) has the details.
+open it is a setting on the artifact itself — *Anyone with the link* is on
+every plan, including Free. [Sharing and links](/concepts/sharing-and-links)
+has the details.
 
 Who can read it there is the site's audience: a personal site is public, and a
 team workspace's site is members-only unless its owners or admins made it

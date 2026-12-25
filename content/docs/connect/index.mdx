@@ -72,7 +72,7 @@ create it in, and can never do more than you can there.
 
 ## The tools
 
-Twenty-four of them. `tools/list` is the authority — the schemas and
+Twenty-three of them. `tools/list` is the authority — the schemas and
 descriptions there are written for an agent rather than for this table — but
 this is the shape of the surface.
 
@@ -95,8 +95,7 @@ folder](/concepts/workspaces-and-roles#your-own-folder).
 
 | Tool | What it does |
 |---|---|
-| `share` | grant read access to a named person or org |
-| `set_general_access` | set general access to `anyone_with_link` (public: anyone with the link, no sign-in) or `restricted`, with an optional `permission` of `view` (default) or `comment`. **Called only after the person has said yes.** On Free, `restricted` is refused with `PUBLIC_ONLY` |
+| `share` | grant read access to a named person or org. Standard, Pro and Team; refused on Free |
 | `revoke_share` | revoke a share. It also accepts the `link_token_id` of a link minted before links were retired, and marks that token revoked — but token state no longer gates an old `/l/` link, which forwards to `/a/<code>` and follows the artifact's general-access setting |
 | `get_preview_url` | a URL that opens an artifact now, with an optional `path` to land on |
 | `list_orgs` | the owners this credential may act as, and whether a publish releases |
@@ -141,11 +140,8 @@ dashboard and [the API](/api/folders).
 
 ### Two things that are not tools
 
-- **There is no separate "make public".** Setting general access to *Anyone
-  with the link* with `set_general_access` **is** making an artifact public,
-  and an agent calls it only after the person has said yes. Mounting is the
-  only tool that puts an artifact at a site address, and the site's audience
-  decides who can read it there.
+- **There is no "make public".** Mounting is the only tool that puts an
+  artifact at a site address, and the site's audience decides who can read it.
 - **There is no "shared with me".** Every MCP credential is pinned to one
   owner, and an artifact shared with *you personally* belongs to no owner — so
   such a tool would answer "nothing is shared with you" and an agent would read
@@ -225,7 +221,6 @@ A share **link** minted before links were retired is not a credential any more
 at all: when links were retired, every link token was converted to general
 access on its artifact, and an old `/l/` link now forwards to `/a/<code>`.
 Whether it opens is the artifact's general-access setting — set it to
-*Restricted* (Standard, Pro or Team; a Free account's new artifacts are public) and
-the next request is refused, subject only to the
+*Restricted* and the next request is refused, subject only to the
 already-minted-URL window above. `revoke_share(link_token_id)` still marks the
 token revoked, but that state no longer controls access on this path.
