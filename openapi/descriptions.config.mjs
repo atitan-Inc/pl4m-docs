@@ -142,12 +142,15 @@ export const descriptions = {
     "setting the artifact to Restricted is what actually cuts it off.",
 
   "/paths//v1/artifacts/{artifact_id}/general-access/put/description":
-    "Sets the artifact to Restricted or to Anyone with the link. On a Free " +
-    "owner every new artifact is public: anyone with the link can open it, and " +
-    "it is not listed or indexed. An artifact that is already private (an " +
-    "existing Free account's, or one from before the account moved to Free) " +
-    "stays private and takes no settings change until it is made public or " +
-    "the account upgrades.",
+    "Sets the artifact to Restricted or to Anyone with the link. What the MCP " +
+    "tool `set_general_access` calls; an agent calls it only after the person " +
+    "has said yes. Anyone with the link is public: anyone holding the link can " +
+    "open it, no sign-in, and it is not listed or indexed. On a Free owner " +
+    "every new artifact is public, and Restricted is refused with " +
+    "`PUBLIC_ONLY`. An artifact that is already private (an existing Free " +
+    "account's, or one from before the account moved to Free) stays private " +
+    "and takes no new version until it is made public here or the account " +
+    "upgrades.",
 
   "/paths//v1/artifacts/{artifact_id}/shares/{share_id}/delete/description":
     "Removes a share, for every target kind including a pending invite. The " +
