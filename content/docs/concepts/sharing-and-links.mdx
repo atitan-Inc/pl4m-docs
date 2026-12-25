@@ -4,9 +4,10 @@ description: How somebody gets in — shared by name, general access, or mounted
 ---
 
 **Nothing you publish is public by default.** On every plan, a new artifact is
-private to you — readable by nobody else, not by a guessed URL, not by anyone
-you have not named — until you share it. There are three ways to, and they are
-different in kind, not in degree:
+private to you — not readable by a guessed URL, or by anyone you have not
+named — until you share it. In a [Team workspace](/concepts/teams), its members
+can open it too. There are three ways to share, and they are different in kind,
+not in degree:
 
 | | Who can read it | Revocable | Plans |
 |---|---|---|---|
@@ -33,7 +34,8 @@ paragraph.
 
 <Callout>
   Sharing with a person or an org needs **Standard, Pro or Team**. On Free a
-  new share is refused; removing one always works.
+  new share is refused with `QUOTA_EXCEEDED` (HTTP 402); removing one always
+  works.
 </Callout>
 
 By email is the usual call, because it is what somebody says: *share this with
@@ -60,13 +62,19 @@ same person be invited again.
 
 ### If you move to Free
 
-Moving to Free takes nothing away from anyone who already has access:
+Shares you already made keep working:
 
 - **People you already shared with keep access.** Shares made on a paid plan
   go on working.
 - **You can't add new ones.** A new share with a person or an org is refused
-  until you are on Standard, Pro or Team again.
+  with `QUOTA_EXCEEDED` (HTTP 402) until you are on Standard, Pro or Team
+  again. Raising someone's role is refused the same way.
 - **You can still remove them.** Removing a share always works, on every plan.
+- **An editor becomes a viewer.** Free has no editor role, so every `edit`
+  share turns into `view`.
+- **Your [site](/concepts/sites) stops being served.** Free has no site, so
+  anyone who could only read a page there no longer can.
+- **A pending invite can still be claimed** after the move.
 
 "Anyone with the link" is unaffected: it is on every plan.
 
