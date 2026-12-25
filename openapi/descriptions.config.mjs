@@ -120,8 +120,10 @@ export const descriptions = {
     "version live. Returns `{ok, artifact_id, version, url, warnings}`. On a " +
     "Free owner every new artifact is public: anyone with its link can open " +
     "it. An artifact that is already private (an existing Free account's, or " +
-    "one from before the account moved to Free) stays private and takes no " +
-    "new version until it is made public or the account upgrades.",
+    "one from before the account moved to Free) stays private and cannot get " +
+    "a new version, a settings change (name, tags, folder, site) or a new " +
+    "share until it is made public or the account upgrades. Making it public " +
+    "is the one change its owner can make.",
 
   "/paths//v1/artifacts/{artifact_id}/delete/description":
     "Deletes the artifact and clears its live pointer. It stops being readable " +
@@ -149,8 +151,9 @@ export const descriptions = {
     "every new artifact is public, and Restricted is refused with " +
     "`PUBLIC_ONLY`. An artifact that is already private (an existing Free " +
     "account's, or one from before the account moved to Free) stays private " +
-    "and takes no new version until it is made public here or the account " +
-    "upgrades.",
+    "and cannot get a new version, a settings change (name, tags, folder, " +
+    "site) or a new share until it is made public here or the account " +
+    "upgrades. Making it public is the one change its owner can make.",
 
   "/paths//v1/artifacts/{artifact_id}/shares/{share_id}/delete/description":
     "Removes a share, for every target kind including a pending invite. The " +
