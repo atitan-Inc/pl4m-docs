@@ -42,7 +42,8 @@ dashboard.
 | rename the workspace or change its logo; delete a team workspace | yes | no | no | no |
 
 A **viewer** is read-only: they can open everything in the workspace,
-including its analytics, and every write is refused. A viewer cannot open an
+including its analytics, and every write to it is refused. A viewer can still
+comment on pages shared with them with comment access. A viewer cannot open an
 unreleased draft. The invite form defaults to `member`.
 
 On a team, the last row and billing belong to the **team's** roles rather than
@@ -52,6 +53,14 @@ billing is for a team owner or admin.
 A [personal API token](/cli#signing-in) can never do more than the person who
 created it: the role decides what that person may do, and the token's scopes
 narrow it further.
+
+## Who counts as a publisher
+
+On a team, **owners, admins and members are publishers**: they can add or edit
+pages, themselves or through their agent. **A viewer is never a publisher**
+and is free. A person counts once across all of the team's workspaces, whatever
+role they hold in each. Team includes up to 10 publishers and unlimited
+viewers — see [Teams](/concepts/teams#publishers-and-viewers).
 
 ## Your own folder
 
