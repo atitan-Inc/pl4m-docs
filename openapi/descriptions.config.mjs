@@ -72,6 +72,10 @@ export const guards = [
  * own path for a field. A key that matches nothing fails the build — a stale
  * replacement is as misleading as a missing one.
  *
+ * A replacement also applies to a description that trips no guard. That is for
+ * generated text that is clean but wrong about what the service does, and it
+ * should stay rare.
+ *
  * Each value is this repo's own prose. It is a faithful public rendering of
  * what the contract said, with the internals taken out rather than paraphrased
  * around: where the original's point WAS an internal detail, the replacement
@@ -225,7 +229,10 @@ export const descriptions = {
     "immediately**, because a folder's sharing applies to whatever is inside it " +
     "now. So a move into a folder that is shared with anybody requires " +
     "`folder_sharing` — `inherit` or `keep_private` — and is `CHOICE_REQUIRED` " +
-    "without it: there is no default for who can read something. " +
+    "without it: there is no default for who can read something. On Free " +
+    "nothing is asked: a move that would let anyone new open the artifact lands " +
+    "it `keep_private`, and an explicit `inherit` is refused; a move that adds " +
+    "nobody keeps its setting, and `inherit` is allowed. " +
     "`folder_sharing` sent without a move flips the setting in place. A rename " +
     "and a move in one request happen together or not at all.",
 
@@ -252,7 +259,20 @@ export const descriptions = {
     "the folder, immediately.** So moving into a parent that is shared with " +
     "anybody requires `folder_sharing` — `inherit` or `keep_private` — and is " +
     "`CHOICE_REQUIRED` without it: pl4m never chooses who can read something. " +
+    "On Free nothing is asked: a move that would let anyone new open what is " +
+    "beneath the folder lands it `keep_private`, and an explicit `inherit` is " +
+    "refused; a move that adds nobody keeps its setting, and `inherit` is " +
+    "allowed. " +
     "`folder_sharing` sent without a move flips the setting in place.",
+
+  "/paths//v1/folders/{folder_id}/shares/post/description":
+    "Grant a read on everything the folder reaches to one person, owner or " +
+    "address. Named people only: a folder is never \"Anyone with the link\". " +
+    "It reaches every artifact that follows the folder's sharing, except those " +
+    "that opted out.\n\n" +
+    "Creating a folder share needs Standard, Pro or Team, and is refused on " +
+    "Free with `QUOTA_EXCEEDED`. Folder shares made earlier keep working after " +
+    "a move to Free, and can still be removed.",
 
   "/paths//v1/owners/{owner_id}/delete/description":
     "**Owner role only.** An admin or member gets `FORBIDDEN`, and a credential " +
@@ -382,8 +402,34 @@ export const descriptions = {
   "/components/schemas/SiteIndexConfig/properties/enabled/description":
     "A built-in index answers at `/` by default. The owner can switch it off.",
 
+  "/components/schemas/UpdateArtifactRequest/properties/folder_sharing/description":
+    "Whether this item follows the sharing of the folder it is (or is being " +
+    "moved) in. `inherit` — the folder's people can read it; `keep_private` — " +
+    "only the people it is shared with directly. **Required whenever the " +
+    "destination folder is shared with anybody** (`CHOICE_REQUIRED` " +
+    "otherwise: there is no default for who can read something), except on " +
+    "Free, where nothing is asked: a move that would let anyone new open the " +
+    "item lands it `keep_private` and an explicit `inherit` is refused, while a " +
+    "move that adds nobody keeps its setting and allows `inherit`. Sent without " +
+    "a move, it flips the setting in place.",
+
+  "/components/schemas/UpdateFolderRequest/properties/folder_sharing/description":
+    "Whether this item follows the sharing of the folder it is (or is being " +
+    "moved) in. `inherit` — the folder's people can read it; `keep_private` — " +
+    "only the people it is shared with directly. **Required whenever the " +
+    "destination folder is shared with anybody** (`CHOICE_REQUIRED` " +
+    "otherwise: there is no default for who can read something), except on " +
+    "Free, where nothing is asked: a move that would let anyone new open the " +
+    "item lands it `keep_private` and an explicit `inherit` is refused, while a " +
+    "move that adds nobody keeps its setting and allows `inherit`. Sent without " +
+    "a move, it flips the setting in place.",
+
   "/components/schemas/CreateShareRequest/description":
-    "Grant read access to exactly one target. By email is the usual call: an " +
+    "Grant read access to exactly one target. Sharing with specific people " +
+    "needs Standard, Pro or Team: on Free a new share is refused with " +
+    "`QUOTA_EXCEEDED` (HTTP 402), while " +
+    "existing shares keep working and can still be removed. By email is the " +
+    "usual call: an " +
     "address that already belongs to a confirmed account is resolved to that " +
     "person and shared directly, while an unknown or unconfirmed one becomes a " +
     "**pending invite**. That is not an error, and it grants nothing until it is " +

@@ -3,22 +3,40 @@ title: Sharing and links
 description: How somebody gets in — shared by name, general access, or mounted on a site — and how they differ.
 ---
 
-**Nothing you publish is public by default.** A new artifact is readable by
-nobody — not by a guessed URL, not by anyone you have not named — until you
-change that. There are three ways to, and they are different in kind, not in
-degree:
+**Nothing you publish is public by default.** On every plan, a new artifact is
+private to you — not readable by a guessed URL, or by anyone you have not
+named — until you share it. In a [Team workspace](/concepts/teams), its members
+can open it too. There are three ways to share, and they are different in kind,
+not in degree:
 
-| | Who can read it | Revocable |
+| | Who can read it | Revocable | Plans |
+|---|---|---|---|
+| **Share** with a person or an org | that person, signed in | yes, immediately | Standard, Pro and Team |
+| **General access** — "Anyone with the link" | anybody holding the artifact's address | yes — set it back to Restricted | every plan, including Free |
+| **Mount** on your site | the site's audience — on a public site, **anybody on the internet**, with no credential | yes — un-mounting | Standard, Pro and Team (the plans with a [site](/concepts/sites)) |
+
+**On Free, sharing means "Anyone with the link".** Sharing with specific
+people — by name, by email, or with an org — comes with Standard, Pro and
+Team. In a [Team workspace](/concepts/teams), its members can open an artifact
+in it.
+
+| | Free | Standard, Pro, Team |
 |---|---|---|
-| **Share** with a person or an org | that person, signed in | yes, immediately |
-| **General access** — "Anyone with the link" | anybody holding the artifact's address | yes — set it back to Restricted |
-| **Mount** on your site | the site's audience — on a public site, **anybody on the internet**, with no credential | yes — un-mounting |
+| Private to you | yes | yes |
+| Anyone with the link | yes | yes |
+| Only the people you choose | — | yes |
 
 There is no "make public" tool. [Mounting](/concepts/sites) is the only thing
 that creates a public address, and the tool that does it says so in its first
 paragraph.
 
 ## Sharing with a person
+
+<Callout>
+  Sharing with a person or an org needs **Standard, Pro or Team**. On Free a
+  new share is refused with `QUOTA_EXCEEDED` (HTTP 402); removing one always
+  works.
+</Callout>
 
 By email is the usual call, because it is what somebody says: *share this with
 alex@example.com*. What happens next depends on the address:
@@ -35,12 +53,30 @@ they hold it.
 
 You can also share with an **org**, which grants every member of it.
 
-A whole **folder** can be shared too, reaching every artifact in it that
+A whole **folder** can be shared too (Standard and up), reaching every artifact in it that
 follows the folder's sharing — see [Folders](/concepts/folders#sharing-a-folder).
 
 Removing a share takes effect on the next request. The audit log keeps the
 record of the grant and its removal — and removing the share is what lets the
 same person be invited again.
+
+### If you move to Free
+
+Shares you already made keep working:
+
+- **People you already shared with keep access.** Shares made on a paid plan
+  go on working.
+- **You can't add new ones.** A new share with a person or an org is refused
+  with `QUOTA_EXCEEDED` (HTTP 402) until you are on Standard, Pro or Team
+  again. Raising someone's role is refused the same way.
+- **You can still remove them.** Removing a share always works, on every plan.
+- **An editor becomes a viewer.** Free has no editor role, so every `edit`
+  share turns into `view`.
+- **Your [site](/concepts/sites) stops being served.** Free has no site, so
+  anyone who could only read a page there no longer can.
+- **A pending invite can still be claimed** after the move.
+
+"Anyone with the link" is unaffected: it is on every plan.
 
 ## General access
 

@@ -95,7 +95,7 @@ folder](/concepts/workspaces-and-roles#your-own-folder).
 
 | Tool | What it does |
 |---|---|
-| `share` | grant read access to a named person or org |
+| `share` | grant read access to a named person or org. Standard, Pro and Team; refused on Free (`QUOTA_EXCEEDED`) |
 | `revoke_share` | revoke a share. It also accepts the `link_token_id` of a link minted before links were retired, and marks that token revoked — but token state no longer gates an old `/l/` link, which forwards to `/a/<code>` and follows the artifact's general-access setting |
 | `get_preview_url` | a URL that opens an artifact now, with an optional `path` to land on |
 | `list_orgs` | the owners this credential may act as, and whether a publish releases |

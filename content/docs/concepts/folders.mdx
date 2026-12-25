@@ -28,8 +28,12 @@ change.
 ## Sharing a folder
 
 A folder can be shared with a **named** person, an org, or an email address —
-never "Anyone with the link". It is not on every plan: folder sharing comes
-with the plans that include a site.
+never "Anyone with the link"; that is a setting on each artifact, not on a
+folder. Because it is sharing with specific people, it needs **Standard, Pro
+or Team**, like [sharing an artifact with a
+person](/concepts/sharing-and-links#sharing-with-a-person). If you move to
+Free, the folder's existing shares keep working and can be removed, but none
+can be added.
 
 A folder share reaches **every artifact in the folder and its subfolders**
 that follows the folder's sharing. People it is shared with find those
@@ -59,6 +63,10 @@ API, a move into a shared folder with no `folder_sharing` is refused with
 `CHOICE_REQUIRED`. Choosing `inherit` needs `shares:write` on a token: an
 `artifacts:write` token can file things, and cannot hand them to a folder's
 people.
+
+**On Free nothing is asked.** If the move would let anyone new open the item,
+it lands `keep_private`, and an explicit `inherit` is refused. If the move adds
+nobody, the item keeps its setting and `inherit` is allowed.
 
 ## Publishing a folder to the site
 
