@@ -118,7 +118,10 @@ export const descriptions = {
     "artifact if it does not exist, uploads the bytes, builds them if they need " +
     "building, and — on a Free owner, or with `release: true` — makes the new " +
     "version live. Returns `{ok, artifact_id, version, url, warnings}`. On a " +
-    "Free owner every artifact is public: anyone with its link can open it.",
+    "Free owner every new artifact is public: anyone with its link can open " +
+    "it. An artifact that is already private (an existing Free account's, or " +
+    "one from before the account moved to Free) stays private and takes no " +
+    "new version until it is made public or the account upgrades.",
 
   "/paths//v1/artifacts/{artifact_id}/delete/description":
     "Deletes the artifact and clears its live pointer. It stops being readable " +
@@ -140,8 +143,11 @@ export const descriptions = {
 
   "/paths//v1/artifacts/{artifact_id}/general-access/put/description":
     "Sets the artifact to Restricted or to Anyone with the link. On a Free " +
-    "owner every artifact is public: anyone with the link can open it, and it " +
-    "is not listed or indexed.",
+    "owner every new artifact is public: anyone with the link can open it, and " +
+    "it is not listed or indexed. An artifact that is already private (an " +
+    "existing Free account's, or one from before the account moved to Free) " +
+    "stays private and takes no settings change until it is made public or " +
+    "the account upgrades.",
 
   "/paths//v1/artifacts/{artifact_id}/shares/{share_id}/delete/description":
     "Removes a share, for every target kind including a pending invite. The " +
@@ -362,7 +368,8 @@ export const descriptions = {
     "Canonical URL of the live version, `https://app.pl4m.com/a/<code>` — the " +
     "one link. Opening it follows the artifact's general access. On Standard, " +
     "Pro and Team that is Restricted by default, so it needs a viewer token or " +
-    "a share; on Free every artifact is public, open to anyone with the link.",
+    "a share; on Free every new artifact is public, open to anyone with the " +
+    "link, while an artifact that was already private stays private.",
 
   "/components/schemas/AuditAction/description":
     "Everything worth a durable record.",

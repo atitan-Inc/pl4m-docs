@@ -18,8 +18,8 @@ it. It is not listed anywhere and not indexed by search engines — it is
 general access set to *Anyone with the link*.
 
 <Callout type="warn">
-  **Free accounts cannot publish private artifacts.** Everything a Free account
-  publishes is public. Private artifacts come with Standard, Pro and Team — see
+  **Free accounts cannot publish new private artifacts.** Every new artifact a
+  Free account publishes is public. Private artifacts come with Standard, Pro and Team — see
   [Plans and limits](/concepts/plans-and-limits).
 </Callout>
 
@@ -33,16 +33,18 @@ are three ways to, and they are different in kind, not in degree:
 | **General access** — "Anyone with the link" | anybody holding the artifact's address | yes — set it back to Restricted |
 | **Mount** on your site | the site's audience — on a public site, **anybody on the internet**, with no credential | yes — un-mounting |
 
-There is no "make public" tool. Apart from a Free account's artifacts, which
-are public from the first publish, [mounting](/concepts/sites) is the only
+There is no "make public" tool. Apart from a new artifact on a Free account,
+which is public from its first publish, [mounting](/concepts/sites) is the only
 thing an agent can do that makes an artifact readable without a share, and the
 tool that does it says so in its first paragraph.
 
-### Moving to Free
+### Private artifacts on Free
 
-A private artifact **stays private** when an account moves to Free: nothing is
-made public for you. It **cannot be updated** while the account is on Free,
-until you make it public or upgrade again.
+Artifacts that are **already private stay private**: an existing Free
+account's private artifacts, and those of an account that moves to Free.
+Nothing is made public for you. Such an artifact cannot get a new version or a
+settings change until it is made public or the account upgrades; the owner can
+still open, download and delete it, and its existing named shares keep working.
 
 ## Sharing with a person
 
@@ -73,7 +75,7 @@ same person be invited again.
 An artifact has **one address**: `app.pl4m.com/a/<code>`. Whether anybody who
 holds that address may open it is a **setting on the artifact**, with two
 values — *Restricted*, which is the default on Standard, Pro and Team, and
-*Anyone with the link*, which is what every artifact on Free is. It is not a
+*Anyone with the link*, which is what every new artifact on Free gets. It is not a
 second credential minted alongside the artifact.
 
 A minted link token would be a credential, and credentials end up in chat logs,
@@ -94,7 +96,7 @@ access** on its artifact. An old `/l/` link now just forwards to
 access is *Anyone with the link* — the token it carries no longer grants
 anything on its own. To cut off a legacy link, set general access back to
 **Restricted**, the same as for anyone else holding the address — which takes
-Standard, Pro or Team, since a Free account's artifacts are public. Nothing
+Standard, Pro or Team, since a new artifact on Free is public. Nothing
 mints a new one.
 
 (`revoke_share` still accepts a `link_token_id` and marks that token revoked,

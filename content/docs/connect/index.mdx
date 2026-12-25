@@ -221,7 +221,7 @@ A share **link** minted before links were retired is not a credential any more
 at all: when links were retired, every link token was converted to general
 access on its artifact, and an old `/l/` link now forwards to `/a/<code>`.
 Whether it opens is the artifact's general-access setting — set it to
-*Restricted* (Standard, Pro or Team; a Free account's artifacts are public) and
+*Restricted* (Standard, Pro or Team; a Free account's new artifacts are public) and
 the next request is refused, subject only to the
 already-minted-URL window above. `revoke_share(link_token_id)` still marks the
 token revoked, but that state no longer controls access on this path.
