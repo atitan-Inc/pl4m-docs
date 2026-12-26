@@ -53,7 +53,9 @@ store — never in the repository, and never on a command line.
   not a secret: a repository variable, `${{ vars.PL4M_ARTIFACT_ID }}`, will do.
 - **GitLab:** add a CI/CD variable named `PL4M_TOKEN`, and mark it **masked**
   and **protected**, so it is hidden in job logs and given only to jobs on
-  protected branches and tags.
+  protected branches and tags. A variable reaches every job in the pipeline
+  unless it is scoped, so also set its **environment scope** to `pl4m`, the
+  environment only the publish job uses in [the example](#gitlab-ci).
 
 ## Name the page
 
@@ -190,9 +192,11 @@ it. That includes a workflow started by `issue_comment` or
 
 ## GitLab CI
 
-Variables reach every command in a job: build in a separate job, so the job
-that holds the token runs only the publish command. It publishes the build
-job's artifact:
+A CI/CD variable reaches every job in the pipeline unless it is scoped, and
+every command in each job it reaches. So build in a separate job, and scope
+`PL4M_TOKEN` to the `pl4m` environment, which only the publish job uses: the
+build job never gets the token, and the job that holds it runs only the publish
+command, on the build job's artifact:
 
 ```yaml
 stages: [build, publish]
@@ -211,6 +215,7 @@ publish:
   stage: publish
   image: node:22
   needs: [build]                 # fetches dist/ from the build job
+  environment: pl4m              # PL4M_TOKEN is scoped to this environment
   resource_group: pl4m-publish   # one deploy at a time (see "Two runs at once")
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
@@ -218,7 +223,8 @@ publish:
     - npm install --no-save --ignore-scripts @pl4m/cli@0.4.0
     - npx pl4m publish dist --json > pl4m.json.out   # add --release on Pro and Team
   variables:
-    # PL4M_TOKEN and PL4M_ARTIFACT_ID are masked, protected CI/CD variables.
+    # PL4M_TOKEN and PL4M_ARTIFACT_ID are masked, protected CI/CD variables;
+    # PL4M_TOKEN is also scoped to the pl4m environment, so only this job gets it.
     GIT_DEPTH: "1"
 ```
 
