@@ -91,14 +91,15 @@ in one step: one route per artifact, at
   artifact that opted out of the folder's sharing, has no slug or no live
   version, would sit on a path that is already taken (an existing route is
   never overwritten), or links its assets by absolute path.
-- **It keeps up.** Releasing, rolling back or renaming the slug of a page on
-  the site updates it there. Moving an artifact in puts it up when it is
-  included or the folder publishes new items. Moving an artifact out, opting
-  it out, or deleting it takes its route down.
+- **It keeps up.** Releasing or rolling back a page on the site updates it
+  there. Renaming its slug, or a subfolder it is in, moves it to the new path.
+  Moving an artifact in puts it up when it is included or the folder publishes
+  new items. Moving an artifact out, opting it out, or deleting it takes its
+  route down.
 - **Some pages wait.** If you may not publish at that path (a plain team
-  member, or a key without `sites:write`), a page you add does not go up: it
-  waits until someone who may presses **Publish**, and the API result lists it
-  in `site_waiting`.
+  member, or a key without `sites:write`), a page you add does not go up, and
+  a page you rename comes off the site. The new path waits until someone who
+  may presses **Publish**, and the API result lists it in `site_waiting`.
 - **Unpublishing** removes the routes this folder put up and nothing else.
 - A folder can be published at one path, and a path holds one folder.
 
