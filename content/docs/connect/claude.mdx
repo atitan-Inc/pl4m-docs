@@ -146,7 +146,9 @@ Once connected, ask Claude:
 
 1. **"Publish this page to my pl4m"**, with some HTML or a React component in
    the conversation. Claude calls `publish_artifact` and replies with the
-   artifact's link. A new artifact is private until you share it.
+   artifact's link. In a personal workspace a new artifact is private until
+   you share it; in a team workspace it is readable by the whole team unless
+   drafts are switched on ([details](/connect/examples#1-publish-a-page)).
 2. **"List what I've published on pl4m."** Claude calls `list_artifacts` and
    shows your artifacts with their titles. Ask for one in detail and it calls
    `get_artifact` or `list_versions`.

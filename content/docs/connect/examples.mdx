@@ -12,9 +12,12 @@ tools; the table shows what to expect.
 
 **Tool:** `publish_artifact` with `content` and `title`.
 
-**You get:** the artifact's id and link. A new artifact is private: only you can
-open it until you share it. In a team workspace it lands in your Drafts while
-drafts are on, and the result's `visibility` says where it went.
+**You get:** the artifact's id and link. In a personal workspace a new artifact
+is private: only you can open it until you share it. In a team workspace it is
+filed in your own folder, which every member of the workspace can open, unless
+drafts are switched on, in which case it lands in your Drafts and only you can
+see it. The result's `visibility` says which: `"private"` is your Drafts,
+`"workspace"` is the whole team.
 
 ## 2. List what you have published
 
@@ -33,21 +36,31 @@ anything.
 **Tools:** `publish_artifact` with `artifact_id`, then `list_versions` and
 `rollback`.
 
-**You get:** a new version behind the same URL. Whether it is live at once depends on the
-workspace: `list_orgs` reports `releases_on_publish`. If it is false, the new
-version is a draft until `release_version`. `rollback` moves the live pointer back one version,
-or to a version you name. Nothing is deleted, so you can release the newer one
-again.
+**You get:** a new version behind the same URL. Whether it is live at once
+depends on the workspace: `list_orgs` reports `releases_on_publish`.
+
+- **If it is true** (on Free and Standard), the new version is live. `rollback`
+  moves the live pointer back one version, to the one you had before, or to a
+  version you name.
+- **If it is false** (on Pro and Team), the new version is a draft and viewers
+  still see the old one. There is nothing to undo: leave it unreleased.
+  Do not call `rollback` here, because it moves the live pointer back past the
+  version viewers are seeing now. To make the change live, `release_version`
+  first; only then does `rollback` undo it.
+
+Nothing is deleted by a rollback, so you can release the newer version again.
 
 ## 4. Preview a site mount before you mount
 
 > What would happen if I mounted that page at /about on my site?
 
-**Tool:** `plan_mount`, with the same arguments `mount_artifact` takes.
+**Tool:** `plan_mount`, with the same arguments `mount_artifact` takes. A site
+needs Standard, Pro or Team; Free has none.
 
 **You get:** whether it would succeed, any conflicts at that path, the route
 changes, whether it would make the page **public**, and any links elsewhere on
-the site that would break. Nothing is written. If it looks right, ask the agent
+the site that would break (left out, with the reason, once the hourly link-check
+budget is spent). Nothing is written. If it looks right, ask the agent
 to go ahead; `mount_artifact` is the tool that makes the page readable on the
 site. See [sites](/concepts/sites).
 
@@ -58,11 +71,19 @@ site. See [sites](/concepts/sites).
 **Tools:** `share_with_team` for a draft in a team workspace, and `share` for a
 named person.
 
+`share_with_team` needs a draft, so it applies only in a team workspace where
+drafts are switched on. Where they are off, the page is already readable by
+the whole team.
+
 **You get:** after `share_with_team`, every member of the team can open the
 artifact. `share` grants view access to that person (an email is sent) and is
-refused on the Free plan with `QUOTA_EXCEEDED`; an address with no account
-becomes a pending invite that grants nothing until they sign in. Neither makes
-the page public.
+refused on the Free plan with `QUOTA_EXCEEDED`; on Free you share by link
+instead, with "Anyone with the link" in the app's Share dialog. An address with
+no account becomes a pending invite that grants nothing until they sign in.
+`share` never makes the page public. `share_with_team` does not either, unless
+you name a `folder_id` inside a folder published to a site with "publish new
+items" on: then the page can go up on that site in the same call, and on a
+public site that is a public address. `"keep_private"` keeps it off.
 
 If a call fails, [troubleshooting](/connect/troubleshooting) has the causes and
 fixes.

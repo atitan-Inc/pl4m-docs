@@ -88,16 +88,19 @@ between workspaces by doing this; what was published stays where it is.
 ## `QUOTA_EXCEEDED`
 
 The plan does not allow the call, or a cap is reached. The error's `hint`
-names which: for example, `share` is refused on Free, creating a folder needs a
-plan with folders and a free slot under the cap, and a publish can exceed the
-account's storage cap. Free up space or [change plan](/concepts/plans-and-limits);
+names which: for example, `share` is refused on Free (share by link instead),
+Free includes 25 folders and sharing one needs Standard, Pro or Team, and a
+publish can exceed the account's storage cap. Free up space or [change plan](/concepts/plans-and-limits);
 retrying will not help.
 
 ## `RATE_LIMITED`
 
-You hit a metered limit. The result carries a `Retry-After` wait. The link
-check (`check_site_links`, and `plan_mount`, which runs one) is
-[metered per hour](/concepts/sites#checking-links). Wait, then call again.
+You hit a metered limit. Over MCP the result carries no `Retry-After` value
+(the REST API sends that header). The link
+check (`check_site_links`) is [metered per hour](/concepts/sites#checking-links).
+`plan_mount` spends the same hourly budget but is never refused for it: with
+none left, it answers without `broken_links` and says why. Wait, then call
+again.
 
 ## Disconnect and reconnect
 
@@ -106,8 +109,10 @@ check (`check_site_links`, and `plan_mount`, which runs one) is
   address above.
 - **Tokens:** an access token lasts an hour and a refresh token thirty days; the
   client renews it for you. Revoking access takes effect on the next call. A
-  viewer URL the agent already minted keeps working for up to 300 seconds
-  (a live URL) or 60 seconds (a draft URL); see [revoking access](/connect#revoking-access-does-not-recall-a-url-already-minted).
+  URL the agent already minted keeps working for up to 60 seconds (a version
+  URL from `get_preview_url` with `version_id`) or five minutes (a sign-in URL
+  for a members-only site from `get_site_url`); the permanent link carries no
+  credential at all. See [revoking access](/connect#revoking-access-does-not-recall-a-url-already-minted).
 - **After more than thirty days away**, the refresh token has expired, so
   connect again.
 - **A personal token:** delete it under Settings → **Connect agents**.
