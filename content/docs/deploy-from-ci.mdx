@@ -49,13 +49,11 @@ store — never in the repository, and never on a command line.
 
 - **GitHub:** add a repository secret named `PL4M_TOKEN` (Settings → Secrets
   and variables → Actions), and pass it as `${{ secrets.PL4M_TOKEN }}` to
-  the publish step only, as in [the example](#github-actions). The page id is not a secret: a repository
-  variable, `${{ vars.PL4M_ARTIFACT_ID }}`, will do.
+  the publish step only, as in [the example](#github-actions). The page id is
+  not a secret: a repository variable, `${{ vars.PL4M_ARTIFACT_ID }}`, will do.
 - **GitLab:** add a CI/CD variable named `PL4M_TOKEN`, and mark it **masked**
   and **protected**, so it is hidden in job logs and given only to jobs on
-  protected branches and tags. A variable reaches every command of every job
-  it is given to, so also set its **environment scope** to the environment
-  only the publish job uses (`pl4m` in [the example](#gitlab-ci)).
+  protected branches and tags.
 
 ## Name the page
 
@@ -192,9 +190,9 @@ it. That includes a workflow started by `issue_comment` or
 
 ## GitLab CI
 
-A job's variables reach every command in that job, so build in one job and
-publish in another. The build job never sees the token; the publish job runs
-only the publish command, on the build job's artifact:
+Variables reach every command in a job, so build in a separate job that never
+holds the token. The publish job runs only the publish command, on the build
+job's artifact:
 
 ```yaml
 stages: [build, publish]
@@ -213,7 +211,6 @@ publish:
   stage: publish
   image: node:22
   needs: [build]                 # fetches dist/ from the build job
-  environment: pl4m              # PL4M_TOKEN is scoped to this environment
   resource_group: pl4m-publish   # one deploy at a time (see "Two runs at once")
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
