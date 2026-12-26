@@ -22,38 +22,75 @@ Streamable HTTP. Authenticate one of two ways:
 
 Both are described on [the MCP server page](/connect).
 
-## ChatGPT
+## ChatGPT on the web
 
-- On the web, open **Plugins**, press **+**, and choose *Add custom MCP
-  server*. In the desktop app it is Settings → MCP servers → Add server, with
-  **Streamable HTTP** as the type.
+- Open **Plugins**, press **+**, and choose *Add custom MCP server*. Developer
+  mode does not need to be on.
 - Name it `pl4m` and paste `https://app.pl4m.com/mcp` under Connection, as the
   Server URL.
-- Choose **OAuth** as the sign-in method — not "No authentication".
+- Choose **OAuth** as the sign-in method, not "No authentication".
 - Review the risk warning, select *I understand and want to continue*, then
-  *Create as a plugin*.
+  *Create as a plugin*, and review the tools it found.
 
-One caveat: on ChatGPT web, custom MCP servers are a Business / Enterprise /
-Edu feature, and the server URL has to be a public HTTPS endpoint.
-`app.pl4m.com` already is, so for pl4m only the plan requirement matters. (A
-server on a private network would need a Secure MCP Tunnel instead — that does
-not apply here.)
+Who can do this is limited. OpenAI's help article says custom MCP servers are
+available to ChatGPT **Business** and **Enterprise/Edu** customers, on ChatGPT
+web only (not on mobile). It does not list Free, Plus or Pro, so this page
+cannot tell you they have it. Within those plans it is role-gated:
+
+- **Business:** only workspace admins and owners can create and publish a
+  plugin for a custom MCP server.
+- **Enterprise/Edu:** admins and owners can create and test one, and an admin
+  can grant other members the *Create plugins with MCPs* permission. Only admins
+  and owners can publish it for the workspace.
+
+If you are not an admin, ask your workspace admin.
+
+The server URL also has to be a public HTTPS endpoint. `app.pl4m.com` already
+is, so for pl4m only the plan and role matter. (A server on a private network
+would need a Secure MCP Tunnel instead — that does not apply here.)
+
+## ChatGPT desktop app
+
+The desktop app adds MCP servers in its own settings, and shares that
+configuration with Codex (below):
+
+1. Open **Settings**, then **MCP servers**, then **Add server**.
+2. Name it `pl4m`, choose **Streamable HTTP**, and enter
+   `https://app.pl4m.com/mcp`.
+3. Save, then select **Restart**.
+4. Select **Authenticate** when the list shows pl4m needs sign-in.
+
+Type `/mcp` in the composer to see the connected servers.
 
 ## Codex
 
-Add to `~/.codex/config.toml`:
+Let the CLI write the entry:
+
+```sh
+codex mcp add pl4m --url https://app.pl4m.com/mcp
+```
+
+or add it to `~/.codex/config.toml` yourself:
 
 ```toml
 [mcp_servers.pl4m]
 url = "https://app.pl4m.com/mcp"
 ```
 
-Or let the CLI write it: `codex mcp add pl4m --url https://app.pl4m.com/mcp`.
+To scope it to one project instead, put the same lines in `.codex/config.toml`
+in that project; Codex reads that file for trusted projects only. The Codex
+CLI, the IDE extension and the ChatGPT desktop app share this configuration.
 
-Start Codex; the first time it connects, it opens the approval page in your
-browser. If the `url` looks ignored, the Codex build is old and needs
-`experimental_use_rmcp_client = true` at the top of the config file — though
-updating Codex is the better fix.
+Then sign in:
+
+```sh
+codex mcp login pl4m
+```
+
+That opens pl4m's approval page in your browser. Without it, Codex connects
+without authentication and pl4m refuses the calls. Inside a session, `/mcp`
+lists your servers. Codex picks how it registers itself automatically, and
+uses dynamic client registration with pl4m.
 
 For either client, pl4m's dashboard (Settings → **Connect agents**,
 [app.pl4m.com/settings/agents](https://app.pl4m.com/settings/agents)) generates the exact snippet for the client you pick,
