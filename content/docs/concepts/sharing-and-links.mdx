@@ -30,6 +30,38 @@ There is no "make public" tool. [Mounting](/concepts/sites) is the only thing
 that creates a public address, and the tool that does it says so in its first
 paragraph.
 
+## Share from the dashboard
+
+Open the artifact and choose **Share**.
+
+- **To invite somebody by name** (Standard, Pro and Team): type their email,
+  choose what they can do, and choose **Add**. You can add a note to the email
+  they get.
+- **To share by link** (every plan): under **General access**, change
+  **Only you** or **Restricted** to **Anyone with the link**. Then choose
+  whether people with the link **Can view** or **Can comment**.
+- **To stop sharing:** remove the person, or change general access back.
+
+Each change applies as you make it. **Copy link** copies the one address.
+
+What each role can do:
+
+| | Open it | [Comment](/concepts/comments) | Share it onward | Plans |
+|---|---|---|---|---|
+| **Viewer** | yes | no | no | Standard and up |
+| **Commenter** | yes | yes | no | Standard and up |
+| **Editor** | yes | yes | yes, unless you turn it off | Pro and Team |
+
+To stop editors sharing it onward, open **Advanced sharing settings** and turn
+off **Editors can share this with other people**.
+
+On a team, only owners and admins can change general access. A member can share
+with people by name.
+
+**Search engines are told not to list an artifact's own address**, even when
+anyone with the link can open it. Pages on a public [site](/concepts/sites) can
+be listed.
+
 ## Sharing with a person
 
 <Callout>
@@ -109,6 +141,20 @@ mints a new one.
 still marks such a token revoked, but the token's state no longer controls
 access on this path — the general-access setting does. The MCP `revoke_share`
 takes only a `share_id`, and revokes shares, not link tokens.)
+
+## If a page is taken down
+
+pl4m can take down a page that breaks the rules, or suspend an account. When
+that happens you get an email, unless the law or an emergency prevents it. It
+goes to:
+
+- **a personal page:** you
+- **a team page:** the workspace's owners and admins
+- **a page in somebody's Drafts:** only the person who made it
+- **a suspended team:** the team's owners and admins
+
+The email says what was taken down and what kind of problem it was. If you think
+it is a mistake, reply to it.
 
 ## What an agent cannot see
 

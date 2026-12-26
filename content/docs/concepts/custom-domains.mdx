@@ -1,68 +1,152 @@
 ---
 title: Custom domains
-description: Serve your site from a domain you own — one per workspace, on Pro and Team.
+description: "Serve your site from a domain you own: the two DNS records, what to type at your provider, and what each status means."
 ---
 
 A **custom domain** puts your [site](/concepts/sites) on an address you own,
-such as `notes.example.com`, instead of `https://<handle>.pl4m.site/`. The
-artifacts you have mounted are served the same way; only the hostname changes.
+such as `notes.example.com`. Your site stays available at
+`https://<handle>.pl4m.site/` too. The same pages are served at both.
 
 ## Who gets one
 
-**Pro and Team, one domain per workspace.** Free and Standard have none. This is
-not a pool you spread across sites: it is exactly one. Behind it is a single
-number in your plan, `custom_domain.max`, which is `0` on Free and Standard and
-`1` on Pro and Team. [Plans and limits](/concepts/plans-and-limits) has the
-whole comparison.
+**Pro and Team, one domain per workspace.** Free and Standard have none. See
+[Plans and limits](/concepts/plans-and-limits).
 
-If a workspace's plan stops including the feature, an existing domain stops
-resolving on the next request — the entitlement is read every time, not once at
-setup.
+If your plan stops including custom domains, the domain stops serving. Your
+plan is checked each time, not once at setup.
 
-## What you can use
+## Set it up
 
-The domain can be the **apex** of a domain you own (`example.com`) or a
-**subdomain** of it (`notes.example.com`).
+You need to be an owner or admin of the workspace. Other members can see the
+domain but not change it. You add and remove a domain in the dashboard. There is
+no MCP tool or API call for it.
 
-## Setting it up
+1. In the sidebar, open the workspace's settings (the gear beside its name) and
+   choose **Custom domain**.
+2. Choose **Add a custom domain** and type the name you want, for example
+   `notes.example.com`. pl4m sets up exactly the name you type.
+3. Read what the dialog says. It checks your DNS as you type. It tells you who
+   runs your DNS, if it can see that, and warns you if the name already points
+   somewhere else.
+4. Choose **Add domain**. After a few seconds, **two records** appear together.
+5. Add both records at your DNS provider. Copy each name and value with the
+   button beside it.
+6. Come back to the page. It checks again by itself while it is open. **Check
+   again** asks straight away.
 
-In the dashboard, open the workspace's **Settings → Custom domain** tab and
-choose **Add a custom domain**. Only the workspace's owners and admins can add
-or remove one; other members can see it. The hostname routes are not part of
-the public API, so this is done in the dashboard, not over MCP, the CLI or the
-API.
+When both records show **Found**, pl4m gets a certificate for your domain. That
+usually takes a few minutes and needs nothing from you. The domain is live when
+its status is **Active**.
 
-The rest is DNS: you make changes at whatever DNS host serves your domain. The
-tab lists the records, each with a copy button. Two are involved:
+**You have 7 days to finish.** The page shows the date. After that you can
+still finish, but another account can claim the domain first.
 
-1. **A CNAME** from your hostname to `cdn.pl4m.site`.
-2. **A TXT validation record** — a name and value pl4m provides while a
-   hostname is being set up. This is how pl4m confirms that the domain is
-   yours before it serves anything on it.
+## The two records
 
-<Callout type="warn">
-  **Set the CNAME to DNS-only, not proxied.** If your DNS is on Cloudflare, the
-  record has an orange-cloud toggle; turn it to grey. A proxied record sends
-  traffic down a path pl4m has not verified, and the domain will not work as
-  described here.
+For `notes.example.com`, in the DNS of `example.com`:
+
+| Type | Name to type | Value | What it is for |
+|---|---|---|---|
+| CNAME | `notes` | `cdn.pl4m.site` | sends visitors to your site |
+| TXT | `_cf-custom-hostname.notes` | the value shown on the page | proves you control the domain |
+
+**Type the name exactly as the page shows it.** Most providers add your domain
+to the end for you. If you type the full name, you can end up with
+`notes.example.com.example.com`. The page shows the full name under the short
+one, so you can check the result.
+
+**Delete what is already at that name.** If the name has an older A, AAAA or
+CNAME record, edit or delete it and use the new one. Whatever is there now
+stops loading at that address.
+
+You may see one more item: a **CAA record**. It is listed only when your domain
+has a CAA record that blocks the certificate authorities pl4m uses. Add each
+value shown as its own CAA record.
+
+<Callout>
+  For a few minutes after you add the CNAME, the domain may not open securely.
+  That is normal and clears by itself.
 </Callout>
 
-DNS changes and the certificate for your hostname can take a few minutes. The
-tab re-checks on its own while it is open, and **Check again** asks right away;
-the domain starts serving once it shows as active.
+## A root domain, or www
 
-### Apex domains need flattening or an ALIAS
+A **root domain** is the name with nothing in front: `example.com`. An ordinary
+CNAME is not allowed there, so it depends on your DNS provider. A name with
+something in front, such as `www.example.com` or `notes.example.com`, works at
+any provider.
 
-The DNS specification does not allow a CNAME at the zone apex, so for
-`example.com` itself a plain CNAME is not available. You need a DNS host that
-offers **CNAME flattening** or an **ALIAS** (sometimes `ANAME`) record, which
-answers like an address record while following a name. Cloudflare's flattening
-and Route 53's ALIAS both do. Not every DNS host does, so check before you
-choose the apex: if yours does not, use a subdomain such as `www.example.com`
-instead, where an ordinary CNAME works.
+This is what the dashboard knows about each provider:
+
+| Your DNS is at | Root domain | Record to add at the root |
+|---|---|---|
+| Cloudflare | yes | CNAME, name `@` |
+| Namecheap, Squarespace, Gandi | yes, but `www` is more reliable | ALIAS, name `@` |
+| Porkbun, DNSimple, Vercel | yes, but `www` is more reliable | ALIAS, name left blank |
+| Hostinger | yes, but `www` is more reliable | CNAME, name `@` |
+| GoDaddy, Amazon Route 53, IONOS, Network Solutions, DigitalOcean, OVHcloud, Hover | no | use `www` |
+| Anywhere else | only if it offers ALIAS, ANAME or CNAME flattening | use `www` if you are not sure |
+
+`www` is more reliable in the middle rows because the certificate provider pl4m
+uses does not officially support a root set up that way.
+
+If your provider cannot do it, the dialog says so before anything is created
+and offers `www` instead. If you already added the root, the page has a
+**Switch to www** button. It removes the root domain and adds the `www` one, and
+your records change to match.
+
+To send visitors from `example.com` to `www.example.com`, use your provider's
+own forwarding. Where pl4m knows the steps for your provider, the page shows
+them.
+
+## What each status means
+
+The domain itself is **Pending**, **Active**, **Error** or **Removing**. Each
+record has its own status, so you can see which one needs work:
+
+| Record status | What to do |
+|---|---|
+| **Found** | nothing, it is right |
+| **Not found yet** | wait a few minutes if you just added it. If it stays, check the name for a doubled domain |
+| **Wrong value** | change it to the value shown |
+| **Turn off the proxy** | the record is behind Cloudflare's proxy. See [below](#your-dns-is-on-cloudflare) |
+| **Can't confirm yet** | pl4m cannot tell what is at the name. Turn off any proxy, and delete an older A, AAAA or CNAME record if one is still there |
+| **Couldn't check** | nothing. pl4m tries again |
+| **Delete and add again** | the TXT value was in your DNS before you added the domain. Delete it, wait for **Not found yet**, then add it again |
+| **Not needed** | you can delete that record |
+
+### Your DNS is on Cloudflare
+
+Cloudflare turns its proxy on by default. A proxied record hides where it
+points, so the domain cannot go live.
+
+In Cloudflare, open the record and switch it from **Proxied** (orange cloud) to
+**DNS only** (grey cloud). Then choose **Check again**.
+
+## Renewals, and keeping it live
+
+The certificate renews automatically. Leave both records in place.
+
+If the CNAME is removed or changed, the status becomes **Error** and the page
+says the domain no longer points here. Put the record back and choose **Check
+again**. The same TXT record still counts, so you do not need to remove the
+domain and add it again.
+
+## Remove a domain
+
+On the same page, choose **Remove** and confirm. The domain stops serving at
+once. Your `pl4m.site` address keeps working. Then delete the two records at
+your DNS provider.
+
+## If it is refused
+
+| Message | Why |
+|---|---|
+| This domain is already connected to another account | someone else has it on pl4m |
+| Custom domains are a paid-plan feature | the workspace is on Free or Standard |
+| Only this workspace's owners and admins can add a domain | ask one of them |
 
 ## Related
 
-- [Sites](/concepts/sites) — handles, paths, and the one step that makes
+- [Sites](/concepts/sites): handles, paths, and the one step that makes
   something public.
-- [Plans and limits](/concepts/plans-and-limits) — which plans include a domain.
+- [Plans and limits](/concepts/plans-and-limits): which plans include a domain.
