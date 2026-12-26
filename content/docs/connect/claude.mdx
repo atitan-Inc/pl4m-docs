@@ -58,8 +58,9 @@ field is required, and an entry without it is not read as an HTTP server:
 }
 ```
 
-Claude Code asks for approval before it uses a server from a project's
-`.mcp.json`. Until you run `claude` in that folder and approve it,
+In an interactive session, Claude Code asks for approval before it uses a
+server from a project's `.mcp.json`. `claude -p` and Agent SDK runs load it
+without asking. Until you run `claude` in that folder and approve it,
 `claude mcp list` shows it as `Pending approval`.
 
 ### Signing in

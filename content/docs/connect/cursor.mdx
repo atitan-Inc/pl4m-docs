@@ -3,6 +3,11 @@ title: Cursor
 description: Connect Cursor to pl4m's MCP server — the install deeplink, or one entry in ~/.cursor/mcp.json.
 ---
 
+Cursor was renamed [Grok Build](https://grok.com/news/cursor-is-now-grok-build)
+in November 2026. These steps apply to the renamed app: it still uses the
+`cursor://` deeplink and the `mcp.json` files below, and the cursor.com/docs
+MCP pages redirect to docs.grok.com.
+
 ## What to point it at
 
 ```
@@ -39,13 +44,9 @@ and managed, and complete the OAuth sign-in in your browser. Cursor uses
 dynamic client registration and PKCE, which is what pl4m expects. If it does
 not connect, the Output panel's **MCP Logs** shows why.
 
-On a Team or Enterprise plan, an admin can restrict which MCP servers members
-may run with an allowlist. If pl4m is refused, ask your admin to allow
+On an Enterprise plan, an admin can restrict which MCP servers members may run
+with an allowlist. If pl4m is refused, ask your admin to allow
 `https://app.pl4m.com/mcp`.
-
-Cursor's MCP documentation is now published under the "Grok Build" name, at
-docs.grok.com, and the cursor.com/docs MCP pages redirect there. It still documents this
-`cursor://` deeplink scheme and the `mcp.json` files above.
 
 ## What works regardless
 
