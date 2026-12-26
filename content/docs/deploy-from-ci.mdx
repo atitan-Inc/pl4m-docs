@@ -21,18 +21,22 @@ like code.
 |---|---|
 | Publish only (create and update) | `artifacts:read`, `artifacts:write` |
 | … and file in a folder (kept private) | the same |
+| … and move a draft to the workspace (`--team`) | the same |
 | … and `--inherit` a folder's sharing | + `shares:write` |
 | … and "Anyone with the link" | + `shares:write` |
 | … and set who writes the page's data | + `shares:write` |
 | … and a site path (or `--site-path none`) | + `sites:read`, `sites:write` |
 
-**A publish-only token can never make a page more public.** Asking it to widen
-anything explicitly is refused before anything is written, with exit 4 and the
-name of the missing scope. The indirect way is closed too: a mounted folder
-puts a page on the site only for a credential with `sites:write`. So a
-publish-only token's release, `--slug`, or move into a mounted folder leaves
-the page **waiting for an admin** — exit 7, `site_waiting` — and never puts it
-on the site.
+**A publish-only token can't open a page beyond the workspace.** Asking it
+for "Anyone with the link", a folder's sharing (`--inherit`), who writes the
+page's data, or a site path is refused before anything is written, with exit 4
+and the name of the missing scope. The one widening it may make is **`--team`**:
+it moves a draft to the workspace, where the team can read it.
+
+The indirect way onto the site is closed too: a mounted folder puts a page on
+the site only for a credential with `sites:write`. So a publish-only token's
+release, `--slug`, or move into a mounted folder leaves the page **waiting for
+an admin** — exit 7, `site_waiting` — and never puts it on the site.
 
 Create the token in the dashboard under Settings → **Connect agents**, at
 [app.pl4m.com/settings/agents](https://app.pl4m.com/settings/agents). Give it
@@ -44,12 +48,14 @@ The CLI reads the token from `PL4M_TOKEN`. Put it in your CI system's secret
 store — never in the repository, and never on a command line.
 
 - **GitHub:** add a repository secret named `PL4M_TOKEN` (Settings → Secrets
-  and variables → Actions), and pass it to the job as
-  `${{ secrets.PL4M_TOKEN }}`. The page id is not a secret: a repository
+  and variables → Actions), and pass it as `${{ secrets.PL4M_TOKEN }}` to
+  the publish step only, as in [the example](#github-actions). The page id is not a secret: a repository
   variable, `${{ vars.PL4M_ARTIFACT_ID }}`, will do.
 - **GitLab:** add a CI/CD variable named `PL4M_TOKEN`, and mark it **masked**
   and **protected**, so it is hidden in job logs and given only to jobs on
-  protected branches and tags.
+  protected branches and tags. A variable reaches every command of every job
+  it is given to, so also set its **environment scope** to the environment
+  only the publish job uses (`pl4m` in [the example](#gitlab-ci)).
 
 ## Name the page
 
@@ -73,8 +79,12 @@ Two more things change in CI:
   yours becomes public.
 - **No update notice and no prompt.**
 
-The same path is used at a terminal whenever any of the flags on this page is
-passed. Otherwise `pl4m publish` behaves as [it always has](/cli#publishing).
+At a terminal, the same path is used when `PL4M_ARTIFACT_ID` is set, or when a
+flag only this path has is passed, such as `--artifact`, `--create`,
+`--no-release`, `--dry-run` or the access and site settings. `--release`,
+`--title`, `--slug`, `--tag`, `--owner`, `--draft` and `--team` on their own
+don't select it. Otherwise `pl4m publish` behaves as [it always
+has](/cli#publishing).
 
 ## Make it public from the first run
 
@@ -92,6 +102,23 @@ pl4m publish dist --create --release \
 Save the `artifact_id` it prints as `PL4M_ARTIFACT_ID`, or as `"artifact"` in
 `pl4m.json`. Every later run then updates the same page at the same address.
 
+Two account types need a change:
+
+- **A site path needs Standard or higher.** On Free the run exits 5, because
+  the plan has no site: leave out `--site-path`.
+- **On Team, add `--team`.** Without it a team token's run exits 2 with
+  `PRIVATE_NOT_MOUNTABLE`:
+
+  ```sh
+  pl4m publish dist --create --release --team \
+    --general-access anyone_with_link \
+    --site-path /docs/ --json
+  ```
+
+  A team site is **members-only** unless an owner or admin [made it
+  public](/concepts/workspaces-and-roles#who-can-read-the-site), so the site
+  path reaches the workspace's members, not everyone.
+
 ## Every control and its default
 
 "Unset" means two things. On a new page it means the product's default. On an
@@ -103,13 +130,13 @@ names, so it never undoes a change somebody made in the app.
 | Which page | `--artifact ID`, the second argument, or `PL4M_ARTIFACT_ID` | `artifact` | — | — |
 | Create if none named | `--create` | `create` | required in CI | — |
 | Workspace | `--owner ID` | `owner` | the token's workspace | must be the page's own workspace (a run never moves a page between workspaces) |
-| Drafts or workspace (a team) | `--draft` / `--team` | `visibility`: `private` / `workspace` | Drafts, for a token on a team | unchanged |
+| Drafts or workspace (a team) | `--draft` / `--team` | `visibility`: `private` / `workspace` | for a token on a team: Drafts when the server's drafts switch is on (it is off by default), otherwise [your own folder](/concepts/workspaces-and-roles#your-own-folder), which the team can read | unchanged |
 | Folder | `--folder ID`, or `--folder none` for the top level | `folder` (an id, `null` or `"none"`) | none | unchanged |
 | Folder's sharing | `--inherit` / `--keep-private` | `folder_sharing` | the product's: a plain folder is followed, a shared or mounted one is not | every move keeps it private; `--inherit` follows the folder, after the release |
 | Who can open it | `--general-access restricted\|anyone_with_link` | `general_access` | `restricted` | unchanged |
 | Link permission | `--link-permission view\|comment` (only with `anyone_with_link`) | `link_permission` | `view` | an open link keeps its own |
 | Public address | `--site-path /docs/`, or `--site-path none` to take it off the site | `site_path` (a path, `null` or `"none"`) | not on a site | unchanged |
-| Go live | `--release` / `--no-release` | `release` | the plan's default | the plan's default |
+| Go live | `--release` / `--no-release` (`--no-release` exits 5 on Free and Standard) | `release` | the plan's default | the plan's default |
 | Title, slug | `--title`, `--slug` | `title`, `slug` | none | unchanged |
 | Page data | `--db-write-level owner\|editors\|viewers\|link` | `db_write_level` | `editors` | unchanged |
 | Tags | `--tag a,b` (adds them) | `tags` | none | unchanged |
@@ -143,16 +170,20 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     env:
-      PL4M_TOKEN: ${{ secrets.PL4M_TOKEN }}
       PL4M_ARTIFACT_ID: ${{ vars.PL4M_ARTIFACT_ID }}
     steps:
       - uses: actions/checkout@<full-sha>   # pin to a SHA
       - run: npm ci && npm run build
       - run: npm install --no-save --ignore-scripts @pl4m/cli@0.4.0
-      - run: npx pl4m publish dist --json
+      - run: npx pl4m publish dist --json   # add --release on Pro and Team
+        env:
+          PL4M_TOKEN: ${{ secrets.PL4M_TOKEN }}   # this step only
 ```
 
 Pin every action to a full commit SHA, not a tag.
+
+**Give the token to the publish step only.** A job-level `env:` reaches every
+step, so every install script `npm ci` runs, and the build, could read it.
 
 **Don't give the token to a workflow that runs code from a fork's pull
 request.** A job that checks out a fork's code and holds the token can read
@@ -161,20 +192,42 @@ it. That includes a workflow started by `issue_comment` or
 
 ## GitLab CI
 
+A job's variables reach every command in that job, so build in one job and
+publish in another. The build job never sees the token; the publish job runs
+only the publish command, on the build job's artifact:
+
 ```yaml
-publish:
+stages: [build, publish]
+
+build:
+  stage: build
   image: node:22
-  resource_group: pl4m-publish   # one deploy at a time (see "Two runs at once")
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
     - npm ci && npm run build
+  artifacts:
+    paths: [dist/]
+
+publish:
+  stage: publish
+  image: node:22
+  needs: [build]                 # fetches dist/ from the build job
+  environment: pl4m              # PL4M_TOKEN is scoped to this environment
+  resource_group: pl4m-publish   # one deploy at a time (see "Two runs at once")
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
     - npm install --no-save --ignore-scripts @pl4m/cli@0.4.0
-    - npx pl4m publish dist --json > pl4m.json.out
+    - npx pl4m publish dist --json > pl4m.json.out   # add --release on Pro and Team
   variables:
     # PL4M_TOKEN and PL4M_ARTIFACT_ID are masked, protected CI/CD variables.
     GIT_DEPTH: "1"
 ```
+
+On **Pro and Team** both examples publish without releasing: they exit 0 with
+`status: not_released`, and nothing goes live. Add `--release` (or
+`"release": true` in `pl4m.json`) to put each run live.
 
 ## Any other CI
 
@@ -184,7 +237,7 @@ export CI=true PL4M_TOKEN="$(cat /run/secrets/pl4m)" PL4M_ARTIFACT_ID=...
 status=0
 pl4m publish dist --json > result.json || status=$?
 case $status in
-  0) echo "live: $(jq -r .url result.json)" ;;
+  0) echo "$(jq -r .status result.json): $(jq -r .url result.json)" ;;  # live or not_released
   7) echo "published, waiting for an admin" ;;
   *) echo "failed ($status): $(jq -r '.errors[0].message' result.json)"; exit "$status" ;;
 esac
@@ -195,10 +248,14 @@ esac
 
 ## Publish without releasing
 
-`--release` puts the new version live and `--no-release` leaves it unreleased.
-With neither, the run follows [the plan's
-default](/concepts/artifacts-and-versions#whether-a-publish-goes-live). A
-version published but not released yet exits 0, with `status: not_released`.
+`--release` puts the new version live. With neither flag, the run follows
+[the plan's default](/concepts/artifacts-and-versions#whether-a-publish-goes-live):
+on Free and Standard every publish goes live; on Pro and Team it is published
+but not released, which exits 0 with `status: not_released`, so add
+`--release` there to go live.
+
+`--no-release` leaves the new version unreleased on **Pro and Team** only. On
+Free and Standard, where every publish goes live, it exits 5.
 
 For a pull request, a dry run prints what would change and changes nothing:
 
@@ -223,7 +280,7 @@ The same for every command, classified on the API's error `code`:
 | `2` | usage: the arguments are wrong, and nothing was sent | fix the command or `pl4m.json` |
 | `3` | this CLI is too old (`CLIENT_UPGRADE_REQUIRED`) | update it |
 | `4` | auth: a bad or expired token, a missing scope, or a role that isn't allowed (`UNAUTHORIZED`, `FORBIDDEN`) | mint a token with the scope it names, or ask someone whose role allows it |
-| `5` | refused by the plan or a quota: `QUOTA_EXCEEDED`, `TOO_LARGE`, `TOO_MANY_FILES`, `EMAIL_UNVERIFIED`, `ACCOUNT_REQUIRED`, or `RATE_LIMITED` once the retries are spent | see [plans and limits](/concepts/plans-and-limits) |
+| `5` | refused by the plan or a quota: `QUOTA_EXCEEDED`, `TOO_LARGE`, `TOO_MANY_FILES`, `EMAIL_UNVERIFIED`, `ACCOUNT_REQUIRED`, or `RATE_LIMITED` once the retries are spent; `--no-release` on Free or Standard; a site path on Free, which has no site | see [plans and limits](/concepts/plans-and-limits) |
 | `6` | network or server: a network failure, a 5xx, `INTERNAL_ERROR`, an upload refused by storage (an expired upload grant included) | run again. After a lost create, check for an empty page first |
 | `7` | published, but waiting for an admin to put it on the site (`site_waiting`) | an admin puts it on the site. A token with `sites:write`, held by a role that may route there, would not have waited |
 
@@ -253,15 +310,22 @@ If the page can't be made as public as asked, the run fails before anything is
 created, uploaded or changed. Anything that narrows who can reach the page
 happens before the new version goes live, so new content never reaches the old
 audience. If a step that widens it fails, the run undoes the widenings it made,
-in reverse order. A page the run created is deleted after a failure.
+in reverse order, **except one**: moving a draft to the workspace (`--team`) is
+never undone, even when a later step in the same run fails. The page stays a
+workspace page, readable by the team. A page the run created is deleted after
+a failure.
 
 A run that finishes never leaves the page more open than it asked for, and a
-run killed part-way through usually leaves it less open, **with one
-exception**: `--site-path none` on a page that a mounted folder is about to
-route. The folder puts the page on the site first and the run takes it off
-afterwards, so a run killed in between leaves the page on the site, readable
-by the site's audience. If such a run is interrupted, check the page's site
-paths.
+run killed part-way through usually leaves it less open, **with two
+exceptions**:
+
+- **`--team`.** A draft the run moved to the workspace stays there, readable
+  by the team, whatever happens after.
+- **`--site-path none` on a page that a mounted folder is about to route.**
+  The folder puts the page on the site first and the run takes it off
+  afterwards, so a run killed in between leaves the page on the site, readable
+  by the site's audience. If such a run is interrupted, check the page's site
+  paths.
 
 ## Two runs at once
 

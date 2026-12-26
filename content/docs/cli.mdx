@@ -105,17 +105,22 @@ artifact instead of creating one.
 `--release` forces the new version live. In 0.1.0 there is no `--no-release`:
 a Free owner may not decline, and a Pro owner already gets a draft.
 
-*Next release (0.4.0):* `--no-release` leaves the new version unreleased, and
-with neither flag the run follows the plan's default. It is one of the flags
-for [deploying from CI](/deploy-from-ci), along with `--artifact`, `--create`,
-`--dry-run` and the access and site settings; passing any of them, or running
-in CI, takes the path described there.
+*Next release (0.4.0):* `--no-release` leaves the new version unreleased on
+Pro and Team; on Free and Standard, where every publish goes live, it exits 5.
+With neither flag the run follows the plan's default, so on Pro and Team add
+`--release` to go live. `--no-release` is one of the flags for [deploying from
+CI](/deploy-from-ci), along with `--artifact`, `--create`, `--dry-run` and the
+access and site settings; passing any of them, setting `PL4M_ARTIFACT_ID`, or
+running in CI takes the path described there. `--release`, `--title`, `--slug`,
+`--tag`, `--owner`, `--draft` and `--team` on their own don't.
 
 `--tag a,b` attaches [tags](/concepts/tags) by name, creating any the workspace
 does not have yet. *Next release.*
 
 In a team workspace, a new artifact is filed in [your own
-folder](/concepts/workspaces-and-roles#your-own-folder).
+folder](/concepts/workspaces-and-roles#your-own-folder), which the team can
+read. When the server's drafts switch is on (it is off by default), a new
+artifact starts in Drafts instead.
 
 ## Reading
 
