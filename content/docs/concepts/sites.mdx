@@ -48,9 +48,9 @@ type, the form says whether the handle is free and suggests others when it is
 taken. A team's handle is chosen when you [start the
 team](/concepts/teams#start-a-team).
 
-A connected app cannot claim a handle for you unless you gave it the
-[`sites:manage`](/connect#what-an-app-can-do) permission. No app gets that by
-default.
+A connected app cannot claim a handle for you: no MCP tool does it, and the REST
+API refuses an app's token. Outside the dashboard, only a [personal API
+token](/api#scopes) with `sites:manage` can.
 
 ## Paths, and the index
 

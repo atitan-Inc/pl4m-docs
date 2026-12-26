@@ -601,6 +601,20 @@ export const descriptions = {
     "**Deprecated.** Use `PUT /v1/owners/{owner_id}/members/{user_id}/role`. Removing somebody else's role is for team owners; you can step down from your own. The last team owner cannot go (`INVALID_STATE`).",
   "/paths//v1/sites/routes/post/description":
     "Puts an artifact on the site at `path`, readable by whoever the site's audience lets in. On a public site that is anybody on the internet, with no credential. The artifact's own address keeps its own access.",
+  "/paths//v1/sites/sections/get/description":
+    "The parts of a team's site that belong to workspaces other than the team's own. A team has one workspace today, so `sections` is empty. `root_audience` is who can read the site.",
+  "/components/schemas/SiteSectionListResponse/description":
+    "Who can read the site, and the sections the caller may see.",
+  "/components/schemas/SiteManifestAccessRule/description":
+    "Who can read one part of the site. The rule at `/` is the site's own.",
+  "/components/schemas/SiteManifestRoute/properties/audience/description":
+    "Who can read this page at this path.",
+  "/components/schemas/SiteRouteResponse/properties/audience/description":
+    "Who can read this page at this path.",
+  "/components/schemas/SiteResponse/properties/section/description":
+    "Set when `owner_id` named a workspace other than the team's own. Null otherwise.",
+  "/components/schemas/SitePlanExposure/properties/makes_public/description":
+    "True if this would let anyone on the internet read something they cannot read now.",
   "/paths//v1/sites/folder-mounts/preview/get/description":
     "What publishing this folder at this path would do. Writes nothing. Lists every item in the folder with the path it would get, whether it is included by default, and the reason when it cannot publish.",
   "/components/schemas/ArtifactResponse/properties/visibility/description":

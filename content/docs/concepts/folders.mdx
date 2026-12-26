@@ -96,9 +96,9 @@ in one step: one route per artifact, at
   Moving an artifact in puts it up when it is included or the folder publishes
   new items. Moving an artifact out, opting it out, or deleting it takes its
   route down.
-- **Some pages wait.** If you may not publish at that path (a plain team
-  member, or a key without `sites:write`), a page you add does not go up, and
-  a page you rename comes off the site. The new path waits until someone who
+- **Some pages wait.** If the folder would publish a page you add, but you may
+  not publish at that path (a plain team member, or a key without
+  `sites:write`), the page does not go up. A page you rename comes off the site. The new path waits until someone who
   may presses **Publish**, and the API result lists it in `site_waiting`. See
   [below](#pages-that-wait-for-an-admin).
 - **Unpublishing** removes the routes this folder put up and nothing else.
@@ -110,9 +110,16 @@ never blocked by the plan.
 
 ### Pages that wait for an admin
 
-When a member adds a page to a published folder on a team site, the page waits.
+A page a member adds to a published folder waits when both of these are true:
+
+- **The folder would publish it:** **Publish new items added to this folder** is
+  on, or the page itself is included.
+- **The member may not publish at that path.** On a team site a member can
+  publish only under `/u/<their handle>/`.
+
 It goes on the site only when somebody who may publish there says so. Nobody
-else's action puts it up by accident.
+else's action puts it up by accident. If the folder would not publish the page,
+it stays off the site and nothing waits.
 
 If you are an owner or admin:
 

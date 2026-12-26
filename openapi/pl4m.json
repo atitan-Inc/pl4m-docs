@@ -4075,6 +4075,7 @@
                   "taken_down",
                   "invalid_path",
                   "route_exists",
+                  "path_unavailable",
                   "absolute_asset_path",
                   "mount_check_incomplete",
                   "not_authorised",
@@ -4107,6 +4108,7 @@
                   "taken_down",
                   "invalid_path",
                   "route_exists",
+                  "path_unavailable",
                   "absolute_asset_path",
                   "mount_check_incomplete",
                   "not_authorised",
@@ -4362,6 +4364,7 @@
               "taken_down",
               "invalid_path",
               "route_exists",
+              "path_unavailable",
               "absolute_asset_path",
               "mount_check_incomplete",
               "not_authorised",
@@ -9812,7 +9815,7 @@
       },
       "SiteManifestAccessRule": {
         "additionalProperties": false,
-        "description": "Who may read a subtree. Phase 2 has exactly one, at `/`.",
+        "description": "Who may read a subtree: the root at `/`, and on a team site one per\nworkspace section whose rule has been set (org v2 S8). A section with no\nrow is members-only.",
         "properties": {
           "audience": {
             "$ref": "#/components/schemas/SiteAudience"
@@ -9954,6 +9957,17 @@
               }
             ],
             "title": "Artifact Title"
+          },
+          "audience": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteAudience"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Org v2 S8: who may read this page here (its own rule)."
           },
           "live_version_id": {
             "anyOf": [
@@ -10162,7 +10176,7 @@
             "$ref": "#/components/schemas/SiteAudience"
           },
           "makes_public": {
-            "description": "True if this would put bytes that are not public now at an address anyone on the internet can read with no token: a mount on a site whose `audience` is `public` -- every personal site, and a team workspace's once its owners or admins have made it public. A mount on a members-only site, and any move (one site, one audience), is never public.",
+            "description": "True if this would put bytes that are not public now at an address anyone on the internet can read with no token: a mount where the PAGE would be `public` (every personal site; on a team site, its path's rule and its workspace's both public -- org v2 S8), or a move from a members-only part of a team site into a public one. A mount or move that leaves it members-only is never public.",
             "title": "Makes Public",
             "type": "boolean"
           },
@@ -10397,7 +10411,7 @@
         "properties": {
           "audience": {
             "$ref": "#/components/schemas/SiteAudience",
-            "description": "Who may read the site: the rule at its root path. A personal site is always `public`. A workspace (team) site is `org_members` (members only) by default, and its owners and admins may make it `public` with `PUT /v1/sites/publicity` (Team card B, B2). One rule for the whole site: there are no public parts on a members-only site, nor the reverse."
+            "description": "Who may read the site: the rule at its root path. A personal site is always `public`. A workspace (team) site is `org_members` (members only) by default, and its owners and admins may make it `public` with `PUT /v1/sites/publicity` (Team card B, B2). This is the ROOT's rule, General's pages. On a team site each workspace's section has its own rule (org v2 S8): a section can be public on a members-only site, and a public site never makes a section public. Who reads one page is that route's `audience`."
           },
           "created_at": {
             "format": "date-time",
@@ -10450,6 +10464,17 @@
             "format": "uuid",
             "title": "Owner Id",
             "type": "string"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteSectionScope"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Org v2 S8: set when `owner_id` named a workspace -- the team's site, and the section that workspace publishes in. `audience` above is still the site root's (General's)."
           },
           "updated_at": {
             "format": "date-time",
@@ -10540,6 +10565,17 @@
             ],
             "title": "Artifact Title"
           },
+          "audience": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteAudience"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Org v2 S8: who may read THIS page here -- `public` only when its path's rule and its own workspace's are both public. Not the site's root rule."
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -10629,6 +10665,19 @@
             ],
             "description": "Who last moved it. Null if it has never moved, or if that account has since been deleted. **This is the field the database authorises on a move**, not `created_by`: checking the role of whoever mounted a route rather than whoever is changing it let a plain member repoint an admin's route.",
             "title": "Updated By"
+          },
+          "workspace_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The page's workspace when it is not the site owner's own (General).",
+            "title": "Workspace Id"
           }
         },
         "required": [
@@ -10641,6 +10690,157 @@
           "updated_at"
         ],
         "title": "SiteRouteResponse",
+        "type": "object"
+      },
+      "SiteSection": {
+        "additionalProperties": false,
+        "description": "One workspace's section of the team's site, as the caller may see it.",
+        "properties": {
+          "archived": {
+            "title": "Archived",
+            "type": "boolean"
+          },
+          "audience": {
+            "$ref": "#/components/schemas/SiteAudience"
+          },
+          "can_change": {
+            "description": "Whether the caller may change who can read it (team owners and admins).",
+            "title": "Can Change",
+            "type": "boolean"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "pages": {
+            "description": "Pages mounted in the section.",
+            "minimum": 0.0,
+            "title": "Pages",
+            "type": "integer"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "public_if_opened": {
+            "description": "How many of its pages anybody could read if the section were made public now -- its own section's pages, plus its pages in members' `/u/` sections when the site's root is public. Pages mounted later would be public too.",
+            "minimum": 0.0,
+            "title": "Public If Opened",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The section's address, or null with no handle.",
+            "title": "Url"
+          },
+          "waiting": {
+            "description": "Folder-mount pages waiting for somebody to publish them.",
+            "minimum": 0.0,
+            "title": "Waiting",
+            "type": "integer"
+          },
+          "workspace_id": {
+            "format": "uuid",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace_id",
+          "slug",
+          "path",
+          "audience",
+          "archived",
+          "pages",
+          "waiting",
+          "public_if_opened",
+          "can_change"
+        ],
+        "title": "SiteSection",
+        "type": "object"
+      },
+      "SiteSectionListResponse": {
+        "additionalProperties": false,
+        "description": "Every section the caller may see, General first.",
+        "properties": {
+          "root_audience": {
+            "$ref": "#/components/schemas/SiteAudience"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/SiteSection"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "site_id": {
+            "format": "uuid",
+            "title": "Site Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "site_id",
+          "root_audience",
+          "sections"
+        ],
+        "title": "SiteSectionListResponse",
+        "type": "object"
+      },
+      "SiteSectionScope": {
+        "additionalProperties": false,
+        "description": "The workspace a site request named, and the part of the site it owns.",
+        "properties": {
+          "archived": {
+            "description": "An archived workspace's pages serve nobody.",
+            "title": "Archived",
+            "type": "boolean"
+          },
+          "audience": {
+            "$ref": "#/components/schemas/SiteAudience",
+            "description": "Who may read this workspace's section: `org_members` (its members) unless an owner or admin of the team made it `public`. A public section on a members-only site is readable signed out; a public site never makes a section public."
+          },
+          "base_path": {
+            "description": "Where this workspace's pages live on its team's site, `/<slug>/`. Every path is a full site path: a path for this workspace starts here (or in your own `/u/<handle>/` section). Nothing is prefixed for you.",
+            "title": "Base Path",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "workspace_id": {
+            "format": "uuid",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace_id",
+          "slug",
+          "base_path",
+          "audience",
+          "archived"
+        ],
+        "title": "SiteSectionScope",
         "type": "object"
       },
       "SiteViewerTokenResponse": {
@@ -33572,6 +33772,153 @@
         ]
       }
     },
+    "/v1/sites/sections": {
+      "get": {
+        "description": "Org v2 S8. One entry per workspace section the caller may see -- every one for an owner or admin of the team, the workspaces they belong to for anybody else. With a workspace's id as `owner_id`, only that workspace's section. `public_if_opened` is how many of its pages anybody could read the moment the section is made public; pages mounted later would be too.",
+        "operationId": "list_site_sections_v1_sites_sections_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "owner_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Owner Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteSectionListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "The workspace sections of the team's site, as the caller may see them",
+        "tags": [
+          "sites"
+        ]
+      }
+    },
     "/v1/sites/{handle}/viewer-token": {
       "post": {
         "description": "The site at `<handle>.<content domain>`, and the credential needed to read it.\n\nIt follows the site's `audience`, never the account type. **A public site needs no credential** -- every personal site, and a team workspace whose owners or admins made it public (`PUT /v1/sites/publicity`) -- so `token` is null and `url` is just the site's URL. Mounting is what makes bytes readable, and nothing is checked at the edge for a public site.\n\n**A members-only site** (a team workspace's, unless made public) needs one, so this mints an `hs1` SITE token for the caller and returns the handshake URL. The token carries the handle (`sit`) and the caller (`sub`) and **nothing else** -- no artifact, no version, no link hash -- so it is useless on an artifact host and on any other site. It lives at most 300 s, which is the format's own ceiling and not configurable: it bounds how long a holder can go without a handshake, not how long a removed member keeps access, because `resolve_site_read` re-reads membership on every request.\n\n**Everyone who cannot read the site gets `NOT_FOUND`** -- an unclaimed handle, a released one inside its 90 days, a members-only site the caller does not belong to, and one they were removed from all get the same answer. A `FORBIDDEN` would confirm that an org exists under that name, which is the one thing a members-only site is for.",
@@ -33607,6 +33954,19 @@
               ],
               "description": "Which of the site's hosts to mint for. The handle label, or one of the site's **active** custom hostnames. Defaults to the handle host, which always works.",
               "title": "Host"
+            }
+          },
+          {
+            "description": "Org v2 S8: the site path to open, a full site path (`/legal/brief/`). `url` opens it. A member of the team is handed a token for any path of a site with members-only parts, whatever is there, so the answer never says whether a page exists; the site itself refuses what they may not read.",
+            "in": "query",
+            "name": "path",
+            "required": false,
+            "schema": {
+              "default": "/",
+              "description": "Org v2 S8: the site path to open, a full site path (`/legal/brief/`). `url` opens it. A member of the team is handed a token for any path of a site with members-only parts, whatever is there, so the answer never says whether a page exists; the site itself refuses what they may not read.",
+              "maxLength": 2048,
+              "title": "Path",
+              "type": "string"
             }
           },
           {

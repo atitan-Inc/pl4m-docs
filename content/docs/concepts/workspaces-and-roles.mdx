@@ -58,7 +58,11 @@ choose another. To change it, point at a workspace in the sidebar and choose
 **Make primary**. The one you chose is marked **Primary**.
 
 - If you never choose one, it is your personal workspace. If you have none, it
-  is the only workspace you are in.
+  is the only team you are in.
+- If you are in several teams and have no personal workspace, **you have no
+  primary until you choose one**.
+- If your primary is a team you can publish in, making a personal workspace later
+  does not replace it.
 - Changing it moves nothing. Keys and apps you already connected stay on the
   workspace they were made for.
 - Leaving a workspace clears it, if it was your primary.
@@ -110,9 +114,11 @@ after them, at the top of the workspace. Everyone in the workspace can read
 what is in it. **Only that member can change it**: rename, publish new
 versions, release, share, delete, create subfolders, or move things in or out.
 
-- **A new artifact lands there.** Publishing in a team workspace — from the
-  dashboard, MCP, the CLI or the API — files the new artifact in your own
-  folder.
+- **A new artifact from an agent, the CLI or the API lands there**, unless you
+  name another folder. Where [drafts](#drafts-in-a-team) are switched on, it
+  lands in your Drafts instead.
+- **An upload from the dashboard goes where its dialog says.** You choose the
+  [destination](/upload#upload-a-page-or-a-folder).
 - **Admins and owners cannot write in somebody else's folder** either. The
   role still applies on top, so a viewer cannot write in their own.
 - **The folder itself** — renaming, moving or deleting it, or giving it to
@@ -136,8 +142,10 @@ A personal account has no reserved folder: you are its only member.
 
 <Callout>
   Drafts are switched on for the whole service, not per team, and they may not
-  be on yet. If you do not see **Drafts** under your team in the sidebar, they
-  are off, and a new artifact lands in [your own folder](#your-own-folder).
+  be on yet. If you can publish in the team and do not see **Drafts** under it in
+  the sidebar, they are off, and a new artifact lands in [your own
+  folder](#your-own-folder). A viewer does not see Drafts even when they are on,
+  unless they have some left from before they became a viewer.
 </Callout>
 
 When drafts are on, each member has a private **Drafts** area in the team. Only

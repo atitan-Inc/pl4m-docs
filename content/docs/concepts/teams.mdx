@@ -77,7 +77,9 @@ workspace into a team. You need a role in the team that can publish.
 
 1. Open the artifact's **⋯** menu and choose **Move to a team…**. In a list, the
    button is on the row.
-2. Choose the team and who in it can see it. You can pick a folder too.
+2. Choose the team. **Everyone in** the team will be able to see it. You can pick
+   a folder too. Where [drafts](/concepts/workspaces-and-roles#drafts-in-a-team)
+   are switched on, you can choose your own Drafts instead.
 3. Read what will change. The dialog works this out before anything moves.
 4. Choose **Move**.
 
@@ -89,6 +91,9 @@ What stays the same, and what does not:
 
 - **The link stays the same.** `app.pl4m.com/a/<code>` keeps working for people
   who have access.
+- **A public link can stop.** If it was open to anyone with the link, that stops,
+  unless [the team allows it](/concepts/sharing-and-links#on-a-team). People you
+  shared it with by name keep access.
 - **It comes off your personal site.** Those site addresses stop working.
 - **Tags are matched by name.** A tag the team does not have is removed.
 - **Keys and apps connected to your personal workspace** cannot update it any
@@ -103,8 +108,10 @@ whether the page goes on the site at once or waits for an admin.
 
 A team has two roles that run it: **owner** and **admin**. Both manage billing
 (the plan, storage blocks and the payment method) under the team's Settings →
-**Billing & plan**. Only an owner can delete the team, rename it, or decide who
-its other owners and admins are, under Settings → **Owners & admins**.
+**Billing & plan**. Only an owner can:
+
+- rename or delete the team, under Settings → **Workspaces**
+- decide who its other owners and admins are, under Settings → **Owners & admins**
 
 Everyone else is a member of the team's workspace, with the role they hold
 there. A role in some other workspace grants nothing here: an admin of another

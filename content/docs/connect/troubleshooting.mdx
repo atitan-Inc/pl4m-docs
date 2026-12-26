@@ -62,7 +62,9 @@ names what to change. See [every result carries `ok`](/connect#every-result-carr
 ## A tool says it needs a scope, or a workspace
 
 A credential carries scopes, and a call outside them is refused at that one
-tool, with an error naming the scope it wanted. Other tools keep working.
+tool. On some calls the error names the scope it wanted; on others it says only
+that your role or your token's scopes do not cover the action. Other tools keep
+working.
 
 - **OAuth connector:** the scopes are the ones you approved. To change them,
   disconnect and connect again, and approve the new list on the approval page.

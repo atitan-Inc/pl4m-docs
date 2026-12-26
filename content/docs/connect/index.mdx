@@ -1,6 +1,6 @@
 ---
 title: The MCP server
-description: Two transports, two kinds of credential, and forty tools.
+description: Two transports, two kinds of credential, and 41 tools.
 ---
 
 pl4m's MCP server is **the primary way content gets into pl4m**. A person says
@@ -89,7 +89,8 @@ permission to:
 - make your site public or members-only
 
 Every tool on this page works without it. The same goes for `tokens:write`,
-which covers API tokens, members, settings and billing.
+which covers API tokens, members, settings and billing, and deleting the
+workspace.
 
 An app can never do more than you can in that workspace. If you are a member,
 an app acting for you is refused what a member is refused.
@@ -98,14 +99,15 @@ an app acting for you is refused what a member is refused.
   **Connected before version 1.2?** An app or key that already had
   `sites:write` keeps the `sites:manage` powers it had then. To take them away,
   disconnect the app and connect it again, or make a new key and revoke the old
-  one.
+  one. An app that asks for `sites:manage` when it reconnects would get them
+  back: if the approval page lists claiming your username, refuse.
 </Callout>
 
 ### A personal API token
 
 `pl4m_pat_…`, in an `Authorization: Bearer` header. It is pinned to one owner
-and carries a set of scopes; a call outside them is refused at that one tool,
-with an envelope naming the scope it wanted.
+and carries a set of scopes; a call outside them is refused at that one tool. On
+some calls the envelope names the scope it wanted.
 
 Create one in the dashboard under Settings → **Connect agents**, at
 [app.pl4m.com/settings/agents](https://app.pl4m.com/settings/agents): pick
@@ -115,7 +117,7 @@ create it in, and can never do more than you can there.
 
 ## The tools
 
-Forty of them. `tools/list` is the authority (the schemas and
+There are 41 of them. `tools/list` is the authority (the schemas and
 descriptions there are written for an agent rather than for this table), but
 this is the shape of the surface. For prompts that use them, see [worked
 examples](/connect/examples); if something goes wrong, see
@@ -149,6 +151,7 @@ Drafts instead, where only you can see it. The result's `visibility` says which.
 | `share_with_team` | move one of your drafts out of your Drafts so every member of the team can open it. A team workspace has drafts only where they are switched on |
 | `get_preview_url` | a 60-second owner-only URL for one version (`version_id` is required), which is how an unreleased version is checked before `release_version`. Optional `path` to land on. The permanent link is `url` from `get_artifact` |
 | `list_orgs` | the owners this credential may act as, and whether a publish releases |
+| `list_workspaces` | the workspaces inside a team, besides the team's own. A team has one workspace today, so the list is empty |
 
 ### Folders
 
@@ -224,8 +227,8 @@ refusal says exactly that. `plan_move_route` needs `sites:read`.
 ### What each tool can change
 
 - **Read only:** `list_artifacts`, `get_artifact`, `list_versions`,
-  `download_version`, `list_orgs`, `list_tags`, `list_folders`,
-  `list_comments`, `plan_mount`, `plan_move_route`, `list_site`,
+  `download_version`, `list_orgs`, `list_workspaces`, `list_tags`,
+  `list_folders`, `list_comments`, `plan_mount`, `plan_move_route`, `list_site`,
   `get_site_manifest` and `check_site_links`.
 - **Mint a URL, and change nothing else:** `get_preview_url` mints a
   60-second URL for one version, and `create_site_sign_in_url` mints a

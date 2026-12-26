@@ -73,8 +73,9 @@ lists every value.
 ## Scopes
 
 A token does only what its scopes allow, and never more than your role in the
-workspace allows. A call without the scope it needs is `FORBIDDEN`, and the
-`hint` names the scope.
+workspace allows. A call without the scope it needs is `FORBIDDEN`. On some calls
+the `hint` names the scope. On others it says only that your role or your
+token's scopes do not cover the action.
 
 | Scope | Covers |
 |---|---|
@@ -84,7 +85,7 @@ workspace allows. A call without the scope it needs is `FORBIDDEN`, and the
 | `sites:read` | the site, its routes and redirects, and link checks |
 | `sites:write` | mount, move and unmount pages; the index |
 | `sites:manage` | claim the username (permanent), change custom domains, and choose whether the site is public |
-| `tokens:write` | create and revoke tokens; members, workspace settings and billing |
+| `tokens:write` | create and revoke tokens; members, workspace settings and billing; deleting the workspace |
 | `shares:read`, `tokens:read` | nothing on their own today |
 
 A new token starts with `artifacts:read` and `artifacts:write` ticked. Add
@@ -94,7 +95,7 @@ others only when you need them. **`sites:write` does not include
 ## What this reference leaves out
 
 It is generated from a **snapshot** of the service's own contract, with a
-documented list of exclusions — 99 operations are published and 53 are withheld.
+documented list of exclusions — 100 operations are published and 53 are withheld.
 The withheld ones fall into these groups:
 
 | | Why |
