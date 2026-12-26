@@ -80,7 +80,7 @@ The withheld ones fall into these groups:
 |---|---|
 | Liveness | tells a load balancer the process is up, and nothing a caller can act on |
 | The OAuth consent step, sign-up, early-access invites, checkout, and share-link and download-link redemption | driven by a signed-in browser or a link a caller follows, not by an API credential |
-| Viewer- and frame-token minting, and the dashboard's live-update token | reached through `get_preview_url` and `pl4m open`, which hand you a URL, or used only by the dashboard. The URL format is not a contract |
+| Viewer- and frame-token minting, and the dashboard's live-update token | reached through `get_preview_url`, `create_site_sign_in_url` and `pl4m open`, which hand you a URL, or used only by the dashboard. The URL format is not a contract |
 | The dashboard's "shared with you" reads | an API credential is pinned to one owner, so it has no "shared with you" to read |
 | The three-phase upload, artifact database settings, view analytics, team storage add-ons, and custom-domain hostname management | internal, in flux, or not documented here yet. Custom domains themselves are live on Pro and Team: see [Custom domains](/concepts/custom-domains) |
 

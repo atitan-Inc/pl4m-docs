@@ -132,7 +132,8 @@ If the connection fails, see [troubleshooting](/connect/troubleshooting).
 ## The stdio transport
 
 Running the server on your own machine, so that `publish_artifact(file_path=…)`
-can read a real path, is the other option.
+can read a real path, is the other option. The hosted server does not take
+`file_path`.
 
 <Callout type="warn">
   **Coming soon.** The stdio server is not distributed: it runs out of the
