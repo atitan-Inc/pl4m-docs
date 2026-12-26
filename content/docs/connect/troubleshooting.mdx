@@ -111,7 +111,9 @@ again.
   client renews it for you. Revoking access takes effect on the next call. A
   URL the agent already minted keeps working for up to 60 seconds (a version
   URL from `get_preview_url` with `version_id`) or five minutes (a sign-in URL
-  for a members-only site from `get_site_url`); the permanent link carries no
+  for a members-only site from `get_site_url`, or a zip link from
+  `download_version` while the person can still read that version); the
+  permanent link carries no
   credential at all. See [revoking access](/connect#revoking-access-does-not-recall-a-url-already-minted).
 - **After more than thirty days away**, the refresh token has expired, so
   connect again.

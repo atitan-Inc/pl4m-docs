@@ -154,12 +154,11 @@ Comments need comment access on the artifact; without it the answer is
 These nine manage a site directly, and `mount_artifact` is the one whose job is
 to make a page readable there. They are not the only way a page reaches a
 site: filing it in a folder that is published to the site, or releasing a new
-version of a page that is already mounted, does too (see [what each tool can
+version of a page that is already mounted, can too (see [what each tool can
 change](#what-each-tool-can-change)). A site needs Standard, Pro or Team.
-Three of the nine change nothing:
-`plan_mount` and `move_route(dry_run=true)` are [dry
-runs](/concepts/sites#before-you-mount-dry-runs), and `check_site_links` only
-reads.
+`list_site`, `get_site_manifest` and `check_site_links` only read; `plan_mount`
+and `move_route(dry_run=true)` are [dry
+runs](/concepts/sites#before-you-mount-dry-runs).
 
 | Tool | What it does |
 |---|---|
@@ -206,11 +205,12 @@ refusal says exactly that.
   - `delete_folder` with `recursive`, because moving its artifacts out
     re-checks every folder published to a site, so a page already approved
     for one and not yet on it goes up;
-  - `publish_artifact`, when it creates a team page with
-    `visibility="workspace"`, files a new page with `folder_sharing="inherit"`
-    so a shared folder's people can read it, files a page in a folder
-    published to a site, or releases a new version of a page that is already
-    mounted or shared.
+  - `publish_artifact`, when it creates a page in a team workspace (unless it
+    lands in your Drafts), files a new page with `folder_sharing="inherit"` so
+    a shared folder's people can read it, files a page in a folder published
+    to a site with **Publish new items** on (a new page goes up only with
+    `folder_sharing="inherit"`), or releases a new version of a page that is
+    already mounted or shared.
 
   A site's `audience` decides who can read what is on it; `list_site` shows
   it.
@@ -218,9 +218,11 @@ refusal says exactly that.
 ### Two things that are not tools
 
 - **There is no "make public".** A page reaches a site address when it is
-  mounted, when it is filed in a folder published to the site, or when a new
-  version of a mounted page is released; the site's audience decides who can
-  read it. "Anyone with the link" on an artifact is set in the app's Share
+  mounted, or when a folder published to the site includes it. If you may not
+  publish at that path (a plain team member, or a key without `sites:write`),
+  the page waits instead until someone who may presses **Publish**, and the
+  result's `site_waiting` lists it. The site's audience decides who can read
+  it. "Anyone with the link" on an artifact is set in the app's Share
   dialog, and no tool turns it on.
 - **There is no "shared with me".** Every MCP credential is pinned to one
   owner, and an artifact shared with *you personally* belongs to no owner — so
@@ -290,11 +292,12 @@ minted it does not stop it; it keeps working until it expires:
 |---|---|
 | a version URL, from `get_preview_url` with `version_id` | up to **60 seconds**. It is verified without a lookup |
 | a sign-in URL for a members-only site, from `get_site_url` | up to **five minutes**, and only while the person is still a member: membership is checked on every request |
+| a zip link, from `download_version` | up to **five minutes**, and only while the person can still read that version: access is checked when the link is opened |
 
 Plus a few seconds of caching at the edge. It is bounded, it is short, and it is
 the price of a URL that opens without a round trip. It is not a way to keep
-reading: a version URL serves one version of one artifact, a sign-in URL opens
-one site, and nothing can be re-minted without a working credential.
+reading: a version URL serves one version of one artifact, a zip link
+downloads one version, a sign-in URL opens one site, and nothing can be re-minted without a working credential.
 
 The artifact's permanent link, which `get_preview_url` returns without
 `version_id`, is not on this list: it carries no credential, and whoever opens
