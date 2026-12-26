@@ -21,12 +21,31 @@ The easiest path is **the pl4m plugin**, which installs this server's
 ```
 
 (on Claude Code 2.1.275 or later, one step:
-`/plugin install pl4m --marketplace atitan-Inc/pl4m-plugin`). Then `/mcp`, pick
+`/plugin install pl4m --marketplace atitan-Inc/pl4m-plugin`; from a shell, on
+2.1.292 or later, `claude plugin install pl4m --marketplace atitan-Inc/pl4m-plugin`).
+If the install summary asks for it, run `/reload-plugins`. Then `/mcp`, pick
 **pl4m**, sign in. [The Skills page](/skills) covers what the skills do.
 
-If you would rather configure it by hand — for CI, or a setup without plugins —
-the entry is still just this, as `.mcp.json` in a project or in your user
-configuration:
+### Adding the server by hand
+
+If you would rather configure it by hand, for CI or a setup without plugins,
+run this in a shell (not inside a `claude` session):
+
+```sh
+claude mcp add --transport http pl4m https://app.pl4m.com/mcp
+```
+
+`--scope` decides where the entry is written:
+
+| Scope | Loads in | Stored in |
+|---|---|---|
+| `local` (the default) | this project only, private to you | `~/.claude.json`, under this project's path |
+| `project` | this project, for everyone who clones it | `.mcp.json` at the project root, to commit |
+| `user` | all your projects | `~/.claude.json` |
+
+So `claude mcp add --transport http --scope user pl4m https://app.pl4m.com/mcp`
+makes pl4m available everywhere. The project file looks like this; the `type`
+field is required, and an entry without it is not read as an HTTP server:
 
 ```json title=".mcp.json"
 {
@@ -39,26 +58,72 @@ configuration:
 }
 ```
 
-With no `Authorization` header, the first call gets a `401` carrying the
-discovery document, and Claude Code takes you through the browser sign-in from
-there. If you would rather pin a credential, add one:
+In an interactive session, Claude Code asks for approval before it uses a
+server from a project's `.mcp.json`. `claude -p` and Agent SDK runs load it
+without asking. Until you run `claude` in that folder and approve it,
+`claude mcp list` shows it as `Pending approval`.
+
+### Signing in
+
+With no `Authorization` header, the server answers the first call with a `401`
+carrying the discovery document, and Claude Code marks it as needing
+authentication. Run `/mcp` inside Claude Code, select **pl4m**, and finish the
+sign-in in your browser. From a shell, `claude mcp login pl4m` does the same.
+
+`claude -p` runs and Agent SDK sessions have no `/mcp` panel and cannot run the
+browser sign-in, so sign in once from an interactive session first.
+
+If you would rather pin a credential, add one:
 
 ```json
 "headers": { "Authorization": "Bearer pl4m_pat_…" }
 ```
 
-<Callout>`claude mcp add` can do the same thing from a shell. Check Claude Code's own documentation for the current flag that selects an HTTP transport — it is not pl4m's to specify, and a flag copied out of date is worse than a link.</Callout>
+If the server rejects a header you configured, Claude Code reports the
+connection as failed and does not fall back to OAuth. Fix the token, or remove
+the header to sign in through the browser.
 
-## Claude Desktop
+`claude mcp list` and `claude mcp get pl4m` show whether it connected. To remove
+it, run `claude mcp logout pl4m` first (removing a server does not revoke its
+tokens), then `claude mcp remove pl4m`.
 
-Add it as a **custom connector**, by URL, in Settings. The server is a
-conforming OAuth 2.1 resource server, so Claude discovers the authorization
-server, registers itself, and sends you to a pl4m page to approve it. There is
-no client id to create and no secret to store.
+## claude.ai and Claude Desktop
 
-## claude.ai
+Add it as a **custom connector**, by URL. Connectors are set up on your Claude
+account and connect from Anthropic's cloud, so one connector serves claude.ai,
+Claude Desktop and the mobile apps alike. The server is a conforming OAuth 2.1
+resource server: Claude discovers the authorization server, registers itself,
+and sends you to a pl4m page to approve it. There is no client id to create
+and no secret to store.
 
-The same custom connector flow, from the web app.
+Custom connectors are available on the Free, Pro, Max, Ultra, Team and
+Enterprise plans. Free is limited to one custom connector.
+
+**On a Pro or Max plan** (Anthropic gives these steps for Pro and Max; it does
+not give separate ones for Free or Ultra):
+
+1. Open [claude.ai/customize/connectors](https://claude.ai/customize/connectors).
+2. Click **+ Add**, then **Add custom connector**.
+3. Paste `https://app.pl4m.com/mcp` and click **Continue**.
+4. Check the name and the sign-in method, which should be OAuth. Claude asks how
+   it should identify itself to the server; pl4m supports **Automatic
+   registration (DCR)**, and does not implement Claude's OAuth client (CIMD).
+   You do not need your own OAuth client.
+5. Click **Add**, and approve the connection on the pl4m page that opens.
+
+**On a Team or Enterprise plan**, an Owner or Primary Owner adds it for the
+organization (on Enterprise, so can someone with a custom role that includes
+*Manage access to Libraries*): Organization settings → **Connectors**
+([claude.ai/admin-settings/connectors](https://claude.ai/admin-settings/connectors)),
+**Add**, hover **Custom**, choose **Web**, paste the URL, **Continue**, check the
+name and sign-in method, **Add**. Each member then opens
+[claude.ai/customize/connectors](https://claude.ai/customize/connectors), finds
+pl4m (labelled *Custom*) and clicks **Connect**, so pl4m only ever acts as that
+member.
+
+To use it in a conversation, open the **+** menu at the lower left of the chat,
+then **Connectors**, and turn pl4m on. To change the connector later, remove it
+and add it again.
 
 <Callout type="warn">
   **pl4m is not in Claude's connector directory yet.** The submission has not

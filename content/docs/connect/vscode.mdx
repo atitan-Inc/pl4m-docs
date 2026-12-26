@@ -1,0 +1,76 @@
+---
+title: VS Code and GitHub Copilot
+description: Connect GitHub Copilot in VS Code to pl4m's MCP server, through the Copilot harness.
+---
+
+## What to point it at
+
+```
+https://app.pl4m.com/mcp
+```
+
+Streamable HTTP, with OAuth through the browser. [The MCP server
+page](/connect) has the details.
+
+## Add it
+
+VS Code's current documentation adds MCP servers through the **Copilot**
+harness:
+
+1. Select **Copilot** in the **Session Target** dropdown.
+2. Run **Chat: Open Customizations** from the Command Palette and select
+   **MCP Servers**.
+3. Select **Add Server** (**+**) in the **User** group.
+4. Choose **HTTP (HTTP or Server-Sent Events)** and enter
+   `https://app.pl4m.com/mcp`.
+5. Enter `pl4m` as the server ID.
+6. Select **Global**, then **Copilot Global**.
+7. Review the trust request for the server before accepting it.
+
+**MCP: Add Server** in the Command Palette starts the same guided flow.
+
+## Or write the file
+
+The Copilot harness reads a top-level `mcpServers` object from
+`~/.copilot/mcp-config.json` (or `$COPILOT_HOME/mcp-config.json` when
+`COPILOT_HOME` is set):
+
+```json title="~/.copilot/mcp-config.json"
+{
+  "mcpServers": {
+    "pl4m": {
+      "type": "http",
+      "url": "https://app.pl4m.com/mcp",
+      "tools": ["*"]
+    }
+  }
+}
+```
+
+To share it with a repository instead, the same object goes in `.mcp.json` at
+the workspace root. VS Code only offers that destination in its guided flow
+when the experimental `chat.mcp.workspaceRootConfig.enabled` setting is on; an
+existing `.mcp.json` is still read.
+
+## Sign in
+
+When VS Code prompts you, complete pl4m's sign-in in your browser. If the
+session's server actions offer **Authenticate**, use it. Do not assume another
+client's sign-in carries over. To check it worked, ask Copilot to call a pl4m
+tool such as `list_artifacts`: an answer that did not come from a tool call
+does not prove the connection.
+
+## The deprecated path
+
+<Callout type="warn">
+  `.vscode/mcp.json`, a profile `mcp.json` (both with a top-level `servers`
+  object), and `code --add-mcp` configure VS Code's **Local harness**, which VS
+  Code has deprecated and will remove in February 2027. They still work today,
+  but use the Copilot files above for anything new.
+</Callout>
+
+## If it is not available
+
+The `chat.mcp.access` setting manages which MCP servers VS Code may use; if pl4m
+is refused, check it. Either way, [the CLI](/cli) works from VS Code's
+terminal, and `pl4m publish dist/` does not need an MCP server.

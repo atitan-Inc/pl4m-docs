@@ -1,0 +1,87 @@
+---
+title: Gemini
+description: Connect Gemini CLI or the Gemini app to pl4m's MCP server, and the app's restrictions.
+---
+
+## What to point it at
+
+```
+https://app.pl4m.com/mcp
+```
+
+Streamable HTTP, with OAuth through the browser. pl4m supports dynamic client
+registration, so neither client needs credentials typed in. [The MCP server
+page](/connect) has the details.
+
+## Gemini CLI
+
+<Callout type="warn">
+  Google's Gemini CLI documentation says that for unpaid-tier and Google One
+  users, Gemini CLI was replaced by Antigravity CLI on June 18, 2026. This page
+  covers Gemini CLI only; how Antigravity CLI adds an MCP server is not
+  documented here.
+</Callout>
+
+Add the server:
+
+```sh
+gemini mcp add --transport http pl4m https://app.pl4m.com/mcp
+```
+
+`--transport http` matters: the default is stdio. By default the entry goes in
+the project's `.gemini/settings.json`; add `--scope user` to write
+`~/.gemini/settings.json` and have pl4m in every project. If you write the
+entry by hand, use `httpUrl`, which is the field for Streamable HTTP (`url`
+means SSE):
+
+```json title=".gemini/settings.json"
+{
+  "mcpServers": {
+    "pl4m": {
+      "httpUrl": "https://app.pl4m.com/mcp"
+    }
+  }
+}
+```
+
+Then sign in from inside Gemini CLI:
+
+```
+/mcp auth pl4m
+```
+
+With no OAuth settings in the entry, Gemini CLI discovers pl4m's authorization
+server, registers itself, and opens your browser. `/mcp auth` on its own lists
+the servers that still need sign-in, and the same command signs in again when
+tokens expire. The browser step does not work in a headless environment, or in
+a remote SSH session without a browser. `gemini mcp list` shows what is
+configured.
+
+## The Gemini app
+
+The Gemini app calls an MCP server a **custom app**. Google's help page sets
+these requirements:
+
+- You are 18 or over and in the US.
+- You sign in with a **personal** Google Account. Work and school accounts
+  cannot use custom apps for now.
+- **History** is on. Custom apps are unavailable with it off.
+- English only.
+
+The help page does not mention a paid plan requirement.
+
+You can only add one in the **web** app:
+
+1. On your computer, go to [gemini.google.com](https://gemini.google.com).
+2. At the bottom, click **Settings**, then **Connected Apps**. If you do not see
+   it, click **Personal Intelligence** first, then **Connected Apps**.
+3. Under "Custom apps", click **Add a custom app** (or use the "Add a custom app
+   link to get started" field).
+4. Enter `https://app.pl4m.com/mcp`. pl4m supports dynamic client
+   registration, so leave "Advanced features" alone; nothing needs entering
+   there.
+5. Click **Next** and follow the on-screen steps, which end on pl4m's approval
+   page.
+
+Once connected, pl4m is available in both the Gemini web app and the mobile
+app. To make sure Gemini uses it for a prompt, type `@` and select it.
