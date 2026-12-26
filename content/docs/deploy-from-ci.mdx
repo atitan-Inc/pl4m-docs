@@ -190,8 +190,8 @@ it. That includes a workflow started by `issue_comment` or
 
 ## GitLab CI
 
-Variables reach every command in a job, so build in a separate job that never
-holds the token. The publish job runs only the publish command, on the build
+Variables reach every command in a job: build in a separate job, so the job
+that holds the token runs only the publish command. It publishes the build
 job's artifact:
 
 ```yaml
