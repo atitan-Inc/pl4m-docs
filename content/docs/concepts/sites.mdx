@@ -80,14 +80,14 @@ ordinary un-mount.
 
 ## Opening a site
 
-`get_site_url(handle)` — or `pl4m site open <handle>` — answers "what URL opens
-this site, and what does it need". One response shape covers both audiences,
-so a client never has to branch:
+`create_site_sign_in_url(handle)` — or `pl4m site open <handle>` — answers
+"what URL opens this site, and what does it need". One response shape covers
+both audiences, so a client never has to branch:
 
-- a **public site** needs no credential, so the token comes back null and the
-  URL is just the address;
+- a **public site** needs no credential, so `url` is just the address and
+  nothing is created;
 - a **members-only site** needs one, so a **site token** is minted for the
-  caller and the URL is a handshake that carries it.
+  caller and `url` is a handshake that carries it, until `expires_at`.
 
 Three things about that token, because they are what make it safe to hand to an
 agent:
@@ -105,7 +105,8 @@ agent:
   confirm that a workspace exists under a guessed name, which is the thing a
   members-only site exists to keep private.
 
-There is also a plain address with no credential in it. That is the one to log,
+There is also a plain address with no credential in it: `site_url` in the
+result, and `site.url` from `list_site`. That is the one to log,
 print or pass on; the handshake URL carries a live token for five minutes.
 
 ## Before you mount: dry runs
@@ -115,7 +116,7 @@ Two calls answer "what would this do" and **change nothing on the site**:
 | | Dry run of | What it reports |
 |---|---|---|
 | `plan_mount` | `mount_artifact` | whether the mount would succeed and, if not, the exact refusal; conflicts (the path is taken or reserved, it takes part of another route's tree, it replaces a redirect or the index); the route table afterwards; whether it makes the artifact **public**; and the links in the site's pages that work now and would break |
-| `move_route(dry_run=true)` | `move_route` | the route changes, the 301s it leaves and repoints, any conflict at the new path, and every link that would stop working |
+| `plan_move_route` | `move_route` | the route changes, the 301s it leaves and repoints, any conflict at the new path, and every link that would stop working |
 
 They run the same checks as the real call, so a path the mount would refuse
 comes back as a conflict rather than an error. The broken-link half counts

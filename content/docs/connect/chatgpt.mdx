@@ -22,6 +22,10 @@ Streamable HTTP. Authenticate one of two ways:
 
 Both are described on [the MCP server page](/connect).
 
+A one-click listing in OpenAI's directory is not available yet; use a custom
+MCP server as described below. If the connection fails, see
+[troubleshooting](/connect/troubleshooting).
+
 ## ChatGPT on the web
 
 - Open **Plugins**, press **+**, and choose *Add custom MCP server*. Developer
@@ -101,3 +105,21 @@ so none of this has to be typed by hand.
 Use [the API](/api) directly, or [the CLI](/cli) from a terminal the agent can
 run commands in. They are the same endpoints — `POST /v1/publish` is what
 `publish_artifact` calls.
+
+## Try these
+
+Once connected, ask ChatGPT or Codex:
+
+1. **"Publish this page to my pl4m"**, with some HTML in the conversation. It
+   calls `publish_artifact` and replies with the artifact's link. In a personal workspace a new artifact
+   is private until you share it; in a team workspace it is readable by the
+   whole team unless drafts are switched on
+   ([details](/connect/examples#1-publish-a-page)).
+2. **"List what I've published on pl4m."** It calls `list_artifacts` and shows
+   your artifacts with their titles.
+3. **"Update that page with this change, keeping the same link."** It calls
+   `publish_artifact` with the artifact's id. You get a new version behind the
+   same URL; if the workspace does not release on publish, it stays a draft
+   until `release_version`.
+
+More in [worked examples](/connect/examples).
