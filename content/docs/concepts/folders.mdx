@@ -5,15 +5,15 @@ description: Organising a workspace's artifacts, sharing a folder with people, a
 
 A **folder** organises a workspace's artifacts. Folders nest, an artifact is in
 at most one folder, and a folder belongs to one workspace. Folders are managed
-in the dashboard and [the API](/api/folders); there is no MCP tool or CLI
-command for them.
+in the dashboard, [the API](/api/folders) and [the MCP server](/connect#folders);
+there is no CLI command for them.
 
 | | |
 |---|---|
 | Nesting | up to 8 levels deep. A move that would go deeper is refused, counting everything inside the folder being moved |
 | Name | 1–200 characters, for display |
 | Slug | lowercase letters and digits joined by single hyphens, up to 96 characters, unique among the folders in the same place. Made from the name if you do not give one. It only matters when the folder is [published to a site](#publishing-a-folder-to-the-site) |
-| Deleting | only an **empty** folder — no subfolders and no artifacts. Anything else is `INVALID_STATE`, saying what is in it. Nothing is deleted recursively |
+| Deleting | only an **empty** folder — no subfolders and no artifacts. Anything else is `INVALID_STATE`, saying what is in it. Over MCP, `delete_folder` with `recursive` deletes the folder and the folders beneath it, and moves every artifact in them out to the workspace root; it never deletes an artifact |
 
 Owners, admins and members can create, rename, move and delete folders, and
 move artifacts between them; a viewer can only look. Moving an artifact needs

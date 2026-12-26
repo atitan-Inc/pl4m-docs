@@ -1,0 +1,68 @@
+---
+title: Worked examples
+description: Five prompts for pl4m's MCP server, the tool each one uses, and what comes back.
+---
+
+These work in any client that has [connected](/connect). Your agent picks the
+tools; the table shows what to expect.
+
+## 1. Publish a page
+
+> Publish this page to my pl4m, titled "Q3 dashboard".
+
+**Tool:** `publish_artifact` with `content` and `title`.
+
+**You get:** the artifact's id and link. A new artifact is private: only you can
+open it until you share it. In a team workspace it lands in your Drafts while
+drafts are on, and the result's `visibility` says where it went.
+
+## 2. List what you have published
+
+> What have I published on pl4m?
+
+**Tool:** `list_artifacts`; `tag` narrows it to artifacts carrying a tag.
+`get_artifact` reads one in full.
+
+**You get:** your artifacts with their titles and ids. Neither tool changes
+anything.
+
+## 3. A new version, and a rollback
+
+> Change the heading on that page, keeping the same link. Then undo it.
+
+**Tools:** `publish_artifact` with `artifact_id`, then `list_versions` and
+`rollback`.
+
+**You get:** a new version behind the same URL. Whether it is live at once depends on the
+workspace: `list_orgs` reports `releases_on_publish`. If it is false, the new
+version is a draft until `release_version`. `rollback` moves the live pointer back one version,
+or to a version you name. Nothing is deleted, so you can release the newer one
+again.
+
+## 4. Preview a site mount before you mount
+
+> What would happen if I mounted that page at /about on my site?
+
+**Tool:** `plan_mount`, with the same arguments `mount_artifact` takes.
+
+**You get:** whether it would succeed, any conflicts at that path, the route
+changes, whether it would make the page **public**, and any links elsewhere on
+the site that would break. Nothing is written. If it looks right, ask the agent
+to go ahead; `mount_artifact` is the tool that makes the page readable on the
+site. See [sites](/concepts/sites).
+
+## 5. Share a draft
+
+> Share that page with the team. Then share it with ada@example.com.
+
+**Tools:** `share_with_team` for a draft in a team workspace, and `share` for a
+named person.
+
+**You get:** after `share_with_team`, every member of the team can open the
+artifact. `share` grants view access to that person (an email is sent) and is
+refused on the Free plan with `QUOTA_EXCEEDED`; an address with no account
+becomes a pending invite that grants nothing until they sign in. Neither makes
+the page public.
+
+If a call fails, [troubleshooting](/connect/troubleshooting) has the causes and
+fixes.

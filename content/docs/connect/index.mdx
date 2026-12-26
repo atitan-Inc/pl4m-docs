@@ -1,6 +1,6 @@
 ---
 title: The MCP server
-description: Two transports, two kinds of credential, and twenty-three tools.
+description: Two transports, two kinds of credential, and thirty-seven tools.
 ---
 
 pl4m's MCP server is **the primary way content gets into pl4m**. A person says
@@ -76,24 +76,28 @@ create it in, and can never do more than you can there.
 
 ## The tools
 
-Twenty-three of them. `tools/list` is the authority — the schemas and
+Thirty-seven of them. `tools/list` is the authority — the schemas and
 descriptions there are written for an agent rather than for this table — but
-this is the shape of the surface.
+this is the shape of the surface. For prompts that use them, see [worked
+examples](/connect/examples); if something goes wrong, see
+[troubleshooting](/connect/troubleshooting).
 
 ### Publishing
 
 | Tool | What it does |
 |---|---|
-| `publish_artifact` | create or update an artifact and upload its bytes; `tags` attaches tags by name |
+| `publish_artifact` | create or update an artifact and upload its bytes; `artifact_id` publishes a new version of an existing one, `tags` attaches tags by name, `folder_id` files it. `file_path` works over stdio only |
 | `list_artifacts` | list the owner's artifacts; `tag` filters to those carrying all the named tags |
-| `get_artifact` | read one; passing `title` or `slug` renames it |
+| `get_artifact` | read one artifact. It changes nothing: renaming is `update_artifact` |
+| `update_artifact` | change an artifact's title, description or slug. No bytes change and no version is created |
 | `list_versions` | every version, newest first |
 | `download_version` | a version's file manifest, and a five-minute link to all of it as one zip |
 | `release_version` | make a version live |
 | `rollback` | move the live pointer back |
 
 In a team workspace a new artifact is filed in [your own
-folder](/concepts/workspaces-and-roles#your-own-folder).
+folder](/concepts/workspaces-and-roles#your-own-folder), or lands in your
+Drafts where drafts are on.
 
 ### Access
 
@@ -101,8 +105,24 @@ folder](/concepts/workspaces-and-roles#your-own-folder).
 |---|---|
 | `share` | grant read access to a named person or org. Standard, Pro and Team; refused on Free (`QUOTA_EXCEEDED`) |
 | `revoke_share` | revoke a share. It also accepts the `link_token_id` of a link minted before links were retired, and marks that token revoked — but token state no longer gates an old `/l/` link, which forwards to `/a/<code>` and follows the artifact's general-access setting |
+| `share_with_team` | move one of your drafts out of your Drafts so every member of the team can open it |
 | `get_preview_url` | a URL that opens an artifact now, with an optional `path` to land on |
 | `list_orgs` | the owners this credential may act as, and whether a publish releases |
+
+### Folders
+
+[Folders](/concepts/folders) group artifacts, and a folder can be shared. They
+need a plan with folders.
+
+| Tool | What it does |
+|---|---|
+| `list_folders` | an owner's folders |
+| `create_folder` | create a folder at the top level or inside another |
+| `update_folder` | rename or move a folder |
+| `delete_folder` | delete a folder. Only an empty one, unless `recursive` is set; artifacts are never deleted, they are moved out to the workspace root |
+| `move_artifact` | file an artifact in a folder, or take it out. Moving into a shared folder changes who can read it, so it may ask for `folder_sharing` |
+| `share_folder` | share a folder with someone |
+| `revoke_folder_share` | take a folder share back |
 
 ### Tags
 
@@ -113,6 +133,19 @@ folder](/concepts/workspaces-and-roles#your-own-folder).
 | `list_tags` | the workspace's tags, with how many artifacts carry each |
 | `manage_tag` | create, rename, recolour or delete a tag |
 | `tag_artifact` | add, remove or replace an artifact's tags, by name |
+
+### Comments
+
+| Tool | What it does |
+|---|---|
+| `list_comments` | an artifact's comment threads, newest first, replies inline |
+| `create_comment` | start a thread, on the page, on a quoted passage or on an element |
+| `reply_comment` | reply to a thread |
+| `resolve_comment` | resolve a thread |
+| `reopen_comment` | reopen a resolved thread |
+
+Comments need comment access on the artifact; without it the answer is
+`NOT_FOUND`, the same as for an artifact you cannot see.
 
 ### Sites
 
@@ -130,7 +163,7 @@ reads.
 | `move_route` | move a path, leaving a 301 behind; `dry_run` shows what it would do first |
 | `list_site` | everything routed on the site, where, and who can read it |
 | `get_site_manifest` | the whole route table, with the exact live version behind every path |
-| `check_site_links` | find broken links, missing assets and anchors across the site — [metered per hour](/concepts/sites#checking-links) |
+| `check_site_links` | find broken links, missing assets and anchors across the site — [metered per hour](/concepts/sites#checking-links). `local_dir` works over stdio only |
 | `configure_index` | move the built-in index, change what it lists, or switch it off |
 | `get_site_url` | the URL that opens a site, and what it needs to open it |
 
@@ -139,8 +172,24 @@ resolves a path into a route before changing it. `mount_artifact` needs only the
 write — so a credential with write alone can mount and cannot unmount, and the
 refusal says exactly that.
 
-There are no folder tools: [folders](/concepts/folders) are managed in the
-dashboard and [the API](/api/folders).
+### What each tool can change
+
+- **Read only:** `list_artifacts`, `get_artifact`, `list_versions`,
+  `download_version`, `list_orgs`, `list_tags`, `list_folders`,
+  `list_comments`, `plan_mount`, `list_site`, `get_site_manifest` and
+  `check_site_links`.
+- **Change your content, but not who can read it:** `create_folder`,
+  `delete_folder`, `revoke_share`, `revoke_folder_share`, `manage_tag`,
+  `tag_artifact`, `create_comment`, `reply_comment`, `resolve_comment`,
+  `reopen_comment` and `unmount`. `get_preview_url` and `get_site_url` mint a
+  short-lived URL.
+- **Can make something readable by other people:** `share` (it emails the
+  person), `share_folder`, `share_with_team`, `move_artifact`, `update_folder`,
+  `update_artifact` (a new slug can add a path on a published folder),
+  `release_version`, `rollback`, `mount_artifact`, `move_route`,
+  `configure_index`, and `publish_artifact` when the artifact goes into a
+  folder that is published to a site. A site's `audience` decides who that is;
+  `list_site` shows it.
 
 ### Two things that are not tools
 

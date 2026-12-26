@@ -125,13 +125,9 @@ To use it in a conversation, open the **+** menu at the lower left of the chat,
 then **Connectors**, and turn pl4m on. To change the connector later, remove it
 and add it again.
 
-<Callout type="warn">
-  **pl4m is not in Claude's connector directory yet.** The submission has not
-  been made. Adding it as a custom connector by URL is the route today, and the
-  discovery documents behind it are live — but "Claude connected to it" is not a
-  claim this page makes until somebody has done it against production. If you
-  try it and it works, that is worth telling us.
-</Callout>
+A one-click listing in Claude's directory is not available yet; use a custom connector.
+
+If the connection fails, see [troubleshooting](/connect/troubleshooting).
 
 ## The stdio transport
 
@@ -144,9 +140,20 @@ can read a real path, is the other option.
   this page will say what it is and what to put in `claude_desktop_config.json`.
 </Callout>
 
-## What to try first
+## Try these
 
-> Publish this to my pl4m.
+Once connected, ask Claude:
 
-Then ask what it did. `list_artifacts` and `get_preview_url` are the two tools
-that answer "where is it".
+1. **"Publish this page to my pl4m"**, with some HTML or a React component in
+   the conversation. Claude calls `publish_artifact` and replies with the
+   artifact's link. A new artifact is private until you share it.
+2. **"List what I've published on pl4m."** Claude calls `list_artifacts` and
+   shows your artifacts with their titles. Ask for one in detail and it calls
+   `get_artifact` or `list_versions`.
+3. **"Update that page with this change, keeping the same link."** Claude
+   calls `publish_artifact` with the artifact's id. You get a new version
+   behind the same URL. Whether it goes live at once depends on the workspace:
+   `list_orgs` reports `releases_on_publish`, and if it is false the new
+   version is a draft until `release_version`.
+
+More in [worked examples](/connect/examples).
