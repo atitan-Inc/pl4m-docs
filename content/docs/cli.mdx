@@ -41,6 +41,7 @@ release. Each one is marked *next release* below.
 | `tag`, `tags` | — | yes |
 | `pull`, `pull --site` | — | yes |
 | `preview`, `check` | — | yes |
+| `publish` in CI: `--artifact`, `--create`, `--no-release`, `--dry-run`, `--general-access`, `--site-path` and [the rest](/deploy-from-ci#every-control-and-its-default); exit codes 3–7 | — | yes, from 0.4.0 |
 
 On 0.1.0, a command it does not have is an `unknown command` error. Do not
 pass `--tag` to 0.1.0: it does not know the option, and the name after it is
@@ -76,12 +77,19 @@ a decision worth typing.
 The **stdio MCP server reads the same file**, so `pl4m login` is also how you
 would set up a local agent without putting a secret in a host's config.
 
+**In CI**, don't log in: put the token in `PL4M_TOKEN` from the CI system's
+secret store, with only the scopes the pipeline needs. [Deploy from
+CI](/deploy-from-ci) has the token, the flags and a workflow for each CI
+system. *Next release.*
+
 ## Publishing
 
 ```sh
 pl4m publish <file|dir|archive> [artifact-id]
       --title T  --slug S  --owner ID  --release  --kind html|jsx|vite
       --tag a,b                                   # next release
+      --artifact ID  --create  --no-release  --dry-run  --config pl4m.json
+      --general-access …  --site-path …  --folder …   # next release (0.4.0); see Deploy from CI
 ```
 
 The kind is inferred from what you point it at — `.html`/`.htm` is `html`,
@@ -94,8 +102,14 @@ printed to stderr.
 Passing an artifact id as the second argument publishes a new version of that
 artifact instead of creating one.
 
-`--release` forces the new version live. There is no `--no-release`: a Free
-owner may not decline, and a Pro owner already gets a draft.
+`--release` forces the new version live. In 0.1.0 there is no `--no-release`:
+a Free owner may not decline, and a Pro owner already gets a draft.
+
+*Next release (0.4.0):* `--no-release` leaves the new version unreleased, and
+with neither flag the run follows the plan's default. It is one of the flags
+for [deploying from CI](/deploy-from-ci), along with `--artifact`, `--create`,
+`--dry-run` and the access and site settings; passing any of them, or running
+in CI, takes the path described there.
 
 `--tag a,b` attaches [tags](/concepts/tags) by name, creating any the workspace
 does not have yet. *Next release.*
@@ -303,7 +317,9 @@ hour's checks are used.
 
 | | |
 |---|---|
-| `PL4M_TOKEN` | a personal API token. Wins over the stored file, which is the better shape for CI — nothing is written to disk |
+| `PL4M_TOKEN` | a personal API token. Wins over the stored file, which is the better shape for CI — nothing is written to disk. See [Deploy from CI](/deploy-from-ci) |
+| `PL4M_ARTIFACT_ID` | the page `pl4m publish` updates in CI. *Next release* |
+| `CI` | set to anything but empty, `false` or `0`, the run is a [CI run](/deploy-from-ci#name-the-page). *Next release* |
 | `PL4M_API_ORIGIN` | the API origin. Production is `https://app.pl4m.com/api` |
 | `PL4M_CONFIG_HOME` | the directory holding `config.json` |
 
@@ -314,12 +330,25 @@ hour's checks are used.
 | `0` | it worked |
 | `1` | the service refused, or `pl4m check` found a problem |
 | `2` | the arguments are wrong |
+| `3` | this CLI is too old: update it. *Next release* |
+| `4` | a bad or expired token, a missing scope, or a role that isn't allowed. *Next release* |
+| `5` | refused by the plan or a quota. *Next release* |
+| `6` | network or server. *Next release* |
+| `7` | published, but waiting for an admin to put it on the site. *Next release* |
 
-The detail is in the envelope `--json` prints: branch on its `code`, not on the
-exit status.
+In 0.1.0 the detail is in the envelope `--json` prints: branch on its `code`,
+not on the exit status. *Next release (0.4.0):* the exit status is the same for
+every command and classified on that `code`, so 3–7 are worth branching on;
+[Deploy from CI](/deploy-from-ci#exit-codes) has what each covers.
 
 ## No retries
 
 A rate-limited call comes back as `RATE_LIMITED` and stops there. A CLI that
 silently retried a publish would turn one rate-limited call into several; the fix
 is to wait, and the error says so.
+
+*Next release (0.4.0):* `pl4m publish` in CI, or with any of [the deploy
+flags](/deploy-from-ci#every-control-and-its-default), retries what cannot make
+two pages or two versions, and honours `Retry-After` up to 60 seconds. [Deploy
+from CI](/deploy-from-ci#retries) lists what is retried. A publish without
+those flags, outside CI, behaves as above.

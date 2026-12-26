@@ -1,0 +1,293 @@
+---
+title: Deploy from CI
+description: Update one page on every pipeline run with pl4m publish, using a token with only the scopes it needs.
+icon: Rocket
+---
+
+<Callout type="warn">
+  *Next release.* Everything on this page needs **`@pl4m/cli` 0.4.0 or
+  newer**. The published release on npm is 0.1.0, which has none of these
+  flags. See [which commands are in the published release](/cli#which-commands-are-in-the-published-release).
+</Callout>
+
+[`pl4m publish`](/cli#publishing) is the supported way for a pipeline to update
+a page on every run. The same flags work from any CI system, and the same
+settings can live in a `pl4m.json` file in the repository, so they get reviewed
+like code.
+
+## Make a token with the smallest scopes
+
+| Pipeline does | Scopes |
+|---|---|
+| Publish only (create and update) | `artifacts:read`, `artifacts:write` |
+| … and file in a folder (kept private) | the same |
+| … and `--inherit` a folder's sharing | + `shares:write` |
+| … and "Anyone with the link" | + `shares:write` |
+| … and set who writes the page's data | + `shares:write` |
+| … and a site path (or `--site-path none`) | + `sites:read`, `sites:write` |
+
+**A publish-only token can never make a page more public.** Asking it to widen
+anything explicitly is refused before anything is written, with exit 4 and the
+name of the missing scope. The indirect way is closed too: a mounted folder
+puts a page on the site only for a credential with `sites:write`. So a
+publish-only token's release, `--slug`, or move into a mounted folder leaves
+the page **waiting for an admin** — exit 7, `site_waiting` — and never puts it
+on the site.
+
+Create the token in the dashboard under Settings → **Connect agents**, at
+[app.pl4m.com/settings/agents](https://app.pl4m.com/settings/agents). Give it
+only the scopes above, and set an expiry.
+
+## Store it as a secret
+
+The CLI reads the token from `PL4M_TOKEN`. Put it in your CI system's secret
+store — never in the repository, and never on a command line.
+
+- **GitHub:** add a repository secret named `PL4M_TOKEN` (Settings → Secrets
+  and variables → Actions), and pass it to the job as
+  `${{ secrets.PL4M_TOKEN }}`. The page id is not a secret: a repository
+  variable, `${{ vars.PL4M_ARTIFACT_ID }}`, will do.
+- **GitLab:** add a CI/CD variable named `PL4M_TOKEN`, and mark it **masked**
+  and **protected**, so it is hidden in job logs and given only to jobs on
+  protected branches and tags.
+
+## Name the page
+
+A run is a CI run when `CI` is set to anything other than an empty string,
+`false` or `0`. Every major CI system sets `CI=true`. In a CI run, **the page
+has to be named**:
+
+- `--artifact ID`, `PL4M_ARTIFACT_ID`, or `"artifact"` in `pl4m.json` updates
+  that page.
+- `--create` (or `"create": true`) allows creating a page when none is named.
+  After a create, the run prints the exact variable to set.
+
+With neither, the run exits 2 and sends nothing. That is what stops a second
+page being created by accident.
+
+Two more things change in CI:
+
+- **`./pl4m.json` is read automatically.** Outside CI it is read only when you
+  pass `--config pl4m.json`, and the run prints one line saying it was
+  ignored. That stops a file in a repository you cloned from deciding what of
+  yours becomes public.
+- **No update notice and no prompt.**
+
+The same path is used at a terminal whenever any of the flags on this page is
+passed. Otherwise `pl4m publish` behaves as [it always has](/cli#publishing).
+
+## Make it public from the first run
+
+One command creates the page, publishes and releases it, opens it to anyone
+with the link, and mounts it on your site. The final public URL is in the
+output:
+
+```sh
+export PL4M_TOKEN=...            # from your CI's secret store
+pl4m publish dist --create --release \
+  --general-access anyone_with_link \
+  --site-path /docs/ --json
+```
+
+Save the `artifact_id` it prints as `PL4M_ARTIFACT_ID`, or as `"artifact"` in
+`pl4m.json`. Every later run then updates the same page at the same address.
+
+## Every control and its default
+
+"Unset" means two things. On a new page it means the product's default. On an
+existing page it means **no change**: a later run changes only the settings it
+names, so it never undoes a change somebody made in the app.
+
+| Control | Flag | `pl4m.json` | New page, unset | Existing page, unset |
+|---|---|---|---|---|
+| Which page | `--artifact ID`, the second argument, or `PL4M_ARTIFACT_ID` | `artifact` | — | — |
+| Create if none named | `--create` | `create` | required in CI | — |
+| Workspace | `--owner ID` | `owner` | the token's workspace | must be the page's own workspace (a run never moves a page between workspaces) |
+| Drafts or workspace (a team) | `--draft` / `--team` | `visibility`: `private` / `workspace` | Drafts, for a token on a team | unchanged |
+| Folder | `--folder ID`, or `--folder none` for the top level | `folder` (an id, `null` or `"none"`) | none | unchanged |
+| Folder's sharing | `--inherit` / `--keep-private` | `folder_sharing` | the product's: a plain folder is followed, a shared or mounted one is not | every move keeps it private; `--inherit` follows the folder, after the release |
+| Who can open it | `--general-access restricted\|anyone_with_link` | `general_access` | `restricted` | unchanged |
+| Link permission | `--link-permission view\|comment` (only with `anyone_with_link`) | `link_permission` | `view` | an open link keeps its own |
+| Public address | `--site-path /docs/`, or `--site-path none` to take it off the site | `site_path` (a path, `null` or `"none"`) | not on a site | unchanged |
+| Go live | `--release` / `--no-release` | `release` | the plan's default | the plan's default |
+| Title, slug | `--title`, `--slug` | `title`, `slug` | none | unchanged |
+| Page data | `--db-write-level owner\|editors\|viewers\|link` | `db_write_level` | `editors` | unchanged |
+| Tags | `--tag a,b` (adds them) | `tags` | none | unchanged |
+| Dry run | `--dry-run` | never in the file | — | — |
+
+Precedence is **flag > environment > file**, and the artifact id follows the
+same order. If a flag or `PL4M_ARTIFACT_ID` names a different page from the
+file's `artifact`, the flag or variable wins and the run prints which id it
+used. If the second argument, `--artifact` and `PL4M_ARTIFACT_ID` disagree with
+each other, the run exits 2.
+
+`pl4m.json` is strict. An unknown key, a wrong type, or a value outside a key's
+allowed list exits 2 and names the key. Four keys are refused by name: `token`,
+`api` and `api_origin`, because a pull request that changed the origin would
+send your token to another host, and `source`, because the path to publish
+stays an argument.
+
+## GitHub Actions
+
+```yaml
+name: publish
+on:
+  push:
+    branches: [main]
+# One deploy of this page at a time: two overlapping runs can both finalize,
+# and the later finalize wins (see "Two runs at once").
+concurrency:
+  group: pl4m-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      PL4M_TOKEN: ${{ secrets.PL4M_TOKEN }}
+      PL4M_ARTIFACT_ID: ${{ vars.PL4M_ARTIFACT_ID }}
+    steps:
+      - uses: actions/checkout@<full-sha>   # pin to a SHA
+      - run: npm ci && npm run build
+      - run: npm install --no-save --ignore-scripts @pl4m/cli@0.4.0
+      - run: npx pl4m publish dist --json
+```
+
+Pin every action to a full commit SHA, not a tag.
+
+**Don't give the token to a workflow that runs code from a fork's pull
+request.** A job that checks out a fork's code and holds the token can read
+it. That includes a workflow started by `issue_comment` or
+`workflow_dispatch` that checks out a fork's code itself.
+
+## GitLab CI
+
+```yaml
+publish:
+  image: node:22
+  resource_group: pl4m-publish   # one deploy at a time (see "Two runs at once")
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - npm ci && npm run build
+    - npm install --no-save --ignore-scripts @pl4m/cli@0.4.0
+    - npx pl4m publish dist --json > pl4m.json.out
+  variables:
+    # PL4M_TOKEN and PL4M_ARTIFACT_ID are masked, protected CI/CD variables.
+    GIT_DEPTH: "1"
+```
+
+## Any other CI
+
+```sh
+set -u
+export CI=true PL4M_TOKEN="$(cat /run/secrets/pl4m)" PL4M_ARTIFACT_ID=...
+status=0
+pl4m publish dist --json > result.json || status=$?
+case $status in
+  0) echo "live: $(jq -r .url result.json)" ;;
+  7) echo "published, waiting for an admin" ;;
+  *) echo "failed ($status): $(jq -r '.errors[0].message' result.json)"; exit "$status" ;;
+esac
+```
+
+`set -e` on its own would end the script at the failing `pl4m`, before the
+`case` could read exit 7.
+
+## Publish without releasing
+
+`--release` puts the new version live and `--no-release` leaves it unreleased.
+With neither, the run follows [the plan's
+default](/concepts/artifacts-and-versions#whether-a-publish-goes-live). A
+version published but not released yet exits 0, with `status: not_released`.
+
+For a pull request, a dry run prints what would change and changes nothing:
+
+```sh
+pl4m publish dist --dry-run --json
+```
+
+A dry run catches what the real run would refuse before writing anything: a
+member can't move an admin's `/docs/` route into their own section, and the
+dry run says so with exit 4, as the real run does. What a mounted folder would do is in its output too: as `site_path`,
+with the path the mount uses, when the token and your role may route there, or
+as `site_waiting` when it would wait for an admin.
+
+## Exit codes
+
+The same for every command, classified on the API's error `code`:
+
+| Exit | Means | What to do |
+|---|---|---|
+| `0` | done. "Published, not released yet" is also 0, with `status: not_released` | — |
+| `1` | any other refusal: `VALIDATION_ERROR`, `CONFLICT`, `INVALID_STATE`, `NOT_FOUND`, a build error, taken down | read the message |
+| `2` | usage: the arguments are wrong, and nothing was sent | fix the command or `pl4m.json` |
+| `3` | this CLI is too old (`CLIENT_UPGRADE_REQUIRED`) | update it |
+| `4` | auth: a bad or expired token, a missing scope, or a role that isn't allowed (`UNAUTHORIZED`, `FORBIDDEN`) | mint a token with the scope it names, or ask someone whose role allows it |
+| `5` | refused by the plan or a quota: `QUOTA_EXCEEDED`, `TOO_LARGE`, `TOO_MANY_FILES`, `EMAIL_UNVERIFIED`, `ACCOUNT_REQUIRED`, or `RATE_LIMITED` once the retries are spent | see [plans and limits](/concepts/plans-and-limits) |
+| `6` | network or server: a network failure, a 5xx, `INTERNAL_ERROR`, an upload refused by storage (an expired upload grant included) | run again. After a lost create, check for an empty page first |
+| `7` | published, but waiting for an admin to put it on the site (`site_waiting`) | an admin puts it on the site. A token with `sites:write`, held by a role that may route there, would not have waited |
+
+## `--json`
+
+stdout carries exactly one JSON document; everything meant for a person goes
+to stderr.
+
+On success the document is the publish answer plus, among others, `status` —
+one of `live`, `not_released`, `waiting_for_admin`, `taken_down`, `dry_run` —
+`created`, `site_url`, `site_paths`, `general_access`, and `changes` (each
+setting that changed, with `from` and `to`). A field the token can't read is
+`null`.
+
+On failure it is the error envelope plus `exit_code` and `state`. **`state` is
+read from pl4m after the run has undone what it could**, never taken from what
+the run meant to do. `needs_attention: true` means a person has to look at the
+page: the run left it more open than it found it, or can't confirm what one of
+its own writes did.
+
+A usage error, including a flag with no value or an unknown flag, is one
+document with `exit_code: 2`, wherever `--json` is in the arguments.
+
+## A run that fails part-way
+
+If the page can't be made as public as asked, the run fails before anything is
+created, uploaded or changed. Anything that narrows who can reach the page
+happens before the new version goes live, so new content never reaches the old
+audience. If a step that widens it fails, the run undoes the widenings it made,
+in reverse order. A page the run created is deleted after a failure.
+
+A run that finishes never leaves the page more open than it asked for, and a
+run killed part-way through usually leaves it less open, **with one
+exception**: `--site-path none` on a page that a mounted folder is about to
+route. The folder puts the page on the site first and the run takes it off
+afterwards, so a run killed in between leaves the page on the site, readable
+by the site's audience. If such a run is interrupted, check the page's site
+paths.
+
+## Two runs at once
+
+Two runs for the same page that overlap both create a version, and whichever
+releases last is live. A run that lost its finalize answer never releases its
+version over a newer one another run already put live: it reports
+`not_released`, names the live version, and exits 0.
+
+**Serialize deploys of one page in the CI system:** `concurrency:` on GitHub,
+`resource_group:` on GitLab, as in the examples above.
+
+## Retries
+
+The run retries only what can't make two pages or two versions:
+
+| Request | Retried |
+|---|---|
+| Reads | on network errors, 5xx and 429 |
+| Create | only when the request provably never left, or on a 429 |
+| Reserving a version | up to two more times. A lost answer can leave a gap in the version numbers, which the run reports |
+| Upload | yes |
+| Finalize | never blind: after a lost answer the run reads the version back |
+| Settings, mount, move | yes, with a read-back |
+
+**A lost create answer stops the run with exit 6**, and the message says an
+empty private page may exist. Check before you run `--create` again.
+
+`Retry-After` is honoured up to 60 seconds; a longer wait stops the run with
+the wait in the message. No 4xx other than 429 is ever retried.
