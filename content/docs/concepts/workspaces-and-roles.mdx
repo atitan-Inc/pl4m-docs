@@ -1,6 +1,6 @@
 ---
 title: Workspaces and roles
-description: Personal accounts, teams and their workspace, the four roles, and the folder each member gets.
+description: Personal accounts, teams and their workspace, how people get in, the four roles, and the folder each member gets.
 ---
 
 Everything you publish belongs to a **workspace**. A personal account is one
@@ -21,6 +21,51 @@ workspace per team is not available.
 In the dashboard a personal workspace is at `/me` and a team's at
 `/team/<handle>`. An artifact's own page, `/a/<code>`, is the same wherever it
 lives.
+
+## How people get in
+
+Being on a team is by invitation. Nobody can find a team and join it.
+
+1. Open the team's settings (the gear beside its name in the sidebar) and choose
+   **Members & roles**.
+2. Type the person's email address and choose a role. The form starts at
+   `member`.
+3. Choose **Invite**. The invite is listed under **Pending invites** until they
+   accept, with the date it expires. You can revoke it there.
+
+The person joins when they sign in with that address and it is confirmed.
+
+- A workspace's **owners and admins** can invite people, change roles and
+  remove people. An admin cannot change or remove an owner.
+- **Owners & admins**, in the same settings, is where a team owner makes a
+  member an owner or admin of the team itself. Invite the person first.
+- If the team already has 10 publishers when somebody accepts an invite to
+  publish, they [join as a viewer](/concepts/teams#publishers-and-viewers).
+
+**Somebody who joins by invite gets no personal workspace.** They can make one
+later with **Create personal workspace**, at the bottom of the sidebar or under
+Settings → **Plans & billing**.
+
+## Your profile and your primary workspace
+
+You have one **display name**, whichever workspaces you are in. Teammates see
+it beside your comments and shares. Change it under Settings → **Profile**. It
+is also the name of your personal workspace, if you have one.
+
+If you are in more than one workspace, one is your **primary**. It is the
+default for agents: a new key or a newly connected app starts there unless you
+choose another. To change it, point at a workspace in the sidebar and choose
+**Make primary**. The one you chose is marked **Primary**.
+
+- If you never choose one, it is your personal workspace. If you have none, it
+  is the only team you are in.
+- If you are in several teams and have no personal workspace, **you have no
+  primary until you choose one**.
+- If your primary is a team you can publish in, making a personal workspace later
+  does not replace it.
+- Changing it moves nothing. Keys and apps you already connected stay on the
+  workspace they were made for.
+- Leaving a workspace clears it, if it was your primary.
 
 ## Roles in a workspace
 
@@ -69,9 +114,11 @@ after them, at the top of the workspace. Everyone in the workspace can read
 what is in it. **Only that member can change it**: rename, publish new
 versions, release, share, delete, create subfolders, or move things in or out.
 
-- **A new artifact lands there.** Publishing in a team workspace — from the
-  dashboard, MCP, the CLI or the API — files the new artifact in your own
-  folder.
+- **A new artifact from an agent, the CLI or the API lands there**, unless you
+  name another folder. Where [drafts](#drafts-in-a-team) are switched on, it
+  lands in your Drafts instead.
+- **An upload from the dashboard goes where its dialog says.** You choose the
+  [destination](/upload#upload-a-page-or-a-folder).
 - **Admins and owners cannot write in somebody else's folder** either. The
   role still applies on top, so a viewer cannot write in their own.
 - **The folder itself** — renaming, moving or deleting it, or giving it to
@@ -90,6 +137,35 @@ until you choose to let it follow the folder. See
 [Folders](/concepts/folders#moving-into-a-shared-folder).
 
 A personal account has no reserved folder: you are its only member.
+
+## Drafts in a team
+
+<Callout>
+  Drafts are switched on for the whole service, not per team, and they may not
+  be on yet. If you can publish in the team and do not see **Drafts** under it in
+  the sidebar, they are off, and a new artifact lands in [your own
+  folder](#your-own-folder). A viewer does not see Drafts even when they are on,
+  unless they have some left from before they became a viewer.
+</Callout>
+
+When drafts are on, each member has a private **Drafts** area in the team. Only
+you can open what is in yours. Your teammates cannot, and neither can the
+team's owners and admins. New artifacts from your agent land there first.
+
+**To show one to the team:** open its **⋯** menu, choose **Share with team…**,
+and pick the top level or a folder. If that folder is shared with people, you
+are asked whether they should be able to open it too. Over MCP this is
+`share_with_team`.
+
+**To take one back:** choose **Move to Drafts**. You can do this only with
+something you created. It has to be off the site first, and not shared with a
+whole workspace.
+
+You can share a draft with one person by name without showing it to the team.
+
+A draft here is not the same as an [unreleased
+version](/concepts/artifacts-and-versions#whether-a-publish-goes-live). Drafts
+are about who can open an artifact. Releasing is about which version they see.
 
 ## Who can read the site
 

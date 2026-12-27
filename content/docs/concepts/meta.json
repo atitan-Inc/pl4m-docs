@@ -4,11 +4,13 @@
   "pages": [
     "artifacts-and-versions",
     "sharing-and-links",
+    "comments",
     "workspaces-and-roles",
     "folders",
     "tags",
     "sites",
     "custom-domains",
+    "analytics",
     "teams",
     "plans-and-limits"
   ]

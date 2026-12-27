@@ -184,6 +184,23 @@ artifact, not a credential the CLI mints. See [Sharing and
 links](/concepts/sharing-and-links). `pl4m release <id>` with no version releases the **newest ready**
 version, which is the usual follow-up to a Pro publish.
 
+## Comments and custom domains
+
+*Next release.*
+
+```sh
+pl4m comments <id>                              # the open threads
+pl4m comments <id> ls --status open|resolved|all
+pl4m comments <id> add --body TEXT              # on the whole page
+pl4m comments <id> add --body TEXT --quote Q    # on some text
+pl4m comments reply <comment-id> --body TEXT
+pl4m comments resolve|reopen <comment-id>
+pl4m site domains [--owner ID]                  # your domain, and the records it needs
+```
+
+`pl4m site domains` only reads. Add and remove a domain in the
+[dashboard](/concepts/custom-domains#set-it-up).
+
 ## Your site
 
 ```sh

@@ -1,0 +1,86 @@
+---
+title: Comments
+description: Comment on a page, on a piece of text or on one element. Reply, resolve, and who can do what.
+---
+
+People you give comment access to can leave comments on a page. A comment can be
+about the whole page, a piece of text, or one element such as a button or a
+chart.
+
+Comments show only when you open the page in pl4m, at `app.pl4m.com/a/<code>`.
+**They never show on your [site](/concepts/sites) or custom domain.**
+
+## Add a comment
+
+1. Open the page and choose **Comments**, the speech bubble at the right end of
+   the top bar.
+2. Choose what the comment is about:
+   - **Some text:** select it in the page, then choose the **Comment** button
+     that appears beside it.
+   - **One element:** choose **Pick element** above the page, then click the
+     element.
+   - **The whole page:** choose **Comment on the whole page** in the panel.
+3. Write it and choose **Comment**.
+
+A comment on text or an element gets a number in the page and in the panel, so
+you can match them. Comments can be up to 10,000 characters. Up to 1,000
+characters of the text you select are kept with the comment.
+
+**If you can only comment on the whole page**, the version you are looking at
+was published before text and element comments existed. Publish a new version to
+turn them on.
+
+## Reply, resolve and delete
+
+- **Reply** under any open thread. A resolved thread has no reply box in the
+  dashboard: reopen it first. A reply from an agent or the API opens it again.
+- **Resolve** a thread when it is done. Resolved threads are hidden until you
+  turn on **Show resolved**. You can reopen one.
+- **Edit** or **delete** your own comments. A workspace's owners and admins can
+  delete anyone's. Deleting the first comment in a thread deletes its replies.
+
+## When you publish a new version
+
+Comments belong to the page, not to one version. After you publish again, each
+comment finds its text or element in the new version. If that text or element is
+gone, the comment is kept, in a group called **Unanchored**. You can open the
+version it was written on, if you can open the page's versions.
+
+## Who can comment
+
+You need to be signed in, with a confirmed email address, and one of these:
+
+| | Can comment |
+|---|---|
+| The page's owner | yes |
+| An owner, admin or member of its workspace | yes |
+| A workspace viewer | only if the page is shared with them with comment access, or its link is set to **Can comment** |
+| Someone it is shared with as **Commenter** or **Editor** | yes |
+| Someone it is shared with as **Viewer** | no |
+| Anyone with the link, when the link is set to **Can comment** | yes, after they sign in |
+
+Everyone who can comment sees every comment on the page. Everyone else does not
+see that there are any.
+
+### Let people comment
+
+In the page's **Share** dialog:
+
+- To invite one person, add their email and choose **Commenter**. This needs
+  Standard, Pro or Team.
+- To let anyone with the address comment, set general access to **Anyone with
+  the link** and then **Can comment**. This is on every plan, but [off by default
+  on a team](/concepts/sharing-and-links#on-a-team).
+
+## Emails
+
+You get an email when someone replies in a thread you are part of, or replies on
+a page you made. There is no email for a new thread. Several quick replies in
+one thread send one email, not one each. Each email has an unsubscribe link.
+
+## From an agent or a script
+
+Your agent can read and answer comments: ask it to "list the open comments on
+that page". The [MCP tools](/connect#comments) are `list_comments`,
+`create_comment`, `reply_comment`, `resolve_comment` and `reopen_comment`. The
+[API](/api/comments) has the same actions, plus edit and delete.

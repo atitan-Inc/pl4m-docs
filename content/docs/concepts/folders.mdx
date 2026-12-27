@@ -96,16 +96,39 @@ in one step: one route per artifact, at
   Moving an artifact in puts it up when it is included or the folder publishes
   new items. Moving an artifact out, opting it out, or deleting it takes its
   route down.
-- **Some pages wait.** If you may not publish at that path (a plain team
-  member, or a key without `sites:write`), a page you add does not go up, and
-  a page you rename comes off the site. The new path waits until someone who
-  may presses **Publish**, and the API result lists it in `site_waiting`.
+- **Some pages wait.** If the folder would publish a page you add, but you may
+  not publish at that path (a plain team member, or a key without
+  `sites:write`), the page does not go up. A page you rename comes off the site. The new path waits until someone who
+  may presses **Publish**, and the API result lists it in `site_waiting`. See
+  [below](#pages-that-wait-for-an-admin).
 - **Unpublishing** removes the routes this folder put up and nothing else.
 - A folder can be published at one path, and a path holds one folder.
 
 The same rules as any mount apply: the plan must include a site, and on a team
 site a member can publish only under `/u/<their handle>/`. Unpublishing is
 never blocked by the plan.
+
+### Pages that wait for an admin
+
+A page a member adds to a published folder waits when both of these are true:
+
+- **The folder would publish it:** **Publish new items added to this folder** is
+  on, or the page itself is included.
+- **The member may not publish at that path.** On a team site a member can
+  publish only under `/u/<their handle>/`.
+
+It goes on the site only when somebody who may publish there says so. Nobody
+else's action puts it up by accident. If the folder would not publish the page,
+it stays off the site and nothing waits.
+
+If you are an owner or admin:
+
+1. Open the page, or its folder. A waiting page carries a mark that says so and
+   shows the address it would get.
+2. Choose **Publish** to put it on the site, or **Dismiss** to keep it off.
+
+A dismissed page does not come back by itself. Include it again from the
+folder's **Publish to site…** settings.
 
 ## In the dashboard
 
