@@ -58,7 +58,7 @@ export const exclude = [
   {
     path: "/v1/sites/*/viewer-token",
     reason:
-      "The same thing for a site handle. Reached through get_site_url and " +
+      "The same thing for a site handle. Reached through create_site_sign_in_url and " +
       "`pl4m site open`.",
   },
   {
@@ -66,7 +66,7 @@ export const exclude = [
     reason:
       "Mints the token the /a/<code> app view frames artifact content with. " +
       "Same category as the two above: the documented ways to get an openable " +
-      "URL are get_preview_url and get_site_url, and the URL format is not a " +
+      "URL are get_preview_url and create_site_sign_in_url, and the URL format is not a " +
       "contract.",
   },
   {

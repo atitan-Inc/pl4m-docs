@@ -105,9 +105,10 @@ anything on its own. To cut off a legacy link, set general access back to
 **Restricted**, the same as for anyone else holding the address. Nothing
 mints a new one.
 
-(`revoke_share` still accepts a `link_token_id` and marks that token revoked,
-but the token's state no longer controls access on this path — the
-general-access setting does.)
+(The REST API's `DELETE /v1/artifacts/{artifact_id}/link-tokens/{link_token_id}`
+still marks such a token revoked, but the token's state no longer controls
+access on this path — the general-access setting does. The MCP `revoke_share`
+takes only a `share_id`, and revokes shares, not link tokens.)
 
 ## What an agent cannot see
 

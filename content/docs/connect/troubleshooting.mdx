@@ -1,0 +1,134 @@
+---
+title: Troubleshooting
+description: Causes and fixes when a client cannot connect to pl4m's MCP server, or a tool refuses.
+---
+
+Start with the address. Every client connects to the same one:
+
+```
+https://app.pl4m.com/mcp
+```
+
+Where a client's own screens are involved, this page describes them generically,
+because their wording changes. Their own guides are the reference:
+[Claude](https://claude.com/docs/connectors/building/troubleshooting) and
+[ChatGPT](https://developers.openai.com/plugins/deploy/connect-chatgpt).
+
+## "Couldn't reach the MCP server"
+
+The client could not complete a request to the address.
+
+- **Check the URL.** It must be exactly `https://app.pl4m.com/mcp`, with the
+  path. The OAuth token works at `/mcp` and nowhere else, so a URL pointing at
+  the site root or at the REST API will not work as a connector.
+- **Check the transport.** The hosted server is Streamable HTTP. A client set
+  to stdio will not reach it. The stdio
+  server is [not distributed yet](/connect#two-transports-one-server).
+- **Check your network.** A proxy, VPN or firewall that blocks `app.pl4m.com`
+  looks the same to a client as the server being down.
+- **Try the sign-in discovery.** An unauthenticated request to `/mcp` should
+  answer `401`, with a pointer to the discovery documents. If you get no
+  response at all, the problem is between you and the server.
+
+## "Authorization failed"
+
+Sign-in happens in your browser, on a page on `app.pl4m.com` that names the
+client and the access it is asking for. Approval can fail when:
+
+- **You were not signed in to pl4m.** Only a signed-in person can approve; a
+  token cannot approve another token.
+- **The approval took too long.** A pending approval expires after ten
+  minutes, and the authorization code behind it after sixty seconds. Start the
+  connection again.
+- **You declined, or closed the page.** Start again and approve.
+- **The browser blocked the pop-up or redirect.** Allow it and retry.
+
+If it keeps failing, remove the connector in the client and add it again. That
+registers a fresh client, which needs no id or secret from you.
+
+## It connects, but lists no tools, or a tool fails
+
+`initialize` and `tools/list` need no particular scope, so a connection that
+shows up with no tools is usually the client, not pl4m:
+
+- Disconnect and reconnect, so the client asks for the tool list again.
+- Check that the client has the connector switched on for this conversation.
+  Many clients make that a per-chat choice.
+
+If a tool fails after it is listed, read the result. Every failure is a normal
+result with `ok: false`, and `errors[]` carries a `code` and a `hint` that
+names what to change. See [every result carries `ok`](/connect#every-result-carries-ok).
+
+## A tool says it needs a scope, or a workspace
+
+A credential carries scopes, and a call outside them is refused at that one
+tool, with an error naming the scope it wanted. Other tools keep working.
+
+- **OAuth connector:** the scopes are the ones you approved. To change them,
+  disconnect and connect again, and approve the new list on the approval page.
+- **Personal token:** create one with the scopes you need in the dashboard under
+  Settings → **Connect agents**
+  ([app.pl4m.com/settings/agents](https://app.pl4m.com/settings/agents)).
+- **Site tools:** `unmount` and `move_route` need both `sites:read` and
+  `sites:write`; `mount_artifact` needs only `sites:write`, and
+  `plan_move_route` needs `sites:read`.
+
+A credential is also pinned to a workspace. A call with no `owner_id` goes to
+the workspace the credential was approved for; `list_orgs` lists every owner it
+can act as, and marks the primary one. A tool that reports `NOT_FOUND` or
+`FORBIDDEN` may simply be looking in a different workspace from the one you
+mean: pass `owner_id` from `list_orgs`.
+
+## You approved the wrong workspace
+
+The approval page names the workspace, and the connection acts as the one you
+picked. To change it, disconnect the connector in your client, connect again,
+and choose the other workspace on the approval page. Nothing is moved
+between workspaces by doing this; what was published stays where it is.
+
+## `VALIDATION_ERROR` for an argument
+
+Every tool refuses an argument it does not take, and then reads and writes
+nothing. Over HTTP, `publish_artifact(file_path=…)` and
+`check_site_links(local_dir=…)` are refused this way: those arguments exist
+only on a [local stdio server](/connect#two-transports-one-server). Over HTTP,
+pass the page as `content`.
+
+## `QUOTA_EXCEEDED`
+
+The plan does not allow the call, or a cap is reached. The error's `hint`
+names which: for example, `share` is refused on Free (share by link instead),
+Free includes 25 folders and sharing one needs Standard, Pro or Team, and a
+publish can exceed the account's storage cap. Free up space or [change plan](/concepts/plans-and-limits);
+retrying will not help.
+
+## `RATE_LIMITED`
+
+You hit a metered limit. Over MCP the result carries no `Retry-After` value
+(the REST API sends that header). The link
+check (`check_site_links`) is [metered per hour](/concepts/sites#checking-links).
+`plan_mount` and `plan_move_route` spend the same hourly budget but are never
+refused for it: with none left, they answer without `broken_links` and say why. Wait, then call
+again.
+
+## Disconnect and reconnect
+
+- **In the client:** remove the connector or MCP server you added, in
+  that client's settings, then add it again with the
+  address above.
+- **Tokens:** an access token lasts an hour and a refresh token thirty days; the
+  client renews it for you. Revoking access takes effect on the next call. A
+  URL the agent already minted keeps working for up to 60 seconds (a version
+  URL from `get_preview_url`) or five minutes (a sign-in URL for a
+  members-only site from `create_site_sign_in_url`, or a zip link from
+  `download_version` while the person can still read that version); the
+  permanent link carries no
+  credential at all. See [revoking access](/connect#revoking-access-does-not-recall-a-url-already-minted).
+- **After more than thirty days away**, the refresh token has expired, so
+  connect again.
+- **A personal token:** delete it under Settings → **Connect agents**.
+
+## Where to get help
+
+[pl4m.com/support](https://pl4m.com/support). Include the tool name, the
+`code` and `hint` from the result, and the time of the call.

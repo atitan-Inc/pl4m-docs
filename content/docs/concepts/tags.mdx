@@ -54,7 +54,7 @@ shared with you are found by title and slug only.
 | | |
 |---|---|
 | Dashboard | the explorer's **Filter** menu has a Tags section; an artifact's **⋯** menu has **Tags**; a workspace's **Settings → Tags** lists every tag with how many artifacts carry it |
-| MCP | `list_tags`, `manage_tag`, `tag_artifact`; `publish_artifact(tags=[…])` and `list_artifacts(tag=[…])` |
+| MCP | `list_tags`, `create_tag`, `update_tag`, `delete_tag`, `tag_artifact`; `publish_artifact(tags=[…])` and `list_artifacts(tag=[…])` |
 | CLI | `pl4m tag`, `pl4m tags`, and `--tag` on `publish` and `ls` — [in the next release](/cli#tags) |
 | API | `/v1/tags`, `/v1/artifacts/{id}/tags`, and `?tag=` on `GET /v1/artifacts` — see [the reference](/api/tags) |
 

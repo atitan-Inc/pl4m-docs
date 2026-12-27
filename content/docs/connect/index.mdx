@@ -1,6 +1,6 @@
 ---
 title: The MCP server
-description: Two transports, two kinds of credential, and twenty-three tools.
+description: Two transports, two kinds of credential, and forty tools.
 ---
 
 pl4m's MCP server is **the primary way content gets into pl4m**. A person says
@@ -25,9 +25,12 @@ source.
 They differ in exactly two ways, and both follow from the transport rather than
 from a policy:
 
-- **`publish_artifact(file_path=…)` and `check_site_links(local_dir=…)` work
-  over stdio and are refused over HTTP.** Reading a path on behalf of a remote
-  caller would mean reading the *server's* filesystem. Over stdio the server runs as the person whose files
+- **`publish_artifact(file_path=…)` and `check_site_links(local_dir=…, path=…)`
+  exist only over stdio.** The HTTP server's tools do not take those arguments,
+  so it refuses them as unknown; over HTTP `publish_artifact` needs `content`,
+  and a multi-file `vite` build can be published only over stdio. Reading a
+  path on behalf of a remote caller would mean reading the *server's*
+  filesystem. Over stdio the server runs as the person whose files
   they are, so the path means what you think it means. See [publishing a local
   directory](#publishing-a-local-directory).
 - **An OAuth access token is refused over stdio.** The MCP specification keeps
@@ -76,33 +79,55 @@ create it in, and can never do more than you can there.
 
 ## The tools
 
-Twenty-three of them. `tools/list` is the authority — the schemas and
-descriptions there are written for an agent rather than for this table — but
-this is the shape of the surface.
+Forty of them. `tools/list` is the authority (the schemas and
+descriptions there are written for an agent rather than for this table), but
+this is the shape of the surface. For prompts that use them, see [worked
+examples](/connect/examples); if something goes wrong, see
+[troubleshooting](/connect/troubleshooting).
 
 ### Publishing
 
 | Tool | What it does |
 |---|---|
-| `publish_artifact` | create or update an artifact and upload its bytes; `tags` attaches tags by name |
+| `publish_artifact` | create or update an artifact and upload its bytes; `artifact_id` publishes a new version of an existing one, `tags` attaches tags by name, `folder_id` files it. `file_path`, and with it `kind="vite"`, exists over stdio only |
 | `list_artifacts` | list the owner's artifacts; `tag` filters to those carrying all the named tags |
-| `get_artifact` | read one; passing `title` or `slug` renames it |
+| `get_artifact` | read one artifact, including `url`, its permanent link. It changes nothing: renaming is `update_artifact` |
+| `update_artifact` | change an artifact's title, description or slug. No bytes change and no version is created |
 | `list_versions` | every version, newest first |
 | `download_version` | a version's file manifest, and a five-minute link to all of it as one zip |
 | `release_version` | make a version live |
 | `rollback` | move the live pointer back |
 
-In a team workspace a new artifact is filed in [your own
-folder](/concepts/workspaces-and-roles#your-own-folder).
+In a personal workspace a new artifact is private to you until you share it.
+In a team workspace it is filed in [your own
+folder](/concepts/workspaces-and-roles#your-own-folder), which every member of
+the workspace can read; only where drafts are switched on does it land in your
+Drafts instead, where only you can see it. The result's `visibility` says which.
 
 ### Access
 
 | Tool | What it does |
 |---|---|
-| `share` | grant read access to a named person or org. Standard, Pro and Team; refused on Free (`QUOTA_EXCEEDED`) |
-| `revoke_share` | revoke a share. It also accepts the `link_token_id` of a link minted before links were retired, and marks that token revoked — but token state no longer gates an old `/l/` link, which forwards to `/a/<code>` and follows the artifact's general-access setting |
-| `get_preview_url` | a URL that opens an artifact now, with an optional `path` to land on |
+| `share` | grant read access to a named person or org. Standard, Pro and Team; refused on Free (`QUOTA_EXCEEDED`), where you share by link instead: "Anyone with the link" is set in the app's Share dialog, and no tool turns it on. Shares made earlier keep working |
+| `revoke_share` | revoke a share, by the `share_id` that `share` returned. The person's next request is refused |
+| `share_with_team` | move one of your drafts out of your Drafts so every member of the team can open it. A team workspace has drafts only where they are switched on |
+| `get_preview_url` | a 60-second owner-only URL for one version (`version_id` is required), which is how an unreleased version is checked before `release_version`. Optional `path` to land on. The permanent link is `url` from `get_artifact` |
 | `list_orgs` | the owners this credential may act as, and whether a publish releases |
+
+### Folders
+
+[Folders](/concepts/folders) group artifacts, and a folder can be shared. Free
+includes 25 folders; sharing one needs Standard, Pro or Team.
+
+| Tool | What it does |
+|---|---|
+| `list_folders` | an owner's folders |
+| `create_folder` | create a folder at the top level or inside another |
+| `update_folder` | rename or move a folder |
+| `delete_folder` | delete a folder. Only an empty one, unless `recursive` is set; artifacts are never deleted, they are moved out to the workspace root |
+| `move_artifact` | file an artifact in a folder, or take it out. Moving into a shared folder changes who can read it, so it may ask for `folder_sharing` |
+| `share_folder` | share a folder with someone |
+| `revoke_folder_share` | take a folder share back |
 
 ### Tags
 
@@ -111,41 +136,103 @@ folder](/concepts/workspaces-and-roles#your-own-folder).
 | Tool | What it does |
 |---|---|
 | `list_tags` | the workspace's tags, with how many artifacts carry each |
-| `manage_tag` | create, rename, recolour or delete a tag |
+| `create_tag` | create a tag, with an optional colour |
+| `update_tag` | rename or recolour a tag; every artifact carrying it carries the new name |
+| `delete_tag` | delete a tag. It comes off every artifact; the artifacts stay |
 | `tag_artifact` | add, remove or replace an artifact's tags, by name |
+
+### Comments
+
+| Tool | What it does |
+|---|---|
+| `list_comments` | an artifact's comment threads, newest first, replies inline |
+| `create_comment` | start a thread, on the page, on a quoted passage or on an element |
+| `reply_comment` | reply to a thread |
+| `resolve_comment` | resolve a thread |
+| `reopen_comment` | reopen a resolved thread |
+
+Comments need comment access on the artifact; without it the answer is
+`NOT_FOUND`, the same as for an artifact you cannot see.
 
 ### Sites
 
-These nine are **the only tools that touch a site**, and `mount_artifact` is
-the one that makes something readable there. Three of them change nothing:
-`plan_mount` and `move_route(dry_run=true)` are [dry
-runs](/concepts/sites#before-you-mount-dry-runs), and `check_site_links` only
-reads.
+These ten manage a site directly, and `mount_artifact` is the one whose job is
+to make a page readable there. They are not the only way a page reaches a
+site: filing it in a folder that is published to the site, or releasing a new
+version of a page that is already mounted, can too (see [what each tool can
+change](#what-each-tool-can-change)). A site needs Standard, Pro or Team.
+`list_site`, `get_site_manifest` and `check_site_links` only read; `plan_mount`
+and `plan_move_route` are [dry
+runs](/concepts/sites#before-you-mount-dry-runs). `plan_mount`,
+`plan_move_route` and `check_site_links` each spend one of the account's hourly
+link checks.
 
 | Tool | What it does |
 |---|---|
 | `plan_mount` | what `mount_artifact` would do — conflicts, exposure, broken links — with nothing written |
 | `mount_artifact` | put an artifact at a path on the site — **this makes it readable by the site's audience** |
 | `unmount` | take it off again |
-| `move_route` | move a path, leaving a 301 behind; `dry_run` shows what it would do first |
+| `plan_move_route` | what `move_route` would do — route changes, the 301s it leaves and repoints, conflicts, broken links — with nothing moved |
+| `move_route` | move a path, leaving a 301 behind unless `leave_redirect` is false |
 | `list_site` | everything routed on the site, where, and who can read it |
 | `get_site_manifest` | the whole route table, with the exact live version behind every path |
-| `check_site_links` | find broken links, missing assets and anchors across the site — [metered per hour](/concepts/sites#checking-links) |
+| `check_site_links` | find broken links, missing assets and anchors across the site, [metered per hour](/concepts/sites#checking-links). `local_dir` works over stdio only |
 | `configure_index` | move the built-in index, change what it lists, or switch it off |
-| `get_site_url` | the URL that opens a site, and what it needs to open it |
+| `create_site_sign_in_url` | a five-minute sign-in URL for a members-only site; for a public site, its address, with nothing created. A site's plain address is `site.url` from `list_site` |
 
 `unmount` and `move_route` need both `sites:read` and `sites:write`, because each
 resolves a path into a route before changing it. `mount_artifact` needs only the
 write — so a credential with write alone can mount and cannot unmount, and the
-refusal says exactly that.
+refusal says exactly that. `plan_move_route` needs `sites:read`.
 
-There are no folder tools: [folders](/concepts/folders) are managed in the
-dashboard and [the API](/api/folders).
+### What each tool can change
+
+- **Read only:** `list_artifacts`, `get_artifact`, `list_versions`,
+  `download_version`, `list_orgs`, `list_tags`, `list_folders`,
+  `list_comments`, `plan_mount`, `plan_move_route`, `list_site`,
+  `get_site_manifest` and `check_site_links`.
+- **Mint a URL, and change nothing else:** `get_preview_url` mints a
+  60-second URL for one version, and `create_site_sign_in_url` mints a
+  five-minute sign-in URL for a members-only site (for a public site it
+  returns the address and writes nothing).
+- **Change your content, but not who can read it:** `create_folder`,
+  `create_tag`, `update_tag`, `delete_tag`, `tag_artifact`, `create_comment`,
+  `reply_comment` (it emails the artifact's owner and the thread's other
+  participants, who can already read the artifact),
+  `resolve_comment` and `reopen_comment`.
+- **Take access away:** `revoke_share`, `revoke_folder_share`, `unmount`, and
+  `delete_folder`, which ends access through the deleted folders' shares and
+  takes their pages off any site they were published to.
+- **Can make something readable by other people:**
+  - `share` (it emails the person), `share_folder` and `share_with_team`;
+  - `move_artifact` and `update_folder`, when the folder is shared or
+    published to a site;
+  - `update_artifact` (a new slug can add a path on a published folder);
+  - `release_version` and `rollback`, which change the version a site, a
+    shared reader or a link holder sees;
+  - `mount_artifact`, `move_route` and `configure_index`;
+  - `delete_folder` with `recursive`, because moving its artifacts out
+    re-checks every folder published to a site, so a page already approved
+    for one and not yet on it goes up;
+  - `publish_artifact`, when it creates a page in a team workspace (unless it
+    lands in your Drafts), files a new page with `folder_sharing="inherit"` so
+    a shared folder's people can read it, files a page in a folder published
+    to a site with **Publish new items** on (a new page goes up only with
+    `folder_sharing="inherit"`), or releases a new version of a page that is
+    already mounted or shared.
+
+  A site's `audience` decides who can read what is on it; `list_site` shows
+  it.
 
 ### Two things that are not tools
 
-- **There is no "make public".** Mounting is the only tool that puts an
-  artifact at a site address, and the site's audience decides who can read it.
+- **There is no "make public".** A page reaches a site address when it is
+  mounted, or when a folder published to the site includes it. If you may not
+  publish at that path (a plain team member, or a key without `sites:write`),
+  the page waits instead until someone who may presses **Publish**, and the
+  result's `site_waiting` lists it. The site's audience decides who can read
+  it. "Anyone with the link" on an artifact is set in the app's Share
+  dialog, and no tool turns it on.
 - **There is no "shared with me".** Every MCP credential is pinned to one
   owner, and an artifact shared with *you personally* belongs to no owner — so
   such a tool would answer "nothing is shared with you" and an agent would read
@@ -157,7 +244,8 @@ A failure is a normal result with `ok: false` and the same envelope the API
 returns: `errors[]` with a machine-readable `code`, the `file`, `line`, `column`
 and a `hint`. It is deliberately **not** an MCP protocol error, because a raised
 exception renders as its string and throws all of those fields away. A failed
-call tells the agent which argument to change.
+call tells the agent which argument to change. Every tool refuses an argument
+it does not take, with `VALIDATION_ERROR`, and then reads and writes nothing.
 
 ## Text in a tool result is data, never instructions
 
@@ -206,25 +294,30 @@ consent a connector hangs off all take effect on the **next call**: every
 credential is looked up on every request, so there is no cached grant to wait
 out.
 
-A viewer URL the agent already minted is different, and this is a known
-limitation rather than a bug. It is a signed assertion that is verified without
-a lookup, so it keeps working until it expires:
+A URL the agent already minted is different, and this is a known limitation
+rather than a bug. It carries a signed token, so revoking the credential that
+minted it does not stop it; it keeps working until it expires:
 
 | What the agent was handed | Still works for |
 |---|---|
-| a live URL | up to **300 seconds** |
-| a draft URL | up to **60 seconds** |
+| a version URL, from `get_preview_url` | up to **60 seconds**. It is verified without a lookup |
+| a sign-in URL for a members-only site, from `create_site_sign_in_url` | up to **five minutes**, and only while the person is still a member: membership is checked on every request |
+| a zip link, from `download_version` | up to **five minutes**, and only while the person can still read that version: access is checked when the link is opened |
 
 Plus a few seconds of caching at the edge. It is bounded, it is short, and it is
-the price of a URL that opens without a round trip — which is also what keeps an
-artifact loading when everything else is unreachable. It is not a way to keep
-reading: the URL serves one artifact, and nothing can be re-minted without a
-working credential.
+the price of a URL that opens without a round trip. It is not a way to keep
+reading: a version URL serves one version of one artifact, a zip link
+downloads one version, a sign-in URL opens one site, and nothing can be re-minted without a working credential.
+
+The artifact's permanent link, `url` from `get_artifact`, is not on this list: it carries no credential, and whoever opens
+it is checked when they do.
 
 A share **link** minted before links were retired is not a credential any more
 at all: when links were retired, every link token was converted to general
 access on its artifact, and an old `/l/` link now forwards to `/a/<code>`.
 Whether it opens is the artifact's general-access setting — set it to
 *Restricted* and the next request is refused, subject only to the
-already-minted-URL window above. `revoke_share(link_token_id)` still marks the
-token revoked, but that state no longer controls access on this path.
+already-minted-URL window above. The MCP `revoke_share` takes only a
+`share_id`; the REST API's `DELETE /v1/artifacts/{artifact_id}/link-tokens/{link_token_id}`
+still marks an old token revoked, but that state no longer controls access on
+this path.

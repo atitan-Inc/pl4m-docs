@@ -5,15 +5,15 @@ description: Organising a workspace's artifacts, sharing a folder with people, a
 
 A **folder** organises a workspace's artifacts. Folders nest, an artifact is in
 at most one folder, and a folder belongs to one workspace. Folders are managed
-in the dashboard and [the API](/api/folders); there is no MCP tool or CLI
-command for them.
+in the dashboard, [the API](/api/folders) and [the MCP server](/connect#folders);
+there is no CLI command for them.
 
 | | |
 |---|---|
 | Nesting | up to 8 levels deep. A move that would go deeper is refused, counting everything inside the folder being moved |
 | Name | 1–200 characters, for display |
 | Slug | lowercase letters and digits joined by single hyphens, up to 96 characters, unique among the folders in the same place. Made from the name if you do not give one. It only matters when the folder is [published to a site](#publishing-a-folder-to-the-site) |
-| Deleting | only an **empty** folder — no subfolders and no artifacts. Anything else is `INVALID_STATE`, saying what is in it. Nothing is deleted recursively |
+| Deleting | only an **empty** folder: no subfolders and no artifacts. Anything else is `INVALID_STATE`, saying what is in it. Over MCP, `delete_folder` with `recursive` deletes the folder and the folders beneath it, and moves every artifact in them out to the workspace root; it never deletes an artifact |
 
 Owners, admins and members can create, rename, move and delete folders, and
 move artifacts between them; a viewer can only look. Moving an artifact needs
@@ -91,9 +91,15 @@ in one step: one route per artifact, at
   artifact that opted out of the folder's sharing, has no slug or no live
   version, would sit on a path that is already taken (an existing route is
   never overwritten), or links its assets by absolute path.
-- **It keeps up.** Releasing, rolling back, renaming the slug, or moving an
-  artifact in updates the site; moving an artifact out, opting it out, or
-  deleting it takes its route down.
+- **It keeps up.** Releasing or rolling back a page on the site updates it
+  there. Renaming its slug, or a subfolder it is in, moves it to the new path.
+  Moving an artifact in puts it up when it is included or the folder publishes
+  new items. Moving an artifact out, opting it out, or deleting it takes its
+  route down.
+- **Some pages wait.** If you may not publish at that path (a plain team
+  member, or a key without `sites:write`), a page you add does not go up, and
+  a page you rename comes off the site. The new path waits until someone who
+  may presses **Publish**, and the API result lists it in `site_waiting`.
 - **Unpublishing** removes the routes this folder put up and nothing else.
 - A folder can be published at one path, and a path holds one folder.
 
