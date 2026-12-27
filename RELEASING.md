@@ -25,8 +25,7 @@ deploys from 1. The tag is annotated and points at the deployed commit
 (run in every CI build).
 
 The tags are the deploy record. The README's "deploys" badge is static and
-just links to the tags page: this repo is private, so shields.io cannot read
-it to show a live last-deploy badge.
+just links to the tags page, because the tag list itself is the deploy record.
 
 ## What is live
 
