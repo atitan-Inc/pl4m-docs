@@ -1,6 +1,6 @@
 ---
 title: VS Code and GitHub Copilot
-description: Connect GitHub Copilot in VS Code to pl4m's MCP server, through the Copilot harness.
+description: Connect GitHub Copilot in VS Code to the MCP server of Platform (pl4m.com), through the Copilot harness.
 ---
 
 ## What to point it at
@@ -54,9 +54,9 @@ existing `.mcp.json` is still read.
 
 ## Sign in
 
-When VS Code prompts you, complete pl4m's sign-in in your browser. If the
+When VS Code prompts you, complete Platform's sign-in in your browser. If the
 session's server actions offer **Authenticate**, use it. Do not assume another
-client's sign-in carries over. To check it worked, ask Copilot to call a pl4m
+client's sign-in carries over. To check it worked, ask Copilot to call a Platform
 tool such as `list_artifacts`: an answer that did not come from a tool call
 does not prove the connection.
 
@@ -71,6 +71,6 @@ does not prove the connection.
 
 ## If it is not available
 
-The `chat.mcp.access` setting manages which MCP servers VS Code may use; if pl4m
+The `chat.mcp.access` setting manages which MCP servers VS Code may use; if Platform
 is refused, check it. Either way, [the CLI](/cli) works from VS Code's
 terminal, and `pl4m publish dist/` does not need an MCP server.

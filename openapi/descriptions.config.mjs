@@ -66,6 +66,11 @@ export const guards = [
     pattern:
       /\b[Oo]rg v2\b|\bS\d{1,2}\b|\bt_[0-9a-f]{8}\b|\binvariant \d+|§|\bFINDING\b|\breview r\d|\bslice \d|\bTeam card\b|\bPL4M_[A-Z_]+|#\d{2,}\b/,
   },
+  {
+    why: "cites an internal note, script or decision label",
+    pattern:
+      /\banswers-\d+\b|\bU\d+\b|\bsmoke\.sh\b|\bteam billing v\d+\b|\bmodule header\b|\bcan_read_artifact\b|\bcollab\.[a-z_]+\b|\bUniversal SSL\b|\bwrite service\b/i,
+  },
 ];
 
 /**
@@ -143,8 +148,9 @@ export const descriptions = {
   "/paths//v1/publish/post/description":
     "What `publish_artifact` and `pl4m publish` call. One request creates the " +
     "artifact if it does not exist, uploads the bytes, builds them if they need " +
-    "building, and — on a Free owner, or with `release: true` — makes the new " +
-    "version live. Returns `{ok, artifact_id, version, url, warnings}`.",
+    "building, and, on a Free or Standard owner or with `release: true`, makes " +
+    "the new version live. On Pro and Team a publish is a draft until it is " +
+    "released. Returns `{ok, artifact_id, version, url, warnings}`.",
 
   "/paths//v1/artifacts/{artifact_id}/delete/description":
     "Deletes the artifact and clears its live pointer. It stops being readable " +
@@ -216,9 +222,7 @@ export const descriptions = {
     "mounted at `/` is a legal state and this does not refuse it.\n\n" +
     "Omitting `artifact_ids` means **every mounted artifact, in path order**; an " +
     "explicit list means exactly those, in that order. An empty list is a " +
-    "`VALIDATION_ERROR` rather than a third meaning — \"show nothing\" is " +
-    "`enabled: false`, and two spellings of one state is how a resolver comes to " +
-    "disagree with itself.\n\n" +
+    "`VALIDATION_ERROR`. To show nothing, set `enabled: false`.\n\n" +
     "`PUT` and not `PATCH` because it is a full replacement.",
 
   "/paths//v1/sites/patch/description":
@@ -414,7 +418,8 @@ export const descriptions = {
     "session. `actor_credential` says which kind it was.",
 
   "/components/schemas/ClaimHandleRequest/description":
-    "Claim or change an owner's handle. Lowercase letters, digits and hyphens; at " +
+    "Claim an owner's handle. A handle is permanent: once claimed it cannot be " +
+    "changed. Lowercase letters, digits and hyphens; at " +
     "most 32 characters; never a reserved label; and never the shape of an " +
     "artifact code, because handles and codes share one namespace of hostnames. " +
     "A handle that breaks a rule is a `VALIDATION_ERROR` naming which.",
@@ -546,10 +551,9 @@ export const descriptions = {
 
   "/components/schemas/UpdateSiteRequest/description":
     "The site-level title and description, and the site's toolbar switch. There " +
-    "is **no `audience` field**, and that is the point: a site's audience follows " +
-    "from whether its owner is a person or an org, so an org site cannot be made " +
-    "public by a request. The two text fields are a full replacement — omitting " +
-    "one clears it.",
+    "is no `audience` field. To make a workspace's site public or members-only, " +
+    "use `PUT /v1/sites/publicity`. The two text fields are a full replacement: " +
+    "omitting one clears it.",
 
   "/components/schemas/VersionResponse/description": "One version of an artifact.",
 
@@ -557,8 +561,7 @@ export const descriptions = {
     "The artifact's content-host label, the hostname its raw bytes are served " +
     "under. Immutable, unique, and **not a secret** — every request to it is " +
     "still authorised, so a guessed code buys a 403. It stands in for the " +
-    "artifact's id in the host, which was 36 characters of noise in every " +
-    "share and every screenshot.",
+    "artifact's id in the host.",
 
   "/components/schemas/CreateArtifactRequest/properties/slug/description":
     "Unique per owner. A path on your site can be mapped to it.",
@@ -673,4 +676,91 @@ export const descriptions = {
     "One workspace's share of its team's usage.",
   "/components/schemas/OwnerChoice/description":
     "One owner an `OWNER_REQUIRED` caller may name.",
+  // --- internal notes that leaked into the public reference (issue #22) ---
+  "/components/schemas/AbuseReportRequest/properties/turnstile_token/description":
+    "A Turnstile token. Required when Turnstile is configured for the deployment.",
+
+  "/components/schemas/AbuseReportRequest/properties/url/description":
+    "The page being reported. Any URL is accepted, including one that names nothing on this platform.",
+
+  "/components/schemas/AbuseReportResponse/description":
+    "The id, and nothing else.\n\nNot whether the URL resolved, not the artifact, not the owner.",
+
+  "/components/schemas/ArtifactResponse/properties/may_grant_edit/description":
+    "May a share on this artifact grant `edit`? The `share.editor_role` entitlement of the owning account, answered here so a client does not have to provoke a 402 to find out. Pro and Team: a free account has no editor role at all. What an editor may then do is `capabilities`, not this field.\n\nA grantee sees it for the same reason they see `editors_may_share`: an editor sharing onwards needs to know which permissions the dialog may offer. It says nothing else about the owner's account.",
+
+  "/components/schemas/BillingState/properties/status/description":
+    "The newest Stripe subscription's status, verbatim, or null when there is none. Reported for a person to read and for support; nothing decides anything from it.",
+
+  "/components/schemas/Capabilities/properties/set_live/description":
+    "May move the live pointer: release and rollback. A member always may. An editor may when the owning account allows editors to set the live version, which is off on every plan for now.",
+
+  "/components/schemas/CreateArtifactRequest/properties/visibility/description":
+    "`private`: a draft, which only you can open until you share it with the team (teams only; refused with `PRIVATE_DRAFTS_DISABLED` while drafts are switched off). `workspace`: every member of the workspace; with no `folder_id` it is filed where a publish is filed by default (your reserved member folder, if the team gave you one). Omitted: on a team, a credential pinned to it (an API token, an MCP connector) publishes to your Drafts while drafts are switched on, and only you can see it until you share it with the team; a signed-in session, a personal workspace and drafts switched off get `workspace`. A `folder_id` decides either way: one of your draft folders makes a draft, a team folder a workspace item. Republishing never changes it.",
+
+  "/components/schemas/PublishRequest/properties/visibility/description":
+    "`private`: a draft, which only you can open until you share it with the team (teams only; refused with `PRIVATE_DRAFTS_DISABLED` while drafts are switched off). `workspace`: every member of the workspace; with no `folder_id` it is filed where a publish is filed by default (your reserved member folder, if the team gave you one). Omitted: on a team, a credential pinned to it (an API token, an MCP connector) publishes to your Drafts while drafts are switched on, and only you can see it until you share it with the team; a signed-in session, a personal workspace and drafts switched off get `workspace`. A `folder_id` decides either way: one of your draft folders makes a draft, a team folder a workspace item. Republishing never changes it. Applied only when this publish creates the artifact. With `artifact_id` it may only restate what the artifact already is: a different value is `INVALID_STATE`, before any bytes are stored.",
+
+  "/components/schemas/FolderResponse/properties/site_waiting/description":
+    "Site paths a folder mount wants this page at that it is not on, because nobody allowed to publish there has approved it. On a PATCH that renamed or moved this folder, every page beneath it that a folder mount now wants at a path it is not on. A member's rename takes every page under the folder off its old address. It stays off the site until somebody who may presses Publish; nobody else's change puts it on. Public ones first. Each says whether you may publish it (`can_publish`) and what to tell the reader: \"Waiting for an admin to publish this\", or \"Not on your site yet\" for somebody who can. Only ever filled for the workspace's own people; empty for anyone else.",
+
+  "/components/schemas/GeneralAccessResponse/properties/expires_at/description":
+    "When this grant stops, or null for no expiry of its own.\n\n**The tier's window is separate and also applies.** An owner on a tier with `share.link_expiry_hours` is bounded by that too, measured from the artifact's first publish, so a null here does not mean forever.",
+
+  "/components/schemas/MeteredUsage/description":
+    "Requests, bandwidth and storage, against their allowances.\n\nThe monthly numbers are month-to-date sums, updated about once an hour, so they lag real traffic by up to about an hour.",
+
+  "/components/schemas/QuotaUsage/properties/metered/description":
+    "Requests, bandwidth and storage against this owner's allowances, the current period, and whether usage is near or over an allowance. What the dashboard's Usage page and banner render, and what an agent reads to know how close an account is to its allowance.",
+
+  "/components/schemas/UsageMeter/description":
+    "One meter: what was used, against what, and when it starts again.",
+
+  "/components/schemas/UnsubscribeResponse/properties/scope/description":
+    "What was stopped: `share_notify` (share notifications), `usage_alerts` (the 80% / 100% usage emails) or `comment_notify` (comment-reply emails). The only scopes an unsubscribe link can carry, so a sign-in email is never affected.",
+
+  "/components/schemas/QuotaResponse/properties/entitlements/description":
+    "Every entitlement key and its effective value for this owner: a boolean, a number, or null for unlimited. Overrides are already applied, so a client never has to know which tier anybody is on, and must not branch on one. `handle.claim` and `site.enabled` say whether a username or a site is available to this account.",
+
+  "/components/schemas/QuotaResponse/properties/purchasable_addons/description":
+    "Add-ons this owner can buy right now, as `{add-on key: the entitlement key it raises}`, for example `{\"storage_block\": \"storage.max_bytes\"}` on a paying Team. A client can offer \"add storage\" instead of \"contact sales\" without knowing which plan sells what. Buying one is `PUT /v1/billing/addons/{key}`, for the team's owners and admins.",
+
+  "/components/schemas/OwnerGeneralAccessResponse/properties/allowed/description":
+    "The effective value: the explicit choice if there is one, otherwise the default for this kind of owner.",
+
+  "/components/schemas/OwnerGeneralAccessResponse/properties/explicit/description":
+    "False when nobody has chosen yet, so `allowed` is the kind's default.",
+
+  "/components/schemas/SetOwnerGeneralAccessRequest/properties/allowed/description":
+    "May this account's artifacts be set to 'Anyone with the link'? An organisation starts with this off; a personal account starts with it on. Turning it off stops new public links and also stops serving the ones already set, because it is checked on every request, so it is a way to take an account's public pages down, not only to stop more appearing.",
+
+  "/components/schemas/PublishRequest/properties/archive/description":
+    "A zip or tar.gz, base64-encoded. This is how a `dist/` upload arrives: one archive per publish.",
+
+  "/components/schemas/SearchResponse/properties/shared/description":
+    "Artifacts other people shared with the caller whose title or slug matches: `GET /v1/shared` filtered by the same `q`, prefix matches first. Always empty for a credential pinned to one owner, exactly as that route is. Never overlaps `workspaces`: an artifact of an owner the caller belongs to is listed there instead.",
+
+  "/components/schemas/ShareResponse/properties/expires_at/description":
+    "Always set on an email invite, because an invite that waits forever for a sign-up would be an unbounded pending grant. It survives claiming, so the grant an invite produced is bounded too.",
+
+  "/components/schemas/SitePlanResponse/properties/would_succeed/description":
+    "Whether the real call would succeed, as far as reading can tell. The write itself is checked again at that moment, so a change made in between (somebody else mounting there) can still refuse it.",
+
+  "/components/schemas/SiteRouteResponse/properties/updated_by/description":
+    "Who last moved it. Null if it has never moved, or if that account has since been deleted. A move is authorised against the person making it, not against `created_by`.",
+
+  "/components/schemas/VersionResponse/properties/preview_url/description":
+    "Owner-only draft host `<version_uuid>--draft`. Always authenticated, never publicly cached. Absent while the version is `pending`.",
+
+  "/components/schemas/PublishRequest/properties/release/description":
+    "Free and Standard owners always release. Pro and Team owners default to a draft.",
+
+  "/components/schemas/QuotaDetails/description":
+    "Which cap a `QUOTA_EXCEEDED` hit, as data rather than prose.\n\nA message an agent has to parse to find out which limit it ran into is a message that gets parsed wrong. `limit` is the entitlement key, so a caller can look the same key up in `GET /v1/quota`'s `entitlements` and never has to know which tier anybody is on.",
+
+  "/components/schemas/TierLimits/properties/max_bandwidth_bytes_per_month/description":
+    "Bytes served per calendar month. Free: 10 GiB. Standard: 50 GiB. Pro: 500 GiB. Team: 1 TiB. Binary units. Measured and reported, never enforced: nothing is refused against this number.",
+
+  "/components/schemas/TierLimits/properties/max_objects/description":
+    "Stored files across every version of every artifact: the sum of each version's `file_count`. Free: 2,000. Standard: 20,000. Pro and Team: 200,000. Checked when an upload starts and again at finalize against the files actually written. Where `storage_hard_stop` is true a refusal is `QUOTA_EXCEEDED` with `details.limit = \"objects.max\"`; otherwise the publish succeeds.",
 };

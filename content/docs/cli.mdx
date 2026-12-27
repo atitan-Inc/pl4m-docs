@@ -70,8 +70,8 @@ mode `0700`. `$PL4M_CONFIG_HOME` or `$XDG_CONFIG_HOME` move the directory.
 
 `--api` must be `https`, or `http` on a loopback address. Anything else needs
 `--insecure`: a token in a plaintext `Authorization` header on an open network
-is not something to do by accident, and a reverse proxy on a trusted network is
-a decision worth typing.
+is not something to do by accident. Use `--insecure` only when you mean to, for
+example behind a reverse proxy on a trusted network.
 
 The **stdio MCP server reads the same file**, so `pl4m login` is also how you
 would set up a local agent without putting a secret in a host's config.
@@ -283,7 +283,7 @@ stops. Ctrl-C stops it.
 
 ### `pl4m check`
 
-Checks every link on your site, **on the service, from pl4m's own storage** —
+Checks every link on your site, **on the service, from the storage of Platform (pl4m.com)** —
 nothing is fetched from the internet. With `<dir> --path /docs/` it checks as if
 that local build were mounted at `/docs/`, so you can check before you publish
 or mount; the directory is read under the same five rules as

@@ -3,17 +3,16 @@ title: The MCP server
 description: Two transports, two kinds of credential, and 41 tools.
 ---
 
-pl4m's MCP server is **the primary way content gets into pl4m**. A person says
-"publish this to my pl4m" and their agent calls `publish_artifact`. The CLI and
-the dashboard wrap the same endpoints, so there is nothing an agent can do here
-that is a different code path from what a person can do.
+The MCP server of Platform (pl4m.com) is **the primary way content gets into Platform**. A person says
+"publish this to my Platform" and their agent calls `publish_artifact`. The CLI and
+the dashboard call the same endpoints, so an agent and a person can do the
+same things.
 
 Claude Code users: the easiest way to get this is [the pl4m plugin](/skills),
 which installs the server and two skills together.
 
-Agents: `https://pl4m.com/connect.md` is where pl4m.com will publish these
-steps in plain Markdown; until it is live, the pages in this section are the
-source.
+Agents: [pl4m.com/connect.md](https://pl4m.com/connect.md) has these steps in
+plain Markdown.
 
 ## Two transports, one server
 
@@ -22,8 +21,7 @@ source.
 | **HTTP** | Streamable HTTP | `https://app.pl4m.com/mcp` | a personal token, or OAuth through the browser |
 | **stdio** | stdin/stdout | the `pl4m-mcp` command, on your machine | `PL4M_TOKEN`, or what `pl4m login` saved |
 
-They differ in exactly two ways, and both follow from the transport rather than
-from a policy:
+They differ in two ways:
 
 - **`publish_artifact(file_path=…)` and `check_site_links(local_dir=…, path=…)`
   exist only over stdio.** The HTTP server's tools do not take those arguments,
@@ -274,8 +272,7 @@ refusal says exactly that. `plan_move_route` needs `sites:read`.
   dialog, and no tool turns it on.
 - **There is no "shared with me".** Every MCP credential is pinned to one
   owner, and an artifact shared with *you personally* belongs to no owner — so
-  such a tool would answer "nothing is shared with you" and an agent would read
-  that as a fact about the world rather than a fact about its credential.
+  such a tool could only answer for the one owner the credential is pinned to.
 
 ## Every result carries `ok`
 
@@ -333,8 +330,7 @@ consent a connector hangs off all take effect on the **next call**: every
 credential is looked up on every request, so there is no cached grant to wait
 out.
 
-A URL the agent already minted is different, and this is a known limitation
-rather than a bug. It carries a signed token, so revoking the credential that
+A URL the agent already minted is different, and this is a known limitation. It carries a signed token, so revoking the credential that
 minted it does not stop it; it keeps working until it expires:
 
 | What the agent was handed | Still works for |
@@ -343,8 +339,7 @@ minted it does not stop it; it keeps working until it expires:
 | a sign-in URL for a members-only site, from `create_site_sign_in_url` | up to **five minutes**, and only while the person is still a member: membership is checked on every request |
 | a zip link, from `download_version` | up to **five minutes**, and only while the person can still read that version: access is checked when the link is opened |
 
-Plus a few seconds of caching at the edge. It is bounded, it is short, and it is
-the price of a URL that opens without a round trip. It is not a way to keep
+Plus a few seconds of caching at the edge. It is bounded and short. It is not a way to keep
 reading: a version URL serves one version of one artifact, a zip link
 downloads one version, a sign-in URL opens one site, and nothing can be re-minted without a working credential.
 

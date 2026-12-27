@@ -24,7 +24,7 @@ read it rather than inferring it from the kind of account.
 
 <Callout type="warn">
   **Mounting is the one step that makes something readable on a site.**
-  Everything else in pl4m publishes privately. On a public site, a mounted path
+  Everything else in Platform (pl4m.com) publishes privately. On a public site, a mounted path
   is readable by anyone with no credential at all. Un-mounting makes it private
   again.
 </Callout>
@@ -65,9 +65,7 @@ configured at a path nothing reaches. Nothing refuses it.
 
 Omitting the list of artifacts means *every mounted artifact, in path order*. An
 explicit list means exactly those, in that order. An empty list is a
-`VALIDATION_ERROR` rather than a third meaning — "show nothing" is switching the
-index off, and two spellings of one state is how a resolver comes to disagree
-with itself.
+`VALIDATION_ERROR`. To show nothing, switch the index off.
 
 ## Moving a path
 
@@ -152,7 +150,7 @@ site's routing, and `pl4m check` checks its links — in the CLI's next release.
 ## Checking links
 
 `check_site_links` (`pl4m check`, `POST /v1/sites/link-check`) reads every
-mounted page **from pl4m's own storage** — nothing is fetched from the internet —
+mounted page **from Platform's own storage** — nothing is fetched from the internet —
 and reports each problem with its page, file, line and column:
 
 | Code | Means |
@@ -191,7 +189,7 @@ agent wrote runs somewhere it cannot reach your account.
 
 ## Custom domains
 
-Custom domains are live on **Pro and Team**, one per workspace: you can serve
+Custom domains are available on **Pro and Team**, one per workspace: you can serve
 your site from the apex or a subdomain of a domain you own. Free and Standard
 do not include one. [Custom domains](/concepts/custom-domains) covers the DNS
 setup, and [Plans and limits](/concepts/plans-and-limits) the plans.

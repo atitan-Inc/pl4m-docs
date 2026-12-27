@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-description: Causes and fixes when a client cannot connect to pl4m's MCP server, or a tool refuses.
+description: Causes and fixes when a client cannot connect to the MCP server of Platform (pl4m.com), or a tool refuses.
 ---
 
 Start with the address. Every client connects to the same one:
@@ -35,7 +35,7 @@ The client could not complete a request to the address.
 Sign-in happens in your browser, on a page on `app.pl4m.com` that names the
 client and the access it is asking for. Approval can fail when:
 
-- **You were not signed in to pl4m.** Only a signed-in person can approve; a
+- **You were not signed in to Platform.** Only a signed-in person can approve; a
   token cannot approve another token.
 - **The approval took too long.** A pending approval expires after ten
   minutes, and the authorization code behind it after sixty seconds. Start the
@@ -49,7 +49,7 @@ registers a fresh client, which needs no id or secret from you.
 ## It connects, but lists no tools, or a tool fails
 
 `initialize` and `tools/list` need no particular scope, so a connection that
-shows up with no tools is usually the client, not pl4m:
+shows up with no tools is usually the client, not Platform:
 
 - Disconnect and reconnect, so the client asks for the tool list again.
 - Check that the client has the connector switched on for this conversation.
