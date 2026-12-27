@@ -126,6 +126,8 @@ export const descriptions = {
     "See [Connect your agent](/connect).",
   ].join("\n"),
 
+  "/info/summary": "Publish, version, release and share artifacts on Platform (pl4m.com).",
+
   // --- operations ---------------------------------------------------------
   "/paths//v1/billing/checkout/post/description":
     "Returns a hosted checkout URL to open at the top level. Refuses with 409 " +
@@ -285,7 +287,8 @@ export const descriptions = {
     "Renames or moves a folder. **A move changes who can read everything beneath " +
     "the folder, immediately.** So moving into a parent that is shared with " +
     "anybody requires `folder_sharing` — `inherit` or `keep_private` — and is " +
-    "`CHOICE_REQUIRED` without it: pl4m never chooses who can read something. " +
+    "`CHOICE_REQUIRED` without it: Platform (pl4m.com) never chooses who can " +
+    "read something. " +
     "On Free nothing is asked: a move that would let anyone new open what is " +
     "beneath the folder lands it `keep_private`, and an explicit `inherit` is " +
     "refused; a move that adds nobody keeps its setting, and `inherit` is " +
@@ -341,6 +344,17 @@ export const descriptions = {
     "API token acts as the owner it was issued for, so `workspaces` holds at " +
     "most that one group and `shared` is always empty.",
 
+  "/paths//v1/owners/{owner_id}/members/post/description":
+    "Add a member by user id, or invite an address.\n\n" +
+    "**By email always creates an invite**, whether or not the address has an " +
+    "account, and the response is the same shape either way. That is " +
+    "deliberate: a response that differed would let anyone who can create an " +
+    "org test which addresses have Platform accounts, and adding somebody to an " +
+    "org without their agreement is not a neutral act — the org's members can " +
+    "then see their address, and a `member` can publish under the org's name.\n\n" +
+    "By user id adds directly. The caller already knows who that is, so there " +
+    "is nothing to enumerate.",
+
   "/paths//v1/sites/folder-mounts/post/description":
     "Publishes a folder to a site path: one route per included artifact, at " +
     "`<path_prefix><subfolder slugs>/<artifact slug>/`, and the decisions about " +
@@ -350,7 +364,7 @@ export const descriptions = {
     "says. A folder's shares do not apply on the site.",
 
   "/paths//v1/sites/link-check/post/description":
-    "Reads every mounted page from pl4m's own storage — nothing is fetched from " +
+    "Reads every mounted page inside Platform (pl4m.com) — nothing is fetched from " +
     "the internet — and reports, per page with the file and line: internal " +
     "links that will 404 (`BROKEN_LINK`), images, scripts and stylesheets " +
     "missing from the archive (`MISSING_ASSET`), `#id` anchors with no such " +
@@ -718,6 +732,12 @@ export const descriptions = {
 
   "/components/schemas/UnsubscribeResponse/properties/scope/description":
     "What was stopped: `share_notify` (share notifications), `usage_alerts` (the 80% / 100% usage emails) or `comment_notify` (comment-reply emails). The only scopes an unsubscribe link can carry, so a sign-in email is never affected.",
+
+  "/components/schemas/CreateApiTokenResponse/properties/token/description":
+    "Shown once. Platform (pl4m.com) cannot show it again.",
+
+  "/components/schemas/UpdateOwnerRequest/properties/logo_url/anyOf[0]/description":
+    "An absolute `https://` URL for the workspace logo: printable ASCII (punycode hosts, percent-encoded paths), no `user:password@`. `javascript:`, `data:`, `http:` and relative URLs are refused. A reference only — Platform (pl4m.com) does not host the image.",
 
   "/components/schemas/QuotaResponse/properties/entitlements/description":
     "Every entitlement key and its effective value for this owner: a boolean, a number, or null for unlimited. Overrides are already applied, so a client never has to know which tier anybody is on, and must not branch on one. `handle.claim` and `site.enabled` say whether a username or a site is available to this account.",
