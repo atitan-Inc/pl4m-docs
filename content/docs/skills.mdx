@@ -41,7 +41,7 @@ claude plugin install pl4m@pl4m
 On Claude Code 2.1.275 or later it is one step:
 `/plugin install pl4m --marketplace atitan-Inc/pl4m-plugin`.
 
-Then run `/mcp`, pick **pl4m**, and sign in. That sign-in is the same OAuth
+If the install summary asks for it, run `/reload-plugins`. Then run `/mcp`, pick **pl4m**, and sign in. That sign-in is the same OAuth
 flow documented on [the MCP server page](/connect): the server is an OAuth 2.1
 authorization server, so there is no client id to copy and no token to paste.
 Ask for something like "publish this page to pl4m" or "make me a link-in-bio
@@ -209,26 +209,29 @@ remote MCP server (Streamable HTTP) with OAuth discovered from the server
 itself. Any MCP client points at the same URL, `https://app.pl4m.com/mcp`, with
 no key:
 
-- **Cursor** — in `~/.cursor/mcp.json`, then sign in from Cursor's MCP
-  settings ([details](/connect/cursor)):
+- **Cursor** — in `~/.cursor/mcp.json`, then sign in from **Customize** in
+  the sidebar ([details](/connect/cursor)):
   ```json
   { "mcpServers": { "pl4m": { "url": "https://app.pl4m.com/mcp" } } }
   ```
-- **VS Code** — an HTTP server:
+- **VS Code** — through the Copilot harness, in `~/.copilot/mcp-config.json`
+  ([details](/connect/vscode)):
   ```json
-  { "servers": { "pl4m": { "type": "http", "url": "https://app.pl4m.com/mcp" } } }
+  { "mcpServers": { "pl4m": { "type": "http", "url": "https://app.pl4m.com/mcp", "tools": ["*"] } } }
   ```
 - **claude.ai / Claude Desktop / Cowork** — a custom connector with that URL;
-  on Team and Enterprise an owner adds it once for the organisation
-  ([details](/connect/claude)).
+  on Team and Enterprise an owner adds it for the organisation, then each
+  member connects it ([details](/connect/claude)).
 - **ChatGPT** — Plugins → **+** → *Add custom MCP server* (desktop: Settings →
   MCP servers, type Streamable HTTP), name `pl4m`, the URL above, sign-in
   method **OAuth**. On ChatGPT web this is a Business / Enterprise / Edu
-  feature ([details](/connect/chatgpt)).
+  feature, and adding a server is limited to admins and owners unless an
+  Enterprise/Edu admin grants it ([details](/connect/chatgpt)).
 - **Codex** — `url = "https://app.pl4m.com/mcp"` under the server in
-  `~/.codex/config.toml`.
+  `~/.codex/config.toml` ([details](/connect/chatgpt#codex)).
 - **Gemini CLI** —
-  `gemini mcp add --transport http pl4m https://app.pl4m.com/mcp`.
+  `gemini mcp add --transport http pl4m https://app.pl4m.com/mcp`
+  ([details](/connect/gemini)).
 - **Anything else** — a remote HTTP MCP server at that URL;
   [other clients](/connect/other-clients) has the general recipe.
 

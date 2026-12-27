@@ -3,6 +3,11 @@ title: Cursor
 description: Connect Cursor to pl4m's MCP server — the install deeplink, or one entry in ~/.cursor/mcp.json.
 ---
 
+Cursor was renamed [Grok Build](https://grok.com/news/cursor-is-now-grok-build)
+in November 2026. These steps apply to the renamed app: it still uses the
+`cursor://` deeplink and the `mcp.json` files below, and the cursor.com/docs
+MCP pages redirect to docs.grok.com.
+
 ## What to point it at
 
 ```
@@ -19,20 +24,29 @@ The quickest path is the install deeplink. pl4m's dashboard (Settings →
 **Connect agents**, [app.pl4m.com/settings/agents](https://app.pl4m.com/settings/agents)) generates a
 `cursor://anysphere.cursor-deeplink/mcp/install?…` link for you — clicking it
 opens Cursor, which shows the server and asks before adding anything.
-Approving it writes the entry into `~/.cursor/mcp.json`:
+
+The link has the form
+`cursor://anysphere.cursor-deeplink/mcp/install?name=pl4m&config=…`, where
+`config` is the server's entry as JSON, base64-encoded, then URL-encoded.
+
+Or add the entry by hand:
 
 ```json
 { "mcpServers": { "pl4m": { "url": "https://app.pl4m.com/mcp" } } }
 ```
 
-The same JSON pasted into `~/.cursor/mcp.json` by hand does the same job.
-Either way, sign in from Cursor's MCP settings pane afterward.
+Put it in `~/.cursor/mcp.json` to have pl4m in every project, or in
+`.cursor/mcp.json` inside one project to scope it there. Cursor's hosted Cloud
+Agents do not read `~/.cursor/mcp.json`.
 
-One note on the vendor's own documentation: Cursor was acquired and renamed,
-so its page on install links (cursor.com/docs/mcp/install-links) now redirects
-to docs.grok.com under the "Grok Build" brand. That is the same product, and it
-still documents this exact `cursor://` deeplink scheme — the redirect is
-expected.
+Then sign in: open **Customize** in the sidebar, where MCP servers are enabled
+and managed, and complete the OAuth sign-in in your browser. Cursor uses
+dynamic client registration and PKCE, which is what pl4m expects. If it does
+not connect, the Output panel's **MCP Logs** shows why.
+
+On an Enterprise plan, an admin can restrict which MCP servers members may run
+with an allowlist. If pl4m is refused, ask your admin to allow
+`https://app.pl4m.com/mcp`.
 
 ## What works regardless
 

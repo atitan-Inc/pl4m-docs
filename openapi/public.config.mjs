@@ -58,7 +58,7 @@ export const exclude = [
   {
     path: "/v1/sites/*/viewer-token",
     reason:
-      "The same thing for a site handle. Reached through get_site_url and " +
+      "The same thing for a site handle. Reached through create_site_sign_in_url and " +
       "`pl4m site open`.",
   },
   {
@@ -66,7 +66,7 @@ export const exclude = [
     reason:
       "Mints the token the /a/<code> app view frames artifact content with. " +
       "Same category as the two above: the documented ways to get an openable " +
-      "URL are get_preview_url and get_site_url, and the URL format is not a " +
+      "URL are get_preview_url and create_site_sign_in_url, and the URL format is not a " +
       "contract.",
   },
   {
@@ -203,8 +203,8 @@ export const exclude = [
   {
     path: "/v1/artifacts/*/views",
     reason:
-      "View analytics, a feature these docs do not document yet. Withheld " +
-      "with the rest of the analytics routes until it is a documented surface.",
+      "View analytics. Concepts > Analytics documents the dashboard; the " +
+      "routes are withheld until they are a supported API surface.",
   },
   {
     path: "/v1/artifacts/*/views/*",
@@ -222,29 +222,75 @@ export const exclude = [
     path: "/v1/owners/*/gtm",
     reason:
       "Sets a Google Tag Manager container for an account's pages, part of the " +
-      "same undocumented analytics surface.",
+      "same analytics surface.",
   },
   {
     path: "/v1/billing/addons/*",
     reason:
-      "Team storage add-ons. The Team plan is not available yet, and these " +
-      "docs do not document its billing.",
+      "Team storage add-ons, which an owner or admin sets on the dashboard's " +
+      "billing page.",
+  },
+
+  // --- signed-in only, or not available yet ------------------------------
+  {
+    path: "/v1/me",
+    methods: ["patch"],
+    reason:
+      "A signed-in person only: an API token or a connected app is refused, so there is no call here to document.",
+  },
+  {
+    path: "/v1/me/notifications",
+    reason:
+      "A signed-in person only: an API token or a connected app is refused, so there is no call here to document.",
+  },
+  {
+    path: "/v1/owners/personal",
+    reason:
+      "A signed-in person only: an API token or a connected app is refused, so there is no call here to document. The dashboard uses it when somebody who joined through a team invite asks for a personal workspace.",
+  },
+  {
+    path: "/v1/owners/*/workspaces",
+    reason:
+      "A team has one workspace: the limit is 1 on every plan, so creating a second is always refused and the list is empty. Creating one also needs a signed-in person. Publish these when the limit rises.",
+  },
+  {
+    path: "/v1/owners/*/archive",
+    reason:
+      "As above: only a second workspace can be archived.",
+  },
+  {
+    path: "/v1/owners/*/unarchive",
+    reason:
+      "As above.",
+  },
+  {
+    path: "/v1/config",
+    reason:
+      "Which of the deployment's own switches are on, for the dashboard to draw the right screens. Not per caller.",
+  },
+  {
+    path: "/v1/meta",
+    reason:
+      "The running release and the CLI versions it accepts, which the CLI reads for its own update message.",
+  },
+  {
+    path: "/v1/billing/workspace-plans",
+    reason:
+      "The prices behind the dashboard's Create team form, for a signed-in person.",
   },
 
   // --- custom domains: live, but not part of this reference --------------
   //
   // Custom domains are on for Pro and Team (one per workspace). These routes
-  // stay withheld because there is no supported self-serve surface for
-  // managing a hostname yet — the dashboard has no screen for it either —
-  // not because the feature is off. Whether they become part of the public
+  // stay withheld because the dashboard is the supported place to manage a
+  // hostname, not because the feature is off. Whether they become part of the public
   // reference is a product decision, not a docs one.
   {
     path: "/v1/sites/hostnames",
     reason:
-      "Custom domains are live on Pro and Team, but there is no supported " +
-      "self-serve way to manage a hostname yet; the add/list routes are " +
-      "withheld until there is a supported API surface. Concepts > Custom " +
-      "domains documents the feature.",
+      "Custom domains are live on Pro and Team, and set up in the dashboard. " +
+      "The routes are withheld until there is a supported API surface. " +
+      "Concepts > Custom domains documents the feature.",
   },
   {
     path: "/v1/sites/hostnames/*",
@@ -336,6 +382,14 @@ export const tags = [
   {
     name: "folders",
     description: "Organise a workspace's artifacts into folders, share a folder with named people, and see what a folder holds.",
+  },
+  {
+    name: "comments",
+    description: "Comment threads on an artifact: start one, reply, resolve, reopen, edit and delete.",
+  },
+  {
+    name: "transfers",
+    description: "Move a personal artifact or folder into a team. A dry run says what would change first.",
   },
   {
     name: "tags",

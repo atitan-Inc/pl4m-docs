@@ -1,0 +1,86 @@
+---
+title: Upload from the dashboard
+description: Publish a page or a built folder by dropping it into the dashboard, with no agent and no terminal.
+---
+
+You can publish without an agent. Drop a file or a built folder into the
+dashboard and pl4m publishes it.
+
+## Upload a page or a folder
+
+1. Open [app.pl4m.com](https://app.pl4m.com) and go to the workspace or folder
+   you want it in.
+2. Choose **Upload**, beside **New folder**. Or drag your file onto the list.
+3. Drop a file or folder in the dialog, or use **Choose file** or **Choose
+   folder**.
+4. Check the **title** and the **destination**. You can change both. The dialog
+   says who will be able to see the page.
+5. Choose **Upload**. When it finishes, the new page opens.
+
+**On Pro and Team, the upload is not live yet.** Open **Versions**, the version
+number in the top bar, and choose **Set live**. On Free and Standard it is live
+at once.
+
+You can close the dialog while it uploads. The upload keeps going, and its
+progress stays on screen while you use the rest of the dashboard.
+
+You see **Upload** only where you may publish. A viewer does not see it, and
+nobody sees it in another member's own folder.
+
+## What you can upload
+
+| | |
+|---|---|
+| One page | an `.html` file |
+| One component | a `.jsx` or `.tsx` file, built for you |
+| A built folder | such as `dist/`, with `index.html` at the top |
+| An archive of a built folder | `.zip`, `.tgz` or `.tar.gz` |
+
+Several files dropped together count as one folder.
+
+**Upload the built folder, not your source code.** If the dialog says "This
+looks like source code", run your build first and drop the `dist` folder.
+
+**A folder or an archive can be up to 23 MiB**, measured after the folder is
+zipped. **A single page or component can be up to 16 MiB.** Your plan's own
+[sizes](/concepts/plans-and-limits#sizes) apply too. For a bigger folder, use
+[the CLI](/cli#publishing): `pl4m publish ./dist`.
+
+## What is left out
+
+Some files are never uploaded, and the dialog lists each one it leaves out:
+
+- files and folders that start with a dot, such as `.env` and `.git`
+- `*.pem` and `*.key` files
+- `node_modules` and `__MACOSX`
+
+## Who can see it
+
+| Where you upload | Who can open it |
+|---|---|
+| Your personal workspace | only you, until you [share it](/concepts/sharing-and-links) |
+| A team workspace | every member of the workspace, once you set it live. Before that, viewers cannot open it |
+
+The dialog asks whether the page should follow the folder or stay private in two
+cases:
+
+- the folder is shared with people, and you are on a paid plan
+- the folder is published to your site with [**Publish new items added to this
+  folder**](/concepts/folders#publishing-a-folder-to-the-site) on
+
+Neither answer is chosen for you.
+
+## A new version of a page
+
+Upload always makes a new page. To publish a new version of a page you already
+have, use [your agent](/connect) or `pl4m publish <file> <artifact-id>` from
+[the CLI](/cli#publishing).
+
+## If it does not work
+
+| Message | What to do |
+|---|---|
+| It may have been published | the connection dropped at the end. Look in the destination before you upload again, or you may get two copies |
+| It's too large to publish | use the CLI |
+| It didn't build | fix the error shown, then upload again |
+| You've reached your plan's number of pages | delete a page or [upgrade](/concepts/plans-and-limits) |

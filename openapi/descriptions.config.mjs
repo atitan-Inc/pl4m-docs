@@ -61,6 +61,11 @@ export const guards = [
     why: "names a test or a test file",
     pattern: /\btest_[a-z_]+\b|\bpytest\b|\bvitest\b|\bplaywright\b/i,
   },
+  {
+    why: "cites internal planning, a ticket or a deploy variable",
+    pattern:
+      /\b[Oo]rg v2\b|\bS\d{1,2}\b|\bt_[0-9a-f]{8}\b|\binvariant \d+|§|\bFINDING\b|\breview r\d|\bslice \d|\bTeam card\b|\bPL4M_[A-Z_]+|#\d{2,}\b/,
+  },
 ];
 
 /**
@@ -117,6 +122,24 @@ export const descriptions = {
   ].join("\n"),
 
   // --- operations ---------------------------------------------------------
+  "/paths//v1/billing/checkout/post/description":
+    "Returns a hosted checkout URL to open at the top level. Refuses with 409 " +
+    "when the account already has an active subscription: change a plan from " +
+    "the portal instead.",
+
+  "/components/schemas/RedirectResponse/description":
+    "A URL to send the browser to, at the top level.",
+
+  "/components/schemas/SiteResponse/properties/audience/description":
+    "Who can read the site: `public` is anybody on the internet, " +
+    "`org_members` is the workspace's members.",
+
+  "/components/schemas/OwnerResponse/properties/org_role/description":
+    "Your role on the team itself, `owner` or `admin`, or null.",
+
+  "/components/schemas/OwnerResponse/properties/archived_at/description":
+    "When the workspace was archived, which makes it read-only. Null when it is live.",
+
   "/paths//v1/publish/post/description":
     "What `publish_artifact` and `pl4m publish` call. One request creates the " +
     "artifact if it does not exist, uploads the bytes, builds them if they need " +
@@ -547,4 +570,107 @@ export const descriptions = {
   "/components/schemas/VersionStatus/description":
     "A version is `pending` while its bytes are on their way and `ready` once " +
     "they have been validated and stored. Only a `ready` version can be released.",
+
+  // --- refreshed for v1.2.0: what the contract says with ticket numbers,
+  // milestones and deploy variables taken out. ----------------------------
+  "/paths//v1/artifacts/{artifact_id}/transfer/post/description":
+    "Moves it from **Personal into a team**, by its owner, who must be able to add work in the team. Nothing moves out of a team. `dry_run: true` answers with what would change and changes nothing. The link (`/a/<code>`) stays the same. Moving something out of Personal needs a signed-in session, not a key, and afterwards a key connected to Personal can no longer update it.",
+  "/paths//v1/folders/{folder_id}/transfer/post/description":
+    "Moves it from **Personal into a team**, by its owner, who must be able to add work in the team. Nothing moves out of a team. `dry_run: true` answers with what would change and changes nothing. The link (`/a/<code>`) stays the same. Moving something out of Personal needs a signed-in session, not a key, and afterwards a key connected to Personal can no longer update it. A folder moves with everything in it, at most 500 items.",
+  "/paths//v1/artifacts/{artifact_id}/scope/post/description":
+    "`scope: workspace` is **Share with team**: your draft moves into the workspace, at its top level or in `folder_id`. When that folder is shared, `folder_sharing` is needed (`CHOICE_REQUIRED` otherwise). `scope: private` is **Move to my drafts**: only for an artifact you created, on a team, and never while it is on the site (`SITE_MOUNTED`) or shared with a workspace. It needs drafts to be switched on (`PRIVATE_DRAFTS_DISABLED`). Somebody else's draft is `NOT_FOUND`, whatever your role.",
+  "/paths//v1/folders/{folder_id}/scope/post/description":
+    "`scope: workspace` is **Share with team**: your draft folder and everything in it move into the workspace, at its top level or in `folder_id`. `scope: private` is **Move to my drafts**: only for a folder whose every item you created, never a member's own folder, and never while anything in it is on the site (`SITE_MOUNTED`). It needs drafts to be switched on (`PRIVATE_DRAFTS_DISABLED`).",
+  "/paths//v1/artifacts/get/parameters[9]/description":
+    "`drafts`: only your drafts. `workspace`: only what the whole workspace sees. `all` (the default): both. Somebody else's drafts are never listed.",
+  "/paths//v1/artifacts/get/parameters[9]/schema/description":
+    "`drafts`: only your drafts. `workspace`: only what the whole workspace sees. `all` (the default): both. Somebody else's drafts are never listed.",
+  "/paths//v1/folders/get/parameters[4]/description":
+    "With `parent_id` only. `drafts`: only your drafts. `workspace`: only what the whole workspace sees. `all` (the default): both. Somebody else's drafts are never listed.",
+  "/paths//v1/folders/get/parameters[4]/schema/description":
+    "With `parent_id` only. `drafts`: only your drafts. `workspace`: only what the whole workspace sees. `all` (the default): both. Somebody else's drafts are never listed.",
+  "/paths//v1/owners/get/description":
+    "Personal first, then teams. `is_primary` marks the default. An API token or a connected app sees only the owners it can act as.",
+  "/paths//v1/owners/{owner_id}/members/{user_id}/patch/description":
+    "**Deprecated.** Use `PUT /v1/owners/{owner_id}/members/{user_id}/role`, which sets the one team role. This sets the workspace role alone.",
+  "/paths//v1/owners/{owner_id}/org-roles/get/description":
+    "**Deprecated.** Use `PUT /v1/owners/{owner_id}/members/{user_id}/role` to set the one team role. Lists who is an `owner` or `admin` of the team.",
+  "/paths//v1/owners/{owner_id}/org-roles/{user_id}/put/description":
+    "**Deprecated.** Use `PUT /v1/owners/{owner_id}/members/{user_id}/role`. Team owners only. The person must already be a member of the team.",
+  "/paths//v1/owners/{owner_id}/org-roles/{user_id}/delete/description":
+    "**Deprecated.** Use `PUT /v1/owners/{owner_id}/members/{user_id}/role`. Removing somebody else's role is for team owners; you can step down from your own. The last team owner cannot go (`INVALID_STATE`).",
+  "/paths//v1/sites/routes/post/description":
+    "Puts an artifact on the site at `path`, readable by whoever the site's audience lets in. On a public site that is anybody on the internet, with no credential. The artifact's own address keeps its own access.",
+  "/paths//v1/sites/sections/get/description":
+    "The parts of a team's site that belong to workspaces other than the team's own. A team has one workspace today, so `sections` is empty. `root_audience` is who can read the site.",
+  "/components/schemas/SiteSectionListResponse/description":
+    "Who can read the site, and the sections the caller may see.",
+  "/components/schemas/SiteManifestAccessRule/description":
+    "Who can read one part of the site. The rule at `/` is the site's own.",
+  "/components/schemas/SiteManifestRoute/properties/audience/description":
+    "Who can read this page at this path.",
+  "/components/schemas/SiteRouteResponse/properties/audience/description":
+    "Who can read this page at this path.",
+  "/components/schemas/SiteResponse/properties/section/description":
+    "Set when `owner_id` named a workspace other than the team's own. Null otherwise.",
+  "/components/schemas/SitePlanExposure/properties/makes_public/description":
+    "True if this would let anyone on the internet read something they cannot read now.",
+  "/paths//v1/sites/folder-mounts/preview/get/description":
+    "What publishing this folder at this path would do. Writes nothing. Lists every item in the folder with the path it would get, whether it is included by default, and the reason when it cannot publish.",
+  "/components/schemas/ArtifactResponse/properties/visibility/description":
+    "`private`: a draft only its creator can open. `workspace`: every member can open it. Null for somebody it was only shared with.",
+  "/components/schemas/FolderResponse/properties/visibility/description":
+    "`private`: one of your draft folders, which nobody else sees. `workspace`: an ordinary folder.",
+  "/components/schemas/SearchArtifactResult/properties/visibility/description":
+    "`private` when the result is in your Drafts on a team, `workspace` otherwise. Somebody else's drafts are never results.",
+  "/components/schemas/PublishResponse/properties/visibility/description":
+    "Where the artifact is: `private` is your Drafts on a team, which only you can open; `workspace` is every member. Null on a rollback.",
+  "/components/schemas/PublishResponse/properties/owner_id/description":
+    "The owner the artifact is in.",
+  "/components/schemas/OwnerResponse/properties/is_primary/description":
+    "Whether this is the workspace a request with no `owner_id` acts as, and the one new keys default to: your chosen primary, else your personal workspace, else your only one.",
+  "/components/schemas/OwnerResponse/properties/drafts_count/description":
+    "How many artifacts are in your own Drafts on this team. Null for an owner with no Drafts, such as a personal workspace.",
+  "/components/schemas/OwnerResponse/properties/joined_as_viewer_since/description":
+    "Set when you accepted an invite to publish on this team while its publisher places were filled, so you joined as a viewer, and nobody has raised your role since.",
+  "/components/schemas/InviteMemberRequest/properties/org_role/description":
+    "`admin` invites the address as a team admin, by email only, with `role` `member`. Only a team owner may send one. If the inviter is no longer a team owner when it is accepted, the person joins as a member.",
+  "/components/schemas/MemberResponse/properties/org_role/description":
+    "The person's team role, `owner` or `admin`, or null. Always null on a personal owner.",
+  "/components/schemas/MemberResponse/properties/team_role/description":
+    "The person's one role: the team role if there is one, else the workspace role. `PUT /v1/owners/{owner_id}/members/{user_id}/role` sets it.",
+  "/components/schemas/OwnerInviteResponse/properties/org_role/description":
+    "`admin` for an invite as a team admin.",
+  "/components/schemas/OwnerInviteResponse/properties/claimed_role/description":
+    "What accepting the invite granted. `viewer` beside a bigger `role` means the team's publisher places were filled at the time.",
+  "/components/schemas/MemberListResponse/properties/publishers/description":
+    "The team's publisher places. Null on a personal owner.",
+  "/components/schemas/PublishersSummary/description":
+    "The team's publisher places: how many are used, the limit, and pending invites.",
+  "/components/schemas/PlanMountRequest/properties/artifact_id/description":
+    "The artifact to mount. Omit it to plan for a page that does not exist yet: the plan then runs every check that is not about the artifact.",
+  "/components/schemas/CredentialInfo/description":
+    "The credential this request was made with, so a script can check what it may do before it writes.",
+  "/components/schemas/ProfileResponse/properties/credential/description":
+    "The credential this request was made with: its kind, scopes, expiry and workspace. Readable with any scope.",
+  "/components/schemas/SiteManifestHostname/properties/stage/description":
+    "Where setup is.",
+  "/components/schemas/SiteWaitingPath/description":
+    "A page a published folder would put on the site, that is waiting for somebody who may publish at that path to approve it.",
+  "/components/schemas/FolderMountResultResponse/description":
+    "What publishing or reconfiguring a folder did. `skipped` lists the items that were left out, each with its reason.",
+  "/components/schemas/CreateFolderMountRequest/description":
+    "Publish a folder at `path_prefix` on its owner's site.",
+  "/components/schemas/QuotaUsage/properties/private_drafts/description":
+    "How much of a team's usage is its members' drafts, as totals only, for its owners and admins. Null otherwise.",
+  "/components/schemas/ArtifactResponse/properties/requested_owner_id/description":
+    "Set only when the artifact landed somewhere other than the owner the request named: the owner it named.",
+  "/components/schemas/PublishResponse/properties/requested_owner_id/description":
+    "Set only when the artifact landed somewhere other than the owner the request named: the owner it named.",
+  "/components/schemas/UnsubscribeResponse/description":
+    "What the unsubscribe endpoint confirms. The address is not echoed back.",
+  "/components/schemas/WorkspaceUsage/description":
+    "One workspace's share of its team's usage.",
+  "/components/schemas/OwnerChoice/description":
+    "One owner an `OWNER_REQUIRED` caller may name.",
 };

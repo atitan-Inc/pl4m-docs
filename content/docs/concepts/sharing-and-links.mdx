@@ -12,7 +12,7 @@ not in degree:
 | | Who can read it | Revocable | Plans |
 |---|---|---|---|
 | **Share** with a person or an org | that person, signed in | yes, immediately | Standard, Pro and Team |
-| **General access** — "Anyone with the link" | anybody holding the artifact's address | yes — set it back to Restricted | every plan, including Free |
+| **General access** ("Anyone with the link") | anybody holding the artifact's address | yes, set it back to Restricted | every plan, including Free. [Off by default on a team](#on-a-team) |
 | **Mount** on your site | the site's audience — on a public site, **anybody on the internet**, with no credential | yes — un-mounting | Standard, Pro and Team (the plans with a [site](/concepts/sites)) |
 
 **On Free, sharing means "Anyone with the link".** Sharing with specific
@@ -23,12 +23,60 @@ in it.
 | | Free | Standard, Pro, Team |
 |---|---|---|
 | Private to you | yes | yes |
-| Anyone with the link | yes | yes |
+| Anyone with the link | yes | yes, but [off by default on a team](#on-a-team) |
 | Only the people you choose | — | yes |
 
 There is no "make public" tool. [Mounting](/concepts/sites) is the only thing
 that creates a public address, and the tool that does it says so in its first
 paragraph.
+
+## Share from the dashboard
+
+Open the artifact and choose **Share**.
+
+- **To invite somebody by name** (Standard, Pro and Team): type their email,
+  choose what they can do, and choose **Add**. You can add a note to the email
+  they get.
+- **To share by link** (every plan, but [off by default on a
+  team](#on-a-team)): under **General access**, change
+  **Only you** or **Restricted** to **Anyone with the link**. Then choose
+  whether people with the link **Can view** or **Can comment**.
+- **To stop sharing:** remove the person, or change general access back.
+
+Each change applies as you make it. **Copy link** copies the one address.
+
+What each role can do:
+
+| | Open it | [Comment](/concepts/comments) | Share it onward | Plans |
+|---|---|---|---|---|
+| **Viewer** | yes | no | no | Standard and up |
+| **Commenter** | yes | yes | no | Standard and up |
+| **Editor** | yes | yes | yes, unless you turn it off | Pro and Team |
+
+To stop editors sharing it onward, open **Advanced sharing settings** and turn
+off **Editors can share this with other people**.
+
+### On a team
+
+**"Anyone with the link" is off by default on a team.** Until the team allows it,
+choosing it is refused, even for an owner. A member can still share with people
+by name.
+
+The dashboard has no switch for this. An owner or admin of the workspace turns
+it on with [the API](/api/owners), using a token that has `shares:write`:
+
+```http
+PUT /v1/owners/{owner_id}/general-access
+
+{ "allowed": true }
+```
+
+After that, owners and admins can set it on each artifact. Sending `false` turns
+it off again, and links that were open stop working.
+
+**Search engines are told not to list an artifact's own address**, even when
+anyone with the link can open it. Pages on a public [site](/concepts/sites) can
+be listed.
 
 ## Sharing with a person
 
@@ -76,7 +124,7 @@ Shares you already made keep working:
   anyone who could only read a page there no longer can.
 - **A pending invite can still be claimed** after the move.
 
-"Anyone with the link" is unaffected: it is on every plan.
+"Anyone with the link" is unaffected: Free includes it.
 
 ## General access
 
@@ -105,9 +153,24 @@ anything on its own. To cut off a legacy link, set general access back to
 **Restricted**, the same as for anyone else holding the address. Nothing
 mints a new one.
 
-(`revoke_share` still accepts a `link_token_id` and marks that token revoked,
-but the token's state no longer controls access on this path — the
-general-access setting does.)
+(The REST API's `DELETE /v1/artifacts/{artifact_id}/link-tokens/{link_token_id}`
+still marks such a token revoked, but the token's state no longer controls
+access on this path — the general-access setting does. The MCP `revoke_share`
+takes only a `share_id`, and revokes shares, not link tokens.)
+
+## If a page is taken down
+
+pl4m can take down a page that breaks the rules, or suspend an account. When
+that happens you get an email, unless the law or an emergency prevents it. It
+goes to:
+
+- **a personal page:** you
+- **a team page:** the workspace's owners and admins
+- **a page in somebody's Drafts:** only the person who made it
+- **a suspended team:** the team's owners and admins
+
+The email says what was taken down and what kind of problem it was. If you think
+it is a mistake, reply to it.
 
 ## What an agent cannot see
 

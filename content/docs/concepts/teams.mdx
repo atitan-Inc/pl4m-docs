@@ -1,17 +1,17 @@
 ---
 title: Teams
-description: One flat price for up to 10 publishers and unlimited viewers, one workspace at <team>.pl4m.site, and storage you add in blocks.
+description: One flat price for up to 10 publishers, unlimited viewers, up to 25 workspaces at <team>.pl4m.site, and storage you add in blocks.
 ---
 
 A **team** is an account that several people share. It is billed once, at one
-flat price, for up to 10 publishers and any number of viewers, and it holds one workspace: the
-artifacts the team publishes and the [site](/concepts/sites) they are mounted
-on. [pl4m.com/pricing](https://pl4m.com/pricing) is the authority on what Team
+flat price, for up to 10 publishers and any number of viewers, and it can hold
+up to 25 workspaces for the artifacts the team publishes and the
+[sites](/concepts/sites) they are mounted on. [pl4m.com/pricing](https://pl4m.com/pricing) is the authority on what Team
 costs; this page is how it works.
 
 ## What Team includes
 
-- Unlimited workspaces coming soon (currently limited to one)
+- Up to 25 workspaces (contact us if you need more)
 - Up to 10 publishers and unlimited viewers
 - Quota-based usage with extensions available
 
@@ -20,13 +20,14 @@ costs; this page is how it works.
 | Price | **$20**/mo, or **$200**/yr (two months free) |
 | Publishers | up to **10** — the price is not per seat |
 | Viewers | unlimited, and free |
-| Workspaces | **one** for now, served at `https://<team>.pl4m.site/`; unlimited workspaces are coming soon |
+| Workspaces | up to **25**, starting with the team's own site at `https://<team>.pl4m.site/` |
 | Storage | **200 GiB**, plus any number of **+100 GiB** blocks |
 | Extensions | a **+100 GiB storage block**: **$5**/mo, or **$50**/yr on an annual team |
 | [Custom domains](/concepts/custom-domains) | one per workspace |
 
-**One workspace per team for now.** A team cannot create a second one yet, and
-there is no per-workspace price: unlimited workspaces are coming soon.
+**Up to 25 workspaces per team.** A team's workspaces share its 200 GiB storage
+pool and rate budgets, with no per-workspace fee. Need more than 25?
+[Contact us](mailto:info@atitan.tech) and we will raise your limit.
 
 **Usage is quota-based.** Each plan includes set amounts, and extensions add
 to them. The first extension is storage, below; more quota add-ons are to
@@ -49,14 +50,69 @@ publisher — inviting someone with a publishing role, or raising a viewer to
 one. Inviting viewers keeps working. Need more than 10?
 [Contact us](mailto:info@atitan.tech).
 
+**A pending invite does not hold a place.** If the 10 places are filled by the
+time somebody accepts an invite to publish, they still join, as a viewer. They
+can view straight away, the team's owners and admins get an email, and an admin
+can raise their role once a place is free.
+
 [Workspaces and roles](/concepts/workspaces-and-roles#who-counts-as-a-publisher)
 lists which roles publish.
+
+## Start a team
+
+1. Open Settings → **Plans & billing** and find **Create team**.
+2. Give the team a name and choose its **site address**. The form checks whether
+   the address is free as you type and suggests others when it is taken.
+3. Tick the box that says you understand the address is permanent. **It cannot
+   be changed later.**
+4. Choose monthly or yearly, then **Continue to checkout**. The address is held
+   for you for an hour while you pay.
+
+The team appears in the sidebar once the payment goes through. Then [invite
+people](/concepts/workspaces-and-roles#how-people-get-in).
+
+## Bring your personal work into the team
+
+You can move an artifact, or a folder with everything in it, from your personal
+workspace into a team. You need a role in the team that can publish.
+
+1. Open the artifact's **⋯** menu and choose **Move to a team…**. In a list, the
+   button is on the row.
+2. Choose the team. **Everyone in** the team will be able to see it. You can pick
+   a folder too. Where [drafts](/concepts/workspaces-and-roles#drafts-in-a-team)
+   are switched on, you can choose your own Drafts instead.
+3. Read what will change. The dialog works this out before anything moves.
+4. Choose **Move**.
+
+<Callout type="warn">
+  **You cannot move it back.** Nothing moves out of a team.
+</Callout>
+
+What stays the same, and what does not:
+
+- **The link stays the same.** `app.pl4m.com/a/<code>` keeps working for people
+  who have access.
+- **A public link can stop.** If it was open to anyone with the link, that stops,
+  unless [the team allows it](/concepts/sharing-and-links#on-a-team). People you
+  shared it with by name keep access.
+- **It comes off your personal site.** Those site addresses stop working.
+- **Tags are matched by name.** A tag the team does not have is removed.
+- **Keys and apps connected to your personal workspace** cannot update it any
+  more.
+- **It counts towards the team's storage**, not yours.
+- A folder can hold at most 500 items to move in one go.
+
+If the folder you choose is published to the team's site, the dialog says
+whether the page goes on the site at once or waits for an admin.
 
 ## Roles
 
 A team has two roles that run it: **owner** and **admin**. Both manage billing
-— the plan, storage blocks, and the payment method — from the dashboard's
-**Billing** page. Only an owner can delete the team or transfer it.
+(the plan, storage blocks and the payment method) under the team's Settings →
+**Billing & plan**. Only an owner can:
+
+- rename or delete the team, under Settings → **Workspaces**
+- decide who its other owners and admins are, under Settings → **Owners & admins**
 
 Everyone else is a member of the team's workspace, with the role they hold
 there. A role in some other workspace grants nothing here: an admin of another
@@ -78,8 +134,8 @@ team has not deleted.
 ### Adding storage
 
 Storage is added in **blocks of 100 GiB**, any number of them. An owner or an
-admin sets how many on the **Billing** page; nobody else on the team can. There
-is no metering: a block is a fixed quantity you choose, and the bill is the
+admin sets how many under Settings →
+**Billing & plan**; nobody else on the team can. There is no metering: a block is a fixed quantity you choose, and the bill is the
 same whatever you actually store.
 
 - **Adding** blocks is charged when you add them, prorated for the rest of the
@@ -103,7 +159,7 @@ months free.
 
 **A paid team is never stopped for storage.** Past what it includes, publishing
 keeps working and the dashboard prompts you to add storage, which an owner or
-admin does on the Billing page.
+admin does under Settings → **Billing & plan**.
 
 ### Removing storage never deletes anything
 
