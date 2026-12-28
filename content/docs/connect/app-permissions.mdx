@@ -1,0 +1,63 @@
+---
+title: App permissions
+description: How a connected app asks Platform (pl4m.com) for more access, and how you allow it, refuse it or take it away.
+---
+
+An app you connect holds the permissions you approved, in the workspace you
+picked, and nothing else. [What an app can do](/connect#what-an-app-can-do)
+lists them. This page is about changing them later.
+
+## When an app needs more
+
+If an app calls a tool it has no permission for, Platform refuses the call and
+tells the app which permission is missing. What you see depends on the app:
+
+- it may open Platform's approval page again by itself, or
+- it may show you a link to a page on `app.pl4m.com`.
+
+Nothing changes until you decide. The link works for thirty minutes, and only
+for the account that connected the app. Anybody else who opens it is told the
+request isn't available.
+
+## What the page shows
+
+Check these before you allow anything:
+
+- **The name the app gave itself.** It is not a verified identity.
+- **Where its sign-in code went.** If you don't recognise the address, don't
+  allow it. If Platform doesn't know which address was used, it lists every
+  address the app registered.
+- **The workspace**, what the app was trying to do, and when.
+- **What the app sent**, such as a page and a path.
+- **What it already has**, and what is new.
+
+**Allow** adds the new permission to the connection that asked, in that
+workspace only. Then go back to the app and ask it to try again. Your other
+connections don't change, including the same app on another device.
+
+Your role still applies. If it can't do the action, or the workspace is
+archived, the page says so and offers no **Allow**.
+
+## If you say no
+
+Platform remembers a "no" for seven days, for that app, workspace and
+permission. During that time the app is told you refused, and gets no new link.
+
+You can change your mind sooner: choose **Let it ask again** under Connected
+apps. That grants nothing. The app can ask, and you decide then.
+
+## Connected apps
+
+[app.pl4m.com/settings/agents](https://app.pl4m.com/settings/agents) lists the
+apps you have connected, one entry for each app and workspace. You see only your
+own.
+
+- **Remove** takes one permission away and counts as a "no" for seven days.
+  Removing the last one disconnects the app.
+- **Disconnect** ends the connection. To use the app again, connect it again.
+
+Both reach every device the app is connected from, on its next call. A preview
+link the app already made keeps working until it expires, within five minutes.
+
+If you leave a workspace, or lose access to it, your apps' connections there
+end too.

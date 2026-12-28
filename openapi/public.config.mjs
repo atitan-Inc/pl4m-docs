@@ -44,6 +44,36 @@ export const exclude = [
       "The other half: what the consent screen reads to render itself. Same " +
       "reason — a browser session drives it, not an API credential.",
   },
+  {
+    path: "/v1/oauth/asks/*",
+    reason:
+      "What the page a connected app links to reads when the app asks for more. " +
+      "Same reason: only the signed-in person the connection belongs to may read it.",
+  },
+  {
+    path: "/v1/oauth/asks/*/decision",
+    reason:
+      "Allow or refuse on that page. A token cannot approve a token, so no API " +
+      "credential can call it.",
+  },
+  {
+    path: "/v1/oauth/connections",
+    reason:
+      "Connected apps in Settings: the signed-in person's own connections. It " +
+      "refuses every API credential.",
+  },
+  {
+    path: "/v1/oauth/connections/*/*",
+    reason: "Disconnect, on the same page. Same reason.",
+  },
+  {
+    path: "/v1/oauth/connections/*/*/scopes/*",
+    reason: "Take one permission away, on the same page. Same reason.",
+  },
+  {
+    path: "/v1/oauth/connections/*/*/refusals/*",
+    reason: "\"Let it ask again\", on the same page. Same reason.",
+  },
 
   // --- credential minting for the viewer path ---------------------------
   {

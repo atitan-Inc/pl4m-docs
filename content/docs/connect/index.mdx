@@ -85,19 +85,23 @@ permission to:
 - add, change or remove a custom domain
 - make your site public or members-only
 
-Every tool on this page works without it. The same goes for `tokens:write`,
-which covers API tokens, members, settings and billing, and deleting the
-workspace.
+Every tool on this page works without it.
+
+**No app can get `tokens:write`, or manage members.** API tokens, billing,
+workspace settings and deleting a workspace are outside what an app can ask for.
 
 An app can never do more than you can in that workspace. If you are a member,
 an app acting for you is refused what a member is refused.
 
+An app can ask for a permission later, and you can take one away at any time:
+see [App permissions](/connect/app-permissions).
+
 <Callout>
   **Connected before version 1.2?** An app or key that already had
   `sites:write` keeps the `sites:manage` powers it had then. To take them away,
-  disconnect the app and connect it again, or make a new key and revoke the old
-  one. An app that asks for `sites:manage` when it reconnects would get them
-  back: if the approval page lists claiming your username, refuse.
+  disconnect the app under [Connected apps](/connect/app-permissions#connected-apps)
+  and connect it again, or make a new key and revoke the old one. An app that
+  asks for `sites:manage` when it reconnects would get them back: if the approval page lists claiming your username, refuse.
 </Callout>
 
 ### A personal API token

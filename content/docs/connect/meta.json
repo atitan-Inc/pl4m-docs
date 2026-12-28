@@ -2,5 +2,5 @@
   "title": "Connect your agent",
   "description": "The MCP server, and a page per client.",
   "icon": "Plug",
-  "pages": ["index", "claude", "chatgpt", "cursor", "vscode", "gemini", "other-clients", "examples", "troubleshooting"]
+  "pages": ["index", "claude", "chatgpt", "cursor", "vscode", "gemini", "other-clients", "app-permissions", "examples", "troubleshooting"]
 }
