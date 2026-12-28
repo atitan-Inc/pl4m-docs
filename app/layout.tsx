@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     template: `%s — ${appName}`,
   },
   description:
-    'How to publish from your agent to pl4m: connect over MCP, use the CLI, and call the API.',
+    'How to publish from your agent to Platform: connect over MCP, use the CLI, and call the API.',
   /**
    * The card *type*, site-wide. Each docs page sets its own title, description
    * and image in `generateMetadata`, and Next falls back to the page's title

@@ -19,12 +19,12 @@ plan is checked each time, not once at setup.
 
 You need to be an owner or admin of the workspace. Other members can see the
 domain but not change it. You add and remove a domain in the dashboard. There is
-no MCP tool for it, and the API routes are not documented or supported yet.
+no MCP tool for it, and the API routes are not documented or supported.
 
 1. In the sidebar, open the workspace's settings (the gear beside its name) and
    choose **Custom domain**.
 2. Choose **Add a custom domain** and type the name you want, for example
-   `notes.example.com`. pl4m sets up exactly the name you type.
+   `notes.example.com`. Platform (pl4m.com) sets up exactly the name you type.
 3. Read what the dialog says. It checks your DNS as you type. It tells you who
    runs your DNS, if it can see that, and warns you if the name already points
    somewhere else.
@@ -34,7 +34,7 @@ no MCP tool for it, and the API routes are not documented or supported yet.
 6. Come back to the page. It checks again by itself while it is open. **Check
    again** asks straight away.
 
-When both records show **Found**, pl4m gets a certificate for your domain. That
+When both records show **Found**, Platform gets a certificate for your domain. That
 usually takes a few minutes and needs nothing from you. The domain is live when
 its status is **Active**.
 
@@ -60,7 +60,7 @@ CNAME record, edit or delete it and use the new one. Whatever is there now
 stops loading at that address.
 
 You may see one more item: a **CAA record**. It is listed only when your domain
-has a CAA record that blocks the certificate authorities pl4m uses. Add each
+has a CAA record that blocks the certificate authorities Platform uses. Add each
 value shown as its own CAA record.
 
 <Callout>
@@ -86,7 +86,7 @@ This is what the dashboard knows about each provider:
 | GoDaddy, Amazon Route 53, IONOS, Network Solutions, DigitalOcean, OVHcloud, Hover | no | use `www` |
 | Anywhere else | only if it offers ALIAS, ANAME or CNAME flattening | use `www` if you are not sure |
 
-`www` is more reliable in the middle rows because the certificate provider pl4m
+`www` is more reliable in the middle rows because the certificate provider Platform
 uses does not officially support a root set up that way.
 
 If your provider cannot do it, the dialog says so before anything is created
@@ -95,7 +95,7 @@ and offers `www` instead. If you already added the root, the page has a
 your records change to match.
 
 To send visitors from `example.com` to `www.example.com`, use your provider's
-own forwarding. Where pl4m knows the steps for your provider, the page shows
+own forwarding. Where Platform knows the steps for your provider, the page shows
 them.
 
 ## What each status means
@@ -107,10 +107,10 @@ record has its own status, so you can see which one needs work:
 |---|---|
 | **Found** | nothing, it is right |
 | **Not found yet** | wait a few minutes if you just added it. If it stays, check the name for a doubled domain |
-| **Wrong value** | change it to the value shown. If the page lists extra A or AAAA records at the same name, delete them: only pl4m's record should be there |
+| **Wrong value** | change it to the value shown. If the page lists extra A or AAAA records at the same name, delete them: only Platform's record should be there |
 | **Turn off the proxy** | the record is behind Cloudflare's proxy. See [below](#your-dns-is-on-cloudflare) |
-| **Can't confirm yet** | pl4m cannot tell what is at the name. Turn off any proxy, and delete an older A, AAAA or CNAME record if one is still there |
-| **Couldn't check** | nothing. pl4m tries again |
+| **Can't confirm yet** | Platform cannot tell what is at the name. Turn off any proxy, and delete an older A, AAAA or CNAME record if one is still there |
+| **Couldn't check** | nothing. Platform tries again |
 | **Delete and add again** | the TXT value was in your DNS before you added the domain. Delete it, wait for **Not found yet**, then add it again |
 | **Not needed** | you can delete that record |
 
@@ -148,7 +148,7 @@ your DNS provider.
 
 | Message | Why |
 |---|---|
-| This domain is already connected to another account | it is already in use on pl4m, by somebody else or by another workspace of yours |
+| This domain is already connected to another account | it is already in use on Platform, by somebody else or by another workspace of yours |
 | Custom domains are a paid-plan feature | the workspace is on Free or Standard |
 | Only this workspace's owners and admins can add a domain | ask one of them |
 

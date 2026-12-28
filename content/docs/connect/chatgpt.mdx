@@ -1,9 +1,9 @@
 ---
 title: ChatGPT and Codex
-description: Connect ChatGPT or Codex to pl4m's MCP server — the setup steps for each.
+description: Connect ChatGPT or Codex to the MCP server of Platform (pl4m.com) — the setup steps for each.
 ---
 
-pl4m is provider-neutral: anything that speaks MCP connects on the same terms as
+Platform is provider-neutral: anything that speaks MCP connects on the same terms as
 anything else. There is no Claude-only path and no preferred client.
 
 ## What to point it at
@@ -15,14 +15,14 @@ https://app.pl4m.com/mcp
 Streamable HTTP. Authenticate one of two ways:
 
 - **OAuth**, if the client supports a remote MCP server that signs in through a
-  browser. pl4m registers clients dynamically, so there is nothing to create
+  browser. Platform registers clients dynamically, so there is nothing to create
   first.
 - **A bearer header**, `Authorization: Bearer pl4m_pat_…`, if the client lets
   you set headers on an MCP server.
 
 Both are described on [the MCP server page](/connect).
 
-A one-click listing in OpenAI's directory is not available yet; use a custom
+A one-click listing in OpenAI's directory is not available; use a custom
 MCP server as described below. If the connection fails, see
 [troubleshooting](/connect/troubleshooting).
 
@@ -38,8 +38,7 @@ MCP server as described below. If the connection fails, see
 
 Who can do this is limited. OpenAI's help article says custom MCP servers are
 available to ChatGPT **Business** and **Enterprise/Edu** customers, on ChatGPT
-web only (not on mobile). It does not list Free, Plus or Pro, so this page
-cannot tell you they have it. Within those plans it is role-gated:
+web only (not on mobile). It does not list Free, Plus or Pro. Within those plans it is role-gated:
 
 - **Business:** only workspace admins and owners can create and publish a
   plugin for a custom MCP server.
@@ -50,7 +49,7 @@ cannot tell you they have it. Within those plans it is role-gated:
 If you are not an admin, ask your workspace admin.
 
 The server URL also has to be a public HTTPS endpoint. `app.pl4m.com` already
-is, so for pl4m only the plan and role matter. (A server on a private network
+is, so for Platform only the plan and role matter. (A server on a private network
 would need a Secure MCP Tunnel instead; that does not apply here.)
 
 ## ChatGPT desktop app
@@ -62,7 +61,7 @@ configuration with Codex (below):
 2. Name it `pl4m`, choose **Streamable HTTP**, and enter
    `https://app.pl4m.com/mcp`.
 3. Save, then select **Restart**.
-4. Select **Authenticate** when the list shows pl4m needs sign-in.
+4. Select **Authenticate** when the list shows `pl4m` needs sign-in.
 
 Type `/mcp` in the composer to see the connected servers.
 
@@ -91,12 +90,12 @@ Then sign in:
 codex mcp login pl4m
 ```
 
-That opens pl4m's approval page in your browser. Without it, Codex connects
-without authentication and pl4m refuses the calls. Inside a session, `/mcp`
+That opens Platform's approval page in your browser. Without it, Codex connects
+without authentication and Platform refuses the calls. Inside a session, `/mcp`
 lists your servers. Codex picks how it registers itself automatically, and
-uses dynamic client registration with pl4m.
+uses dynamic client registration with Platform.
 
-For either client, pl4m's dashboard (Settings → **Connect agents**,
+For either client, Platform's dashboard (Settings → **Connect agents**,
 [app.pl4m.com/settings/agents](https://app.pl4m.com/settings/agents)) generates the exact snippet for the client you pick,
 so none of this has to be typed by hand.
 
@@ -110,12 +109,12 @@ run commands in. They are the same endpoints — `POST /v1/publish` is what
 
 Once connected, ask ChatGPT or Codex:
 
-1. **"Publish this page to my pl4m"**, with some HTML in the conversation. It
+1. **"Publish this page to my Platform"**, with some HTML in the conversation. It
    calls `publish_artifact` and replies with the artifact's link. In a personal workspace a new artifact
    is private until you share it; in a team workspace it is readable by the
    whole team unless drafts are switched on
    ([details](/connect/examples#1-publish-a-page)).
-2. **"List what I've published on pl4m."** It calls `list_artifacts` and shows
+2. **"List what I've published on Platform."** It calls `list_artifacts` and shows
    your artifacts with their titles.
 3. **"Update that page with this change, keeping the same link."** It calls
    `publish_artifact` with the artifact's id. You get a new version behind the

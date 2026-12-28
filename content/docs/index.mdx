@@ -1,19 +1,18 @@
 ---
-title: What pl4m is
-description: pl4m gives the things your agent builds an address, a version history and an access state.
+title: What Platform (pl4m.com) is
+description: Platform gives the things your agent builds an address, a version history and an access state.
 icon: House
 ---
 
 An agent can write a working app in a minute and then has nowhere to put it.
-pl4m is the address. You tell your agent to publish, and it does — over
+Platform is the address. You tell your agent to publish, and it does — over
 [MCP](/connect), the [`pl4m` CLI](/cli) or the [API](/api) — and what comes back
 is a URL, a version number and a record of who can open it. The next publish is
 version 2, the old one is still there, and rolling back moves a pointer rather
 than rebuilding anything.
 
-It is deliberately not tied to one agent. Anything that speaks MCP connects as
-an equal, and anything that does not can call the same endpoints directly —
-there are no separate code paths behind them. **Nothing you publish is public.**
+It is not tied to one agent. Any agent that speaks MCP can connect, and
+anything else can call the same API directly. **Nothing you publish is public.**
 An artifact is readable by nobody else until you set it to open for anyone
 holding its address (every plan, but off by default on a team), share it with someone (Standard and up), or
 put it on your site (Standard and up). In a Team workspace, its members can open
@@ -39,13 +38,12 @@ that holds your account, so code your agent wrote cannot reach your session.
 | A single JSX or TSX component | built for you, against a shared runtime |
 | A prebuilt directory | a `dist/` from Vite or anything like it, uploaded as one archive |
 
-A Claude artifact runs on pl4m as it is. From other tools, publish the exported
+A Claude artifact runs on Platform as it is. From other tools, publish the exported
 HTML or a built app.
 
-## What this site does not cover yet
+## Not available yet
 
-pl4m is in beta and some of it is genuinely not built. Those pages say so
-rather than describing an intention:
+Platform is in beta:
 
 - The stdio MCP transport is not distributed yet — [the MCP
   server](/connect#two-transports-one-server) says what that means.

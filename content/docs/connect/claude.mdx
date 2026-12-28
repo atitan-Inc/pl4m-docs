@@ -44,7 +44,7 @@ claude mcp add --transport http pl4m https://app.pl4m.com/mcp
 | `user` | all your projects | `~/.claude.json` |
 
 So `claude mcp add --transport http --scope user pl4m https://app.pl4m.com/mcp`
-makes pl4m available everywhere. The project file looks like this; the `type`
+makes Platform (pl4m.com) available everywhere. The project file looks like this; the `type`
 field is required, and an entry without it is not read as an HTTP server:
 
 ```json title=".mcp.json"
@@ -93,7 +93,7 @@ Add it as a **custom connector**, by URL. Connectors are set up on your Claude
 account and connect from Anthropic's cloud, so one connector serves claude.ai,
 Claude Desktop and the mobile apps alike. The server is a conforming OAuth 2.1
 resource server: Claude discovers the authorization server, registers itself,
-and sends you to a pl4m page to approve it. There is no client id to create
+and sends you to a Platform page to approve it. There is no client id to create
 and no secret to store.
 
 Custom connectors are available on the Free, Pro, Max, Ultra, Team and
@@ -106,10 +106,10 @@ not give separate ones for Free or Ultra):
 2. Click **+ Add**, then **Add custom connector**.
 3. Paste `https://app.pl4m.com/mcp` and click **Continue**.
 4. Check the name and the sign-in method, which should be OAuth. Claude asks how
-   it should identify itself to the server; pl4m supports **Automatic
+   it should identify itself to the server; Platform supports **Automatic
    registration (DCR)**, and does not implement Claude's OAuth client (CIMD).
    You do not need your own OAuth client.
-5. Click **Add**, and approve the connection on the pl4m page that opens.
+5. Click **Add**, and approve the connection on the Platform page that opens.
 
 **On a Team or Enterprise plan**, an Owner or Primary Owner adds it for the
 organization (on Enterprise, so can someone with a custom role that includes
@@ -118,14 +118,14 @@ organization (on Enterprise, so can someone with a custom role that includes
 **Add**, hover **Custom**, choose **Web**, paste the URL, **Continue**, check the
 name and sign-in method, **Add**. Each member then opens
 [claude.ai/customize/connectors](https://claude.ai/customize/connectors), finds
-pl4m (labelled *Custom*) and clicks **Connect**, so pl4m only ever acts as that
+pl4m (labelled *Custom*) and clicks **Connect**, so Platform only ever acts as that
 member.
 
 To use it in a conversation, open the **+** menu at the lower left of the chat,
-then **Connectors**, and turn pl4m on. To change the connector later, remove it
+then **Connectors**, and turn Platform on. To change the connector later, remove it
 and add it again.
 
-A one-click listing in Claude's directory is not available yet; use a custom connector.
+A one-click listing in Claude's directory is not available; use a custom connector.
 
 If the connection fails, see [troubleshooting](/connect/troubleshooting).
 
@@ -136,21 +136,20 @@ can read a real path, is the other option. The hosted server does not take
 `file_path`.
 
 <Callout type="warn">
-  **Coming soon.** The stdio server is not distributed: it runs out of the
-  service's source tree, which is not public. When there is something to install
-  this page will say what it is and what to put in `claude_desktop_config.json`.
+  The stdio server is not distributed. It runs out of the service's source
+  tree, which is not public. Use the HTTP transport above.
 </Callout>
 
 ## Try these
 
 Once connected, ask Claude:
 
-1. **"Publish this page to my pl4m"**, with some HTML or a React component in
+1. **"Publish this page to my Platform"**, with some HTML or a React component in
    the conversation. Claude calls `publish_artifact` and replies with the
    artifact's link. In a personal workspace a new artifact is private until
    you share it; in a team workspace it is readable by the whole team unless
    drafts are switched on ([details](/connect/examples#1-publish-a-page)).
-2. **"List what I've published on pl4m."** Claude calls `list_artifacts` and
+2. **"List what I've published on Platform."** Claude calls `list_artifacts` and
    shows your artifacts with their titles. Ask for one in detail and it calls
    `get_artifact` or `list_versions`.
 3. **"Update that page with this change, keeping the same link."** Claude

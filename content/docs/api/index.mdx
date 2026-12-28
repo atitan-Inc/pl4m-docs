@@ -5,14 +5,13 @@ description: The base URL, the credential, the error envelope, and what this ref
 
 <Callout type="warn">
   **Beta: subject to change.** Endpoints, fields and error codes may change
-  without a version bump. The one thing that holds today is the failure shape:
+  without a version bump. The failure shape stays the same:
   every error is the same envelope, with a machine-readable `code`.
 </Callout>
 
 Every write to artifacts, versions, shares, sites and tokens goes through this
 API. [The MCP server](/connect), [the CLI](/cli) and the dashboard all call these
-endpoints — there are no separate code paths behind them, so anything an agent
-can do, a caller here can do.
+endpoints, so anything an agent can do, a caller here can do.
 
 ## Base URL
 
@@ -86,7 +85,7 @@ token's scopes do not cover the action.
 | `sites:write` | mount, move and unmount pages; the index |
 | `sites:manage` | claim the username (permanent), change custom domains, and choose whether the site is public |
 | `tokens:write` | create and revoke tokens; members, workspace settings and billing; deleting the workspace |
-| `shares:read`, `tokens:read` | nothing on their own today |
+| `shares:read`, `tokens:read` | nothing on their own |
 
 A new token starts with `artifacts:read` and `artifacts:write` ticked. Add
 others only when you need them. **`sites:write` does not include
@@ -105,11 +104,9 @@ The withheld ones fall into these groups:
 | Viewer- and frame-token minting, and the dashboard's live-update token | reached through `get_preview_url`, `create_site_sign_in_url` and `pl4m open`, which hand you a URL, or used only by the dashboard. The URL format is not a contract |
 | The dashboard's "shared with you" reads | an API credential is pinned to one owner, so it has no "shared with you" to read |
 | Your profile, your email settings, and making a personal workspace | for a signed-in person only; an API token is refused |
-| The three-phase upload, artifact database settings, view analytics, team storage add-ons, workspaces inside a team, and custom-domain hostname management | internal, in flux, or not documented here yet. [Analytics](/concepts/analytics) and [Custom domains](/concepts/custom-domains) are in the dashboard |
+| The three-phase upload, artifact database settings, view analytics, team storage add-ons, workspaces inside a team, and custom-domain hostname management | not part of this reference. [Analytics](/concepts/analytics) and [Custom domains](/concepts/custom-domains) are in the dashboard |
 
-The list, with a reason for each entry, is one file in this repository. It is
-applied by a script that prints what it kept and what it dropped, so an endpoint
-cannot quietly appear or disappear from this reference.
+
 
 The MCP server is not described here either: its tools and their schemas are
 discovered over the protocol itself. [Connect your agent](/connect) is its guide.

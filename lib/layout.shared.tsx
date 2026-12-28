@@ -17,7 +17,7 @@ export function baseOptions(): BaseLayoutProps {
     nav: {
       title: (
         <span className="address text-lg tracking-tight">
-          pl4m <span className="text-fd-muted-foreground">docs</span>
+          Platform <span className="text-fd-muted-foreground">docs</span>
         </span>
       ),
       url: '/',

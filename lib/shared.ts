@@ -1,6 +1,6 @@
 import { createGetUrl } from 'fumadocs-core/source';
 
-export const appName = 'pl4m docs';
+export const appName = 'Platform docs';
 
 /**
  * The docs are the whole site, so they live at the root rather than under
