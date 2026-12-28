@@ -8,9 +8,9 @@ regenerated itself from a moving contract would change without a commit.
 | | |
 |---|---|
 | Source file | `contracts/openapi.json` (private repo) |
-| Source commit | `cc9fb5f57f72ec29de63187f00dc6e024c676cc7` (the head of `pl4m-app` #241, not merged yet: retake from `origin/main` before this publishes) |
-| Commit that last changed the contract | `fb91123f0f3fe0d03bdd7e755ab92c8400bd6d54`, 2026-12-28 |
-| Snapshot `sha256` | `c71d70ac71481ac49a8710bdfdebd3c6e95ab38a4f4e0d861159c7faa42e988a` |
+| Source commit | `c27eeff4d5e2ac44fcff2f8b6f51714ee9a23e0a` (the head of `pl4m-app` #241, not merged yet: retake from `origin/main` before this publishes) |
+| Commit that last changed the contract | `0d54d08fe2d52535656e2c66a867ff93ad16980d`, 2026-12-28 |
+| Snapshot `sha256` | `78af43b58afa71f2d79faf6409f97b659ef9d32fd7daab5bdb26b303f144252c` |
 | Taken | 2026-12-28, for the release that carries #241 (v1.3.0 assumed) |
 | OpenAPI version | 3.1.0 |
 

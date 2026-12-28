@@ -8859,6 +8859,14 @@
             ],
             "description": "The workspace THIS call acts in, worked out by the service from what the call names and what the person can see, now. None when that cannot be told: what it names does not exist, or the person cannot see it -- never which."
           },
+          "allowed": {
+            "description": "With status `partial`: what the app got.",
+            "items": {
+              "$ref": "#/components/schemas/ApiTokenScope"
+            },
+            "title": "Allowed",
+            "type": "array"
+          },
           "also_acts_in": {
             "anyOf": [
               {
@@ -8911,6 +8919,14 @@
               "$ref": "#/components/schemas/ApiTokenScope"
             },
             "title": "New",
+            "type": "array"
+          },
+          "not_allowed": {
+            "description": "With status `partial`: what the person said no to.",
+            "items": {
+              "$ref": "#/components/schemas/ApiTokenScope"
+            },
+            "title": "Not Allowed",
             "type": "array"
           },
           "redirect_host": {
@@ -8992,6 +9008,7 @@
           "open",
           "approved",
           "refused",
+          "partial",
           "held",
           "expired",
           "reconnect"
