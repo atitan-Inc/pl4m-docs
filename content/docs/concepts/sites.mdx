@@ -125,7 +125,7 @@ Two calls answer "what would this do" and **change nothing on the site**:
 
 | | Dry run of | What it reports |
 |---|---|---|
-| `plan_mount` | `mount_artifact` | whether the mount would succeed and, if not, the exact refusal; conflicts (the path is taken or reserved, it takes part of another route's tree, it replaces a redirect or the index); the route table afterwards; whether it makes the artifact **public**; and the links in the site's pages that work now and would break |
+| `plan_mount` | `mount_artifact` | whether the mount would succeed and, if not, the exact refusal; conflicts (the path is taken or reserved, it takes part of another route's tree, it replaces a redirect or the index); the route table afterwards; whether it makes the artifact **public**; whether the page's own link asks for a password or sign-in, which the site does not (`link_protected`); and the links in the site's pages that work now and would break |
 | `plan_move_route` | `move_route` | the route changes, the 301s it leaves and repoints, any conflict at the new path, and every link that would stop working |
 
 They run the same checks as the real call, so a path the mount would refuse

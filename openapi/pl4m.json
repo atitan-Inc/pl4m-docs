@@ -1223,6 +1223,7 @@
           "storage.reap",
           "share.grant",
           "share.revoke",
+          "share.link_options_set",
           "share.migrated_to_general_access",
           "share.permission_downgraded",
           "artifact_db.write_level_set",
@@ -1830,7 +1831,7 @@
                 "type": "null"
               }
             ],
-            "description": "`workspaces.max`. 1 everywhere at launch -- one workspace per team for now -- and a row, so it can change without a deploy.",
+            "description": "`workspaces.max` for this account now: its plan's number, or a staff override. General and archived workspaces count towards it.",
             "title": "Allowed"
           },
           "held": {
@@ -4142,6 +4143,12 @@
             "title": "Kind",
             "type": "string"
           },
+          "link_protected": {
+            "default": false,
+            "description": "The page's own link asks for a password or for sign-in (t_29c21db9). **Not here**: a site follows its own rule. False for a folder.",
+            "title": "Link Protected",
+            "type": "boolean"
+          },
           "path": {
             "anyOf": [
               {
@@ -4846,7 +4853,7 @@
       },
       "GeneralAccessResponse": {
         "additionalProperties": false,
-        "description": "What an artifact's link currently grants.",
+        "description": "What an artifact's link currently grants, and what it asks for.\n\nThe options are reported while the link is Restricted too: they are kept,\nand apply again when it is turned back on.",
         "properties": {
           "access": {
             "enum": [
@@ -4869,6 +4876,43 @@
             "description": "When this grant stops, or null for no expiry of its own.\\n\\n**The tier's window is separate and also applies.** An owner on a tier with `share.link_expiry_hours` is bounded by that too, measured from the artifact's first publish -- so a null here does not mean forever. `can_read_artifact`'s branch 5 checks both, which is why neither can be used to escape the other.",
             "title": "Expires At"
           },
+          "password_allowed": {
+            "default": false,
+            "description": "The same for setting or changing a password.",
+            "title": "Password Allowed",
+            "type": "boolean"
+          },
+          "password_plan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The same for a password.",
+            "title": "Password Plan"
+          },
+          "password_set": {
+            "default": false,
+            "description": "The link asks for a password. Nothing else about it is ever returned.",
+            "title": "Password Set",
+            "type": "boolean"
+          },
+          "password_set_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the current password was set.",
+            "title": "Password Set At"
+          },
           "permission": {
             "anyOf": [
               {
@@ -4884,6 +4928,38 @@
             ],
             "description": "Null when `access` is `restricted`.",
             "title": "Permission"
+          },
+          "require_sign_in": {
+            "default": false,
+            "description": "The link asks for a signed-in Platform account.",
+            "title": "Require Sign In",
+            "type": "boolean"
+          },
+          "require_sign_in_allowed": {
+            "default": false,
+            "description": "Whether the OWNER's plan lets `require_sign_in` be turned on. One that is already on stays on, and can be turned off, whatever the plan.",
+            "title": "Require Sign In Allowed",
+            "type": "boolean"
+          },
+          "require_sign_in_plan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The cheapest plan that includes it, by name, or null when none is on sale.",
+            "title": "Require Sign In Plan"
+          },
+          "site_exposure": {
+            "description": "Every site address this page is at, public first. The options above do not apply there. Somebody who is not a member of the owner sees only addresses that are live and public.",
+            "items": {
+              "$ref": "#/components/schemas/SiteExposure"
+            },
+            "title": "Site Exposure",
+            "type": "array"
           }
         },
         "required": [
@@ -6983,7 +7059,7 @@
           },
           "workspaces_offered": {
             "default": false,
-            "description": "Org v2 S7: whether this TEAM's settings show Workspaces -- its `workspaces.max` is above 1, or it already has a workspace besides General. False for a personal owner, a workspace, and every team at the launch limit of 1, so nothing new appears until S9 raises it.",
+            "description": "Org v2 S7: whether this TEAM's settings show Workspaces -- its `workspaces.max` is above 1, or it already has a workspace besides General that the caller can see. False for a personal owner and for a workspace.",
             "title": "Workspaces Offered",
             "type": "boolean"
           }
@@ -8700,31 +8776,69 @@
       },
       "SetGeneralAccessRequest": {
         "additionalProperties": false,
-        "description": "Set an artifact to Restricted or to Anyone with the link.",
+        "description": "Set an artifact to Restricted or to Anyone with the link, and set the\nlink's two options.\n\n**An option left out, or null, does not change.** `permission` is the one\nexception, and has always been: with `access: anyone_with_link` and no\n`permission` the link becomes `view`. To change only an option, leave\n`access` out as well.",
         "properties": {
           "access": {
-            "description": "`restricted` deletes the general-access row -- which is what makes revoking immediate, with no second piece of state. `anyone_with_link` inserts it, subject to every share limit M19b added.",
-            "enum": [
-              "restricted",
-              "anyone_with_link"
+            "anyOf": [
+              {
+                "enum": [
+                  "restricted",
+                  "anyone_with_link"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "Access",
-            "type": "string"
+            "description": "Omit it to change only the options below; `permission` is then ignored. `restricted` deletes the general-access row -- which is what makes revoking immediate, with no second piece of state. `anyone_with_link` inserts it, subject to every share limit M19b added.",
+            "title": "Access"
+          },
+          "password": {
+            "anyOf": [
+              {
+                "format": "password",
+                "type": "string",
+                "writeOnly": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set or change the password anyone with the link must also enter: 8 to 128 characters, no control characters, spaces kept. It is stored as a slow salted hash and never returned. Changing it ends every unlock made with the old one. Needs the owner's plan to include it. Null does **not** remove a password: see `remove_password`.",
+            "format": "password",
+            "title": "Password",
+            "writeOnly": true
           },
           "permission": {
             "default": "view",
-            "description": "What the link grants: `view`, or `comment`. `edit` is deliberately not offered -- `one-link-model.md` gives general access \"can view or can comment\" only, because an unlisted URL that lets anybody CHANGE the artifact is a different product decision.\\n\\nIgnored when `access` is `restricted`.",
+            "description": "What the link grants: `view`, or `comment`. `edit` is deliberately not offered -- `one-link-model.md` gives general access \"can view or can comment\" only, because an unlisted URL that lets anybody CHANGE the artifact is a different product decision.\\n\\nIgnored when `access` is `restricted` or left out. **Left out with `access: anyone_with_link`, it is `view`**, also on a link that could comment: send `access` only when changing the link itself.",
             "enum": [
               "view",
               "comment"
             ],
             "title": "Permission",
             "type": "string"
+          },
+          "remove_password": {
+            "default": false,
+            "description": "Remove the password. The only way to. Not with `password`.",
+            "title": "Remove Password",
+            "type": "boolean"
+          },
+          "require_sign_in": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Anyone with the link must also be signed in to Platform. Turning it on needs the owner's plan to include it; turning it off never does.",
+            "title": "Require Sign In"
           }
         },
-        "required": [
-          "access"
-        ],
         "title": "SetGeneralAccessRequest",
         "type": "object"
       },
@@ -9032,7 +9146,7 @@
                 "type": "null"
               }
             ],
-            "description": "Why no email was sent, when `notified` is false. Each value is a different thing to do about it: `not_a_person` (an org target -- share with people or addresses instead), `self_share`, `unsubscribed`, `bounced`, `complained`, `rate_limited` (the account's `share.notify_emails_per_hour`), `already_notified` (they have already been told) and `send_failed` (the provider refused it; nothing is retried automatically). Null together with `notified: false` means no notification is recorded at all.",
+            "description": "Why no email was sent, when `notified` is false. Each value is a different thing to do about it: `not_a_person` (an org target -- share with people or addresses instead), `self_share`, `unsubscribed`, `bounced`, `complained`, `rate_limited` (the account's `share.notify_emails_per_hour`, which a team's workspaces share), `already_notified` (they have already been told) and `send_failed` (the provider refused it; nothing is retried automatically). Null together with `notified: false` means no notification is recorded at all.",
             "title": "Notify Reason"
           },
           "pending": {
@@ -9256,6 +9370,59 @@
         ],
         "title": "SiteAudience",
         "type": "string"
+      },
+      "SiteExposure": {
+        "additionalProperties": false,
+        "description": "One site address this page is at, where the link's options do NOT apply.\n\nA site follows its own rule: a page published on a public site is public\nthere, whatever protects its link.",
+        "properties": {
+          "address": {
+            "description": "Host and path, for example `ada.pl4m.site/report/`.",
+            "title": "Address",
+            "type": "string"
+          },
+          "audience": {
+            "$ref": "#/components/schemas/SiteAudience",
+            "description": "`public`: anyone. `org_members`: the members of the page's workspace."
+          },
+          "folder_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With `source: folder`.",
+            "title": "Folder Name"
+          },
+          "source": {
+            "description": "Published by itself, or because the folder it is in is.",
+            "enum": [
+              "direct",
+              "folder"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "state": {
+            "description": "`waiting`: not there until somebody allowed to publish it does.",
+            "enum": [
+              "live",
+              "waiting"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "address",
+          "audience",
+          "source",
+          "state"
+        ],
+        "title": "SiteExposure",
+        "type": "object"
       },
       "SiteHostnameListResponse": {
         "additionalProperties": false,
@@ -10269,6 +10436,12 @@
             ],
             "title": "Link Check Note"
           },
+          "link_protected": {
+            "default": false,
+            "description": "The page's own link asks for a password or for sign-in (t_29c21db9). **Not here**: a site follows its own rule, `audience`.",
+            "title": "Link Protected",
+            "type": "boolean"
+          },
           "path": {
             "anyOf": [
               {
@@ -10611,6 +10784,12 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "link_protected": {
+            "default": false,
+            "description": "The page's own link asks for a password or for sign-in (t_29c21db9). **Not here**: a site follows its own rule, `audience`.",
+            "title": "Link Protected",
+            "type": "boolean"
           },
           "live_released_at": {
             "anyOf": [
@@ -10960,6 +11139,12 @@
             ],
             "description": "The site's handle; the address is `<handle>.<content domain><path>`.",
             "title": "Handle"
+          },
+          "link_protected": {
+            "default": false,
+            "description": "The page's own link asks for a password or for sign-in (t_29c21db9). **Not here**: a site follows its own rule, `audience`.",
+            "title": "Link Protected",
+            "type": "boolean"
           },
           "message": {
             "description": "\"Waiting for an admin to publish this\" for somebody who cannot publish it, \"Not on your site yet\" for somebody who can.",
@@ -11886,6 +12071,53 @@
           "versions_over_kept_max"
         ],
         "title": "TransferResponse",
+        "type": "object"
+      },
+      "UnlockLinkRequest": {
+        "additionalProperties": false,
+        "description": "A guess at a page's password.",
+        "properties": {
+          "password": {
+            "format": "password",
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "password"
+        ],
+        "title": "UnlockLinkRequest",
+        "type": "object"
+      },
+      "UnlockLinkResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "expires_at": {
+            "description": "Twelve hours after it was made; not extended by use.",
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "sign_in_required": {
+            "description": "The page also asks for a signed-in account, and this caller has none.",
+            "title": "Sign In Required",
+            "type": "boolean"
+          },
+          "unlock": {
+            "description": "Send it as `X-Pl4m-Unlock` when asking for this page's frame token or its comments. Shown once. It works for this page only and stops working when the password changes or is removed.",
+            "title": "Unlock",
+            "type": "string"
+          }
+        },
+        "required": [
+          "unlock",
+          "expires_at",
+          "sign_in_required"
+        ],
+        "title": "UnlockLinkResponse",
         "type": "object"
       },
       "UnsubscribeResponse": {
@@ -13496,7 +13728,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -13796,7 +14028,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -13933,7 +14165,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -14076,7 +14308,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -14111,6 +14343,24 @@
               "pattern": "^[0-9a-hjkmnp-tv-z]{10,16}$",
               "title": "Code",
               "type": "string"
+            }
+          },
+          {
+            "description": "The `unlock` from `POST .../unlock`, for a page with a password.",
+            "in": "header",
+            "name": "x-pl4m-unlock",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The `unlock` from `POST .../unlock`, for a page with a password.",
+              "title": "X-Pl4M-Unlock"
             }
           },
           {
@@ -14236,7 +14486,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -14250,6 +14500,159 @@
           }
         },
         "summary": "Mint the app view's frame token",
+        "tags": [
+          "artifacts"
+        ]
+      }
+    },
+    "/v1/artifacts/by-code/{code}/unlock": {
+      "post": {
+        "description": "Exchange a page's password for an unlock: send it as `X-Pl4m-Unlock` when asking for that page's frame token or its comments.\n\n**Works signed out.** A wrong password, an unknown code, a Restricted page and a page without a password are the same `NOT_FOUND`, so this never says whether a page exists.\n\nLimited per address and page, per address, and for the service as a whole, all `RATE_LIMITED` with a `Retry-After`. Right passwords count towards the wider limits too.",
+        "operationId": "unlock_link_v1_artifacts_by_code__code__unlock_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "description": "The live content host's label: `<code>.<content domain>`.",
+              "maxLength": 16,
+              "minLength": 10,
+              "pattern": "^[0-9a-hjkmnp-tv-z]{10,16}$",
+              "title": "Code",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockLinkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnlockLinkResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Enter a page's password",
         "tags": [
           "artifacts"
         ]
@@ -14376,7 +14779,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -14514,7 +14917,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -14662,7 +15065,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -14849,7 +15252,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -14997,7 +15400,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -15137,7 +15540,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -15285,7 +15688,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -15306,7 +15709,7 @@
     },
     "/v1/artifacts/{artifact_id}/general-access": {
       "get": {
-        "description": "Restricted, or Anyone with the link.\n\nReadable by anybody who may read the artifact's owner's view of it, which\nis the same door `GET .../shares` uses: this is the owner's setting, and a\ngrantee asking what it is would be asking who else can see the artifact.",
+        "description": "Restricted, or Anyone with the link, and what the link asks for.\n\nReadable by anybody who may read the artifact's owner's view of it, which\nis the same door `GET .../shares` uses: this is the owner's setting, and a\ngrantee asking what it is would be asking who else can see the artifact.",
         "operationId": "get_general_access_v1_artifacts__artifact_id__general_access_get",
         "parameters": [
           {
@@ -15425,7 +15828,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -15444,7 +15847,7 @@
         ]
       },
       "put": {
-        "description": "Make it public, or take it back to Restricted.\n\n**Restricted is a DELETE and is never gated.** An owner must always be\nable to stop sharing -- a cooldown or a daily cap that could refuse it\nwould be a limit that keeps an artifact public, which is the opposite of\nwhat the limits are for. The same reasoning `routes/shares.py` gives for\nnot gating a revoke.",
+        "description": "Make it public, take it back to Restricted, or change what the link asks for.\n\n**Restricted is a DELETE and is never gated.** An owner must always be\nable to stop sharing -- a cooldown or a daily cap that could refuse it\nwould be a limit that keeps an artifact public, which is the opposite of\nwhat the limits are for. The same reasoning `routes/shares.py` gives for\nnot gating a revoke.",
         "operationId": "set_general_access_v1_artifacts__artifact_id__general_access_put",
         "parameters": [
           {
@@ -15573,7 +15976,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -15750,7 +16153,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -15900,7 +16303,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -16050,7 +16453,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -16200,7 +16603,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -16350,7 +16753,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -16517,7 +16920,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -16665,7 +17068,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -16815,7 +17218,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -16973,7 +17376,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -17112,7 +17515,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -17260,7 +17663,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -17410,7 +17813,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -17577,7 +17980,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -17724,7 +18127,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -17873,7 +18276,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -18019,7 +18422,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -18169,7 +18572,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -18320,7 +18723,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -18471,7 +18874,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -18622,7 +19025,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -18773,7 +19176,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -18966,7 +19369,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -19115,7 +19518,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -19286,7 +19689,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -19445,7 +19848,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -19585,7 +19988,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -19707,7 +20110,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -19831,7 +20234,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -19965,7 +20368,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -20114,7 +20517,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -20244,7 +20647,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -20384,7 +20787,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -20532,7 +20935,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -20672,7 +21075,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -20822,7 +21225,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -20962,7 +21365,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -21074,7 +21477,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -21193,7 +21596,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -21316,7 +21719,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -21456,7 +21859,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -21675,7 +22078,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -21812,7 +22215,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -21952,7 +22355,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -22089,7 +22492,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -22237,7 +22640,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -22387,7 +22790,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -22556,7 +22959,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -22704,7 +23107,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -22853,7 +23256,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -23010,7 +23413,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -23160,7 +23563,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -23321,7 +23724,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -23451,7 +23854,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -23573,7 +23976,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -23695,7 +24098,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -23825,7 +24228,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -23954,7 +24357,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -24092,7 +24495,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -24222,7 +24625,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -24360,7 +24763,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -24472,7 +24875,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -24597,7 +25000,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -24737,7 +25140,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -24877,7 +25280,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -25007,7 +25410,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -25145,7 +25548,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -25285,7 +25688,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -25443,7 +25846,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -25591,7 +25994,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -25731,7 +26134,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -25879,7 +26282,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -26029,7 +26432,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -26169,7 +26572,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -26317,7 +26720,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -26466,7 +26869,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -26615,7 +27018,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -26754,7 +27157,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -26910,7 +27313,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -27060,7 +27463,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -27219,7 +27622,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -27379,7 +27782,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -27520,7 +27923,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -27671,7 +28074,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -27830,7 +28233,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -27970,7 +28373,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -28144,7 +28547,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -28295,7 +28698,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -28435,7 +28838,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -28583,7 +28986,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -28723,7 +29126,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -28863,7 +29266,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -29003,7 +29406,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -29150,7 +29553,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -29305,7 +29708,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -29482,7 +29885,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -29622,7 +30025,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -29762,7 +30165,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -29909,7 +30312,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -30047,7 +30450,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -30193,7 +30596,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -30331,7 +30734,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -30504,7 +30907,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -30661,7 +31064,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -30798,7 +31201,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -30946,7 +31349,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -31106,7 +31509,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -31266,7 +31669,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -31413,7 +31816,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -31551,7 +31954,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -31710,7 +32113,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -31850,7 +32253,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -31990,7 +32393,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -32147,7 +32550,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -32287,7 +32690,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -32427,7 +32830,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -32574,7 +32977,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -32714,7 +33117,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -32871,7 +33274,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -33018,7 +33421,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -33156,7 +33559,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -33296,7 +33699,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -33453,7 +33856,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -33603,7 +34006,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -33753,7 +34156,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -33900,7 +34303,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -34075,7 +34478,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -34253,7 +34656,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -34390,7 +34793,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -34530,7 +34933,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -34667,7 +35070,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -34814,7 +35217,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -34999,7 +35402,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -35137,7 +35540,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -35294,7 +35697,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -35444,7 +35847,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -35584,7 +35987,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -35733,7 +36136,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {
@@ -35873,7 +36276,7 @@
                 }
               }
             },
-            "description": "`RATE_LIMITED` \u2014 30 publishes per minute per credential."
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
           },
           "501": {
             "content": {

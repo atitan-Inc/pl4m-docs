@@ -1,6 +1,6 @@
 ---
 title: The MCP server
-description: Two transports, two kinds of credential, and 41 tools.
+description: Two transports, two kinds of credential, and 42 tools.
 ---
 
 The MCP server of Platform (pl4m.com) is **the primary way content gets into Platform**. A person says
@@ -117,7 +117,7 @@ CI](/deploy-from-ci).
 
 ## The tools
 
-There are 41 of them. `tools/list` is the authority (the schemas and
+There are 42 of them. `tools/list` is the authority (the schemas and
 descriptions there are written for an agent rather than for this table), but
 this is the shape of the surface. For prompts that use them, see [worked
 examples](/connect/examples); if something goes wrong, see
@@ -148,6 +148,7 @@ Drafts instead, where only you can see it. The result's `visibility` says which.
 |---|---|
 | `share` | grant read access to a named person or org. Standard, Pro and Team; refused on Free (`QUOTA_EXCEEDED`), where you share by link instead: "Anyone with the link" is set in the app's Share dialog, and no tool turns it on. Shares made earlier keep working |
 | `revoke_share` | revoke a share, by the `share_id` that `share` returned. The person's next request is refused |
+| `set_link_protection` | on one artifact, turn Require sign-in on or off, or set or remove the password that "Anyone with the link" asks for. It never opens or closes the link. A password you pass stays in the conversation's history |
 | `share_with_team` | move one of your drafts out of your Drafts so every member of the team can open it. A team workspace has drafts only where they are switched on |
 | `get_preview_url` | a 60-second owner-only URL for one version (`version_id` is required), which is how an unreleased version is checked before `release_version`. Optional `path` to land on. The permanent link is `url` from `get_artifact` |
 | `list_orgs` | the owners this credential may act as, and whether a publish releases |

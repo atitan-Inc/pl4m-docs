@@ -167,6 +167,7 @@ nothing else, so `cd "$(pl4m pull <id>)"` works.
 ```sh
 pl4m share <id> --to <email|user-id> [--message TEXT]   # a person
 pl4m share <id> --to <owner-id> --org                   # an org
+pl4m link <id> [--require-sign-in on|off] [--set-password | --remove-password]
 pl4m share-with-team <id> [--folder ID] [--inherit | --keep-private]
 pl4m release <id> [version-id]
 pl4m rollback <id> [--to version-id]
@@ -179,6 +180,21 @@ links](/concepts/sharing-and-links#sharing-with-a-person).
 `--message` is a note that goes into the notification email. It is dropped if no
 email is sent, for example when the person has unsubscribed; the output says
 whether an email went out.
+
+`pl4m link` says what "Anyone with the link" also asks for on a page, and changes
+it: a signed-in account (`--require-sign-in on`), a password, or both. A password
+needs Standard, Pro or Team. **The password is never an argument**, because it
+would be in your shell history: at a terminal `--set-password` asks for it twice
+without showing it, and otherwise it reads the first line of stdin.
+
+```sh
+pl4m link <id> --set-password                    # asks you
+printf '%s\n' "$PAGE_PASSWORD" | pl4m link <id> --set-password
+```
+
+It never opens or closes the link itself; do that in the Share dialog. If the page
+is also on a site, it warns you that people can open it there without either. See
+[Ask for a password, or for sign-in](/concepts/sharing-and-links#ask-for-a-password-or-for-sign-in).
 
 `pl4m share-with-team` makes one of your Drafts visible to everyone in the team.
 `--folder` files it in a folder. `--inherit` lets it follow that folder's
