@@ -11,6 +11,7 @@
     "connect",
     "skills",
     "cli",
+    "deploy-from-ci",
     "api",
     "---Reference---",
     "concepts"

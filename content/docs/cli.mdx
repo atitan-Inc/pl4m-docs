@@ -1,6 +1,6 @@
 ---
 title: The pl4m CLI
-description: pl4m login, pl4m publish, and the rest of the surface.
+description: The command line for Platform (pl4m.com). Sign in, publish, share, and work on a whole site.
 icon: Terminal
 ---
 
@@ -11,7 +11,8 @@ commands but cannot add an MCP server.
 ## Installing
 
 It is on npm as [`@pl4m/cli`](https://www.npmjs.com/package/@pl4m/cli), and needs
-Node 20 or newer. Any one of these:
+Node 20.15 or later in the 20 series, or Node 22.2 or later. Node 21 does not
+work. Any one of these:
 
 ```sh
 npm i -g @pl4m/cli                          # a global install
@@ -26,31 +27,11 @@ profile.
 
 `pl4m --version` prints the installed version.
 
-## Which commands are in the published release
-
-The published release on npm is **0.1.0**. Some of the commands on this page
-are newer than that and **are not in 0.1.0 yet** — they arrive with the next
-release. Each one is marked *next release* below.
-
-| | In 0.1.0 | Next release |
-|---|---|---|
-| `login`, `logout` | yes | yes |
-| `publish`, `ls`, `open` | yes | yes, plus `--tag` |
-| `share`, `release`, `rollback` | yes | yes |
-| `site ls`, `site mount`, `site open` | yes | yes |
-| `tag`, `tags` | — | yes |
-| `pull`, `pull --site` | — | yes |
-| `preview`, `check` | — | yes |
-
-On 0.1.0, a command it does not have is an `unknown command` error. Do not
-pass `--tag` to 0.1.0: it does not know the option, and the name after it is
-read as an argument.
-
 ## Signing in
 
 ```sh
-pl4m login --token                  # paste the token, or pipe it in
-echo "$TOKEN" | pl4m login --token
+pl4m login --token                  # paste the token, then Enter and Ctrl-D
+echo "$TOKEN" | pl4m login --token  # or pipe it in
 pl4m logout                         # forget it
 ```
 
@@ -76,12 +57,19 @@ example behind a reverse proxy on a trusted network.
 The **stdio MCP server reads the same file**, so `pl4m login` is also how you
 would set up a local agent without putting a secret in a host's config.
 
+**In CI**, don't log in: put the token in `PL4M_TOKEN` from the CI system's
+secret store, with only the scopes the pipeline needs. [Deploy from
+CI](/deploy-from-ci) has the token, the flags and a workflow for each CI
+system.
+
 ## Publishing
 
 ```sh
 pl4m publish <file|dir|archive> [artifact-id]
       --title T  --slug S  --owner ID  --release  --kind html|jsx|vite
-      --tag a,b                                   # next release
+      --tag a,b  --draft | --team
+      --artifact ID  --create  --no-release  --dry-run  --config pl4m.json
+      --general-access …  --site-path …  --folder …   # and more: see Deploy from CI
 ```
 
 The kind is inferred from what you point it at — `.html`/`.htm` is `html`,
@@ -94,24 +82,41 @@ printed to stderr.
 Passing an artifact id as the second argument publishes a new version of that
 artifact instead of creating one.
 
-`--release` forces the new version live. There is no `--no-release`: a Free
-owner may not decline, and a Pro owner already gets a draft.
+`--release` puts the new version live. `--no-release` leaves it unreleased on
+Pro and Team; on Free and Standard, where every publish goes live, it exits 5.
+With neither flag the run follows the plan's default, so on Pro and Team add
+`--release` to go live.
+
+`--no-release` is one of the flags for [deploying from CI](/deploy-from-ci),
+along with `--artifact`, `--create`, `--dry-run` and the access, folder and site
+settings. Passing any of them, setting `PL4M_ARTIFACT_ID`, or running in CI
+takes the path described there. `--release`, `--title`, `--slug`, `--kind`,
+`--tag`, `--owner`, `--draft` and `--team` on their own don't.
 
 `--tag a,b` attaches [tags](/concepts/tags) by name, creating any the workspace
-does not have yet. *Next release.*
+does not have yet.
 
-In a team workspace, a new artifact is filed in [your own
-folder](/concepts/workspaces-and-roles#your-own-folder).
+On a team, a new artifact lands in your **Drafts**, where only you can see it.
+`--team` files it in [your own
+folder](/concepts/workspaces-and-roles#your-own-folder) instead: the team can
+read it, and only you can change it. `--draft` asks for Drafts by name. Outside
+[the deploy path](/deploy-from-ci#name-the-page), both are for a new artifact
+only: with an artifact id they exit 2. To move a draft later, use
+[`pl4m share-with-team`](#sharing-releasing-rolling-back).
 
 ## Reading
 
 ```sh
 pl4m ls [--owner ID] [--limit N] [--tag a,b]
 pl4m open <id> [--version ID] [--path /about]
+pl4m workspaces [--owner TEAM]
 ```
 
-`--tag` lists only artifacts carrying **all** of the named tags. *Next
-release.*
+`--tag` lists only artifacts carrying **all** of the named tags.
+
+`pl4m workspaces` lists a team's workspaces: each one's `<team>/<slug>`, whether
+it is open or closed to the team, your role in it, and whether it is archived.
+If you are in several teams, name one by handle or id with `--owner`.
 
 `pl4m open` **prints** a URL rather than launching it. For the live version that
 is the artifact's one link, `app.pl4m.com/a/<code>`: it carries no credential,
@@ -122,8 +127,6 @@ is why it is printed rather than handed to the platform's browser opener,
 which would log it.
 
 ## Tags
-
-*Next release.*
 
 ```sh
 pl4m tag <id> [--add a,b] [--remove c]          # tag or untag one artifact
@@ -142,8 +145,6 @@ has the rules.
 
 ## Downloading a version
 
-*Next release.*
-
 ```sh
 pl4m pull <id> [--version ID] [--out DIR] [--force]
 ```
@@ -153,8 +154,8 @@ another, into `./<code>` unless `--out` says where. stdout is the directory and
 nothing else, so `cd "$(pl4m pull <id>)"` works.
 
 - **Verified, then written.** Every file is checked against the version's
-  manifest before anything touches the disk, so a pull that fails leaves
-  nothing half-written.
+  manifest before anything touches the disk. If one does not match, nothing
+  is written.
 - **A non-empty directory is refused** unless you pass `--force`, which
   overwrites the files the version contains and leaves every other file
   alone. It deletes nothing.
@@ -166,6 +167,7 @@ nothing else, so `cd "$(pl4m pull <id>)"` works.
 ```sh
 pl4m share <id> --to <email|user-id> [--message TEXT]   # a person
 pl4m share <id> --to <owner-id> --org                   # an org
+pl4m share-with-team <id> [--folder ID] [--inherit | --keep-private]
 pl4m release <id> [version-id]
 pl4m rollback <id> [--to version-id]
 ```
@@ -178,6 +180,10 @@ links](/concepts/sharing-and-links#sharing-with-a-person).
 email is sent, for example when the person has unsubscribed; the output says
 whether an email went out.
 
+`pl4m share-with-team` makes one of your Drafts visible to everyone in the team.
+`--folder` files it in a folder. `--inherit` lets it follow that folder's
+sharing, and `--keep-private` does not.
+
 There is no `--link`. **It is retired**, and passing it is an error that says so:
 whether anyone holding an artifact's address may open it is a setting on the
 artifact, not a credential the CLI mints. See [Sharing and
@@ -186,17 +192,26 @@ version, which is the usual follow-up to a Pro publish.
 
 ## Comments and custom domains
 
-*Next release.*
-
 ```sh
 pl4m comments <id>                              # the open threads
-pl4m comments <id> ls --status open|resolved|all
+pl4m comments <id> ls --status open|resolved|all [--cursor CURSOR]
 pl4m comments <id> add --body TEXT              # on the whole page
 pl4m comments <id> add --body TEXT --quote Q    # on some text
+pl4m comments <id> add --body TEXT --selector CSS   # on one element
 pl4m comments reply <comment-id> --body TEXT
 pl4m comments resolve|reopen <comment-id>
 pl4m site domains [--owner ID]                  # your domain, and the records it needs
 ```
+
+`add` takes four more options:
+
+- `--prefix` and `--suffix` give the text just before and after the quote, to say
+  which match you mean. They need `--quote`.
+- `--path /about` names the page the comment is on, when the artifact has several.
+- `--version` takes the id of the version the comment is about.
+
+When there are more threads than one page holds, `ls` prints the `--cursor` for
+the next one.
 
 `pl4m site domains` only reads. Add and remove a domain in the
 [dashboard](/concepts/custom-domains#set-it-up).
@@ -206,32 +221,36 @@ pl4m site domains [--owner ID]                  # your domain, and the records i
 ```sh
 pl4m site ls [--owner ID]
 pl4m site mount <id> <path> [--owner ID]
-pl4m site open <handle>
+pl4m site open <handle> [path]
 ```
 
 <Callout type="warn">
-  `pl4m site mount` is the one command that makes something readable on a
-  site, and the site's **audience** decides by whom. A personal site is public:
-  anyone, with no credential. A team workspace's site is members-only unless its
-  owners or admins made it public. `pl4m site ls` prints the audience next to
-  the address — read it before mounting. Un-mounting makes the path private
-  again.
+  `pl4m site mount`, and `pl4m publish` with
+  [`--site-path`](/deploy-from-ci#every-control-and-its-default), make something
+  readable on a site, and the site's **audience** decides by whom. A personal
+  site is public: anyone, with no credential. A team workspace's site is
+  members-only unless its owners or admins made it public. `pl4m site ls` prints
+  the audience next to the address — read it before mounting. Un-mounting makes
+  the path private again.
 </Callout>
 
 After a mount, the CLI prints the full URL and says on stderr who can now read
 it, from the audience the service reports.
 
-`pl4m site open` prints a URL. A public site needs no credential, so there is
-none in it. A members-only site's URL carries a five-minute sign-in token — and
-the plain address, the one to pass on, is printed to stderr instead.
+`pl4m site open` prints a URL that opens the site, at `path` if you give one. A
+public site needs no credential, so there is none in it. A members-only site's
+URL carries a five-minute sign-in token — and the plain address, the one to pass
+on, is printed to stderr instead.
 
-Un-mounting, moving a route, redirects and the index are the [API](/api) and the
-[MCP tools](/connect); the CLI does not wrap them.
+`pl4m publish --site-path` can also move a page to another path, leaving a 301
+at the old one, and `--site-path none` takes it off the site. Both publish a new
+version too. To move or un-mount without publishing, or to change redirects and
+the index, use the [API](/api) or the [MCP tools](/connect).
 
 ## Working on a whole site locally
 
-*Next release.* Three commands, meant to be used in this order: pull the site,
-edit and preview it, check its links before anything goes live.
+Three commands, meant to be used in this order: pull the site, edit and preview
+it, check its links before anything goes live.
 
 ```sh
 pl4m pull --site [--owner ID] [--out DIR] [--force]
@@ -275,7 +294,8 @@ stops. Ctrl-C stops it.
   served too.
 - The bar's **Share** and **Versions** act on the real artifact, and a folder
   with nothing published behind it gets a **Publish** button that asks first.
-  Publish creates the artifact in the site's workspace; it does not mount it.
+  Publish creates the artifact in the site's workspace, or in your Drafts when
+  the site is a team's; it does not mount it.
   All three go through a local proxy that adds your `pl4m login` token; **the
   token never reaches the browser.** Signed out, the pages still preview, and
   those three are unavailable.
@@ -310,7 +330,8 @@ hour's checks are used.
 
 | | |
 |---|---|
-| `--json` | print the raw response, envelope and all |
+| `--json` | print one JSON document on stdout; the lines meant for a person go to stderr |
+| `--owner ID` | the workspace to act on, wherever a command takes it. `<team>/<slug>` works too |
 | `--api URL` | override the API origin for one call |
 | `--insecure` | allow a non-loopback `http` origin |
 | `pl4m --help` | the whole surface |
@@ -320,9 +341,12 @@ hour's checks are used.
 
 | | |
 |---|---|
-| `PL4M_TOKEN` | a personal API token. Wins over the stored file, which is the better shape for CI — nothing is written to disk |
+| `PL4M_TOKEN` | a personal API token. Wins over the stored file, which is the better shape for CI: the token is never written to disk. See [Deploy from CI](/deploy-from-ci) |
+| `PL4M_ARTIFACT_ID` | the page `pl4m publish` updates. Setting it takes the [deploy path](/deploy-from-ci#name-the-page) |
+| `CI` | set to anything but empty, `false` or `0`, the run is a [CI run](/deploy-from-ci#name-the-page) |
 | `PL4M_API_ORIGIN` | the API origin. Production is `https://app.pl4m.com/api` |
 | `PL4M_CONFIG_HOME` | the directory holding `config.json` |
+| `PL4M_NO_UPDATE_CHECK` | set to anything, it turns off the line on stderr that says a newer CLI is out. That line shows at most once a day, and never in CI, with `--json`, or when stderr is not a terminal |
 
 ## Exit codes
 
@@ -330,13 +354,24 @@ hour's checks are used.
 |---|---|
 | `0` | it worked |
 | `1` | the service refused, or `pl4m check` found a problem |
-| `2` | the arguments are wrong |
+| `2` | the arguments are wrong, or there is no token. Nothing was changed |
+| `3` | this CLI is too old: update it |
+| `4` | a bad or expired token, a missing scope, or a role that isn't allowed |
+| `5` | refused by the plan or a quota, including a rate limit |
+| `6` | network or server |
+| `7` | published, but waiting for an admin to put it on the site. Only `pl4m publish` on the [deploy path](/deploy-from-ci#name-the-page) returns it |
 
-The detail is in the envelope `--json` prints: branch on its `code`, not on the
-exit status.
+The codes mean the same for every command, and they follow the `code` in the
+error envelope that `--json` prints. [Deploy from CI](/deploy-from-ci#exit-codes)
+has what each covers.
 
 ## No retries
 
 A rate-limited call comes back as `RATE_LIMITED` and stops there. A CLI that
 silently retried a publish would turn one rate-limited call into several; the fix
 is to wait, and the error says so.
+
+The exception is `pl4m publish` in CI, or with any of [the deploy
+flags](/deploy-from-ci#every-control-and-its-default). It retries what cannot
+make two pages or two versions, and honours `Retry-After` up to 60 seconds.
+[Deploy from CI](/deploy-from-ci#retries) lists what is retried.
