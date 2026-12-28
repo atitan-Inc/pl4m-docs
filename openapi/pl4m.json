@@ -1230,7 +1230,7 @@
       },
       "AskWorkspace": {
         "additionalProperties": false,
-        "description": "The workspace the connection acts in, which is what would change.",
+        "description": "A workspace, as a person sees it named: where a connection is, or where\na call acts. Only ever one they are in.",
         "properties": {
           "archived": {
             "default": false,
@@ -1241,6 +1241,11 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "is_personal": {
+            "default": false,
+            "title": "Is Personal",
+            "type": "boolean"
           },
           "name": {
             "title": "Name",
@@ -1282,6 +1287,11 @@
           "comment.resolve",
           "comment.reopen",
           "comment.delete",
+          "reviewer.enable",
+          "reviewer.sign_in",
+          "reviewer.rotate",
+          "reviewer.disable",
+          "reviewer.access_end",
           "folder.create",
           "folder.update",
           "folder.delete",
@@ -6424,7 +6434,7 @@
                 "type": "null"
               }
             ],
-            "description": "Which of your owners the connector will act as. Defaults to your primary workspace (org v2 S3). The resulting token is PINNED to it and can never act as another, so this is the one moment the choice is made. Which of your owners to act as. Defaults to your primary workspace (your personal one unless you chose another; see `GET /v1/owners`' `is_primary`). Checked against your memberships before use: an owner you do not belong to returns `FORBIDDEN`. An API token or connector defaults to the owner it was minted for, and may name another workspace of the same team only if you are a member there.",
+            "description": "Which of your owners the connector will act as. Defaults to your primary workspace (org v2 S3). The resulting token is PINNED to it: a call that names no workspace acts there, and in a team it also reaches every other workspace of that team you are in, never another team or your personal space. This is the one moment the choice is made. Which of your owners to act as. Defaults to your primary workspace (your personal one unless you chose another; see `GET /v1/owners`' `is_primary`). Checked against your memberships before use: an owner you do not belong to returns `FORBIDDEN`. An API token or connector defaults to the owner it was minted for, and may name another workspace of the same team only if you are a member there.",
             "title": "Owner Id"
           },
           "request_id": {
@@ -8800,7 +8810,7 @@
             "type": "boolean"
           },
           "scopes": {
-            "description": "Exactly the `new` scopes shown. A decision about anything else is refused, so nobody approves something the page did not show.",
+            "description": "Exactly the `new` scopes shown. A decision about anything else is refused, so nobody approves something the page did not show: `VALIDATION_ERROR`, and the page reads the request again.",
             "items": {
               "$ref": "#/components/schemas/ApiTokenScope"
             },
@@ -8838,6 +8848,28 @@
         "additionalProperties": false,
         "description": "`GET /v1/oauth/asks/{id}`: what one app asked for, for the person it belongs to.",
         "properties": {
+          "acts_in": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AskWorkspace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The workspace THIS call acts in, worked out by the service from what the call names and what the person can see, now. None when that cannot be told: what it names does not exist, or the person cannot see it -- never which."
+          },
+          "also_acts_in": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AskWorkspace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A second workspace the same call touches, to show beside `acts_in`: a workspace's page put on its team's site, say. None for most calls."
+          },
           "asked_at": {
             "format": "date-time",
             "title": "Asked At",
@@ -8861,7 +8893,7 @@
             "type": "string"
           },
           "held": {
-            "description": "What the connection already holds.",
+            "description": "What the connection holds now (while the request is open).",
             "items": {
               "$ref": "#/components/schemas/ApiTokenScope"
             },
@@ -8874,7 +8906,7 @@
             "type": "string"
           },
           "new": {
-            "description": "What approving would add.",
+            "description": "What approving would add to what it holds now. Empty with status `held`: the connection got all of it another way.",
             "items": {
               "$ref": "#/components/schemas/ApiTokenScope"
             },
@@ -8902,7 +8934,7 @@
             "type": "array"
           },
           "role_allows": {
-            "description": "False when the person's role in that workspace cannot do the action, or cannot give an app more: approving would not help, and the page says why first.",
+            "description": "False when the person's role in the workspace the call acts in cannot do the action, or their role where the app is connected cannot give an app more: approving would not help, and the page says why first.",
             "title": "Role Allows",
             "type": "boolean"
           },
@@ -8932,7 +8964,8 @@
             "$ref": "#/components/schemas/AskTool"
           },
           "workspace": {
-            "$ref": "#/components/schemas/AskWorkspace"
+            "$ref": "#/components/schemas/AskWorkspace",
+            "description": "The workspace the app is connected to. **Not all it reaches**: a connection in a team also acts in every other workspace of that team the person is in, and so does what is allowed here."
           }
         },
         "required": [
@@ -8940,6 +8973,7 @@
           "client_name",
           "redirect_host",
           "workspace",
+          "acts_in",
           "held",
           "new",
           "tool",
@@ -8958,6 +8992,7 @@
           "open",
           "approved",
           "refused",
+          "held",
           "expired",
           "reconnect"
         ],
@@ -25272,7 +25307,7 @@
     },
     "/v1/oauth/asks/{ask_id}/decision": {
       "post": {
-        "description": "Approving widens the CONNECTION THAT ASKED, in place: the same access token gains the scopes, so the app need not reconnect, and no other connection changes. `scopes` must be exactly the request's `new` scopes. Everything is re-checked at the moment of deciding -- the person, their membership and role, the request still open -- and deciding twice is safe: the second answer says what the first did. Refusing is remembered for 7 days for this app, person, workspace and scope.",
+        "description": "Approving widens the CONNECTION THAT ASKED, in place: the same access token gains the scopes, so the app need not reconnect, and no other connection changes. `scopes` must be the request's `new` scopes, as shown. Everything is re-checked at the moment of deciding -- the person, their membership and role, the request still open -- and deciding twice is safe: the second answer says what the first did. Refusing is remembered for 7 days for this app, person, workspace and scope.",
         "operationId": "decide_ask_v1_oauth_asks__ask_id__decision_post",
         "parameters": [
           {
