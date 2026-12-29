@@ -3,54 +3,76 @@ title: Sites
 description: Your own address, and the one step that makes something public.
 ---
 
-A **site** is an address of your own — `https://<handle>.pl4m.site/` — with
-artifacts mounted at paths on it. Each workspace has one site: a personal
-account's, or a team workspace's. A site is not on every plan — see [Plans and
+A **site** is an address of your own — `https://<username>.pl4m.site/` — with
+artifacts mounted at paths on it. A personal account has one site, and so does a
+team. A site is not on every plan — see [Plans and
 limits](/concepts/plans-and-limits).
 
-**Who can read a site is its audience**, one setting for the whole site:
+On a team's site, **General**, the team's own workspace, publishes on the main
+part. Each other workspace has its own **section**, at `/<workspace>/`.
+
+**Who can read a page is set by the audience** of the part of the site it is on:
 
 | | Audience | Readable by | Needs a credential |
 |---|---|---|---|
 | **Personal site** | always `public` | anybody on the internet | no |
-| **Team workspace site** | `org_members` by default | every member of the workspace, and nobody else | yes — a short-lived site token |
-| **Team workspace site, made public** | `public` | anybody on the internet | no |
+| **Team site, General's pages** | `org_members` by default | every member of the team, and nobody else | yes — a short-lived site token |
+| **Team site, another workspace's section** | `org_members` by default | every member of that workspace, and nobody else | yes — a short-lived site token |
+| **Either one, made public** | `public` | anybody on the internet | no |
 
-A team workspace's owners and admins choose its audience — [Workspaces and
-roles](/concepts/workspaces-and-roles#who-can-read-the-site) has how. There are
-no public pages on a members-only site, and no members-only pages on a public
-one. `list_site`, `get_site_manifest` and `pl4m site ls` report the audience:
-read it rather than inferring it from the kind of account.
+A team's owners and admins choose each audience — [Workspaces and
+roles](/concepts/workspaces-and-roles#who-can-read-the-site) has how. A section
+can be public while General's pages are members-only, and the other way round.
+Within each one it is all or nothing: you cannot set the audience of a single
+page.
+
+### Check the audience before you mount
+
+Read it rather than inferring it from the kind of account. `list_site` and
+`get_site_manifest` return:
+
+- **`site.audience`**: a personal site's audience, or General's on a team's site.
+  It is General's even when you name another workspace.
+- **`site.section.audience`**: another workspace's section. Name that workspace in
+  `owner_id` to get it.
+- **`audience` on each mounted page**: who can read that page.
+
+`pl4m site ls` prints `site.audience` next to the address, and each page's own
+audience on its line. For another workspace's section, run
+`pl4m site ls --owner <workspace-id> --json` and read `site.section.audience`.
+
+[`plan_mount`](#before-you-mount-dry-runs) answers for one page at one path:
+`exposure.makes_public` says whether the mount would make it public.
 
 <Callout type="warn">
   **Mounting is the one step that makes something readable on a site.**
-  Everything else in Platform (pl4m.com) publishes privately. On a public site, a mounted path
+  Everything else in Platform (pl4m.com) publishes privately. Where the audience is `public`, a mounted path
   is readable by anyone with no credential at all. Un-mounting makes it private
   again.
 </Callout>
 
-## Handles
+## Usernames [#handles]
 
-A handle is what the site is called, and it is the hostname label. Lowercase
-letters, digits and hyphens; at most 32 characters; never a reserved label; and
-never the shape of an artifact code — handles and [artifact
-codes](/concepts/artifacts-and-versions) share one namespace of hostnames, so
-one cannot be allowed to look like the other. A handle that breaks a rule comes
-back as a `VALIDATION_ERROR` naming which.
+A username is what the site is called, and it is the hostname label. The API and
+the CLI call it a *handle*. Lowercase letters, digits and hyphens; at most 32
+characters; never a reserved label; and never the shape of an artifact code —
+usernames and [artifact codes](/concepts/artifacts-and-versions) share one
+namespace of hostnames, so one cannot be allowed to look like the other. A
+username that breaks a rule comes back as a `VALIDATION_ERROR` naming which.
 
-**You choose it once.** A handle is permanent: it cannot be changed or given
+**You choose it once.** A username is permanent: it cannot be changed or given
 up. Before you claim one, the dashboard shows the address it makes and asks you
 to tick a box that says you understand. If it has to change for a trademark or
 safety reason, [contact support](https://pl4m.com/support).
 
-To claim one, open your workspace's Settings → **Site & publicity**. As you
-type, the form says whether the handle is free and suggests others when it is
-taken. A team's handle is chosen when you [start the
-team](/concepts/teams#start-a-team).
+To claim one, open Settings → **Personal site** and find **Username**. As you
+type, the form says whether the username is free and suggests others when it is
+taken. A team's is chosen when you [start the
+team](/concepts/teams#start-a-team), as its site address.
 
-A connected app cannot claim a handle for you: no MCP tool does it, and the REST
-API refuses an app's token. Outside the dashboard, only a [personal API
-token](/api#scopes) with `sites:manage` can.
+Outside the dashboard, claiming one needs the `sites:manage` permission. A new
+connected app gets it only [if you approve it](/connect#what-an-app-can-do), and
+a new [personal API token](/api#scopes) only if you tick it.
 
 ## Paths, and the index
 
@@ -73,20 +95,35 @@ Moving a route leaves a **301** from the old path to the new one, because
 somebody is usually holding the old link. You can decline the redirect, and you
 can delete one later.
 
+In the dashboard, open Settings → **Personal site**, or a team's Settings →
+**Site & domain**. **Pages** lists what is on the site, and on a team's site
+**Member pages** lists the members' sections. Beside each page you may change:
+
+- **Move** asks for the new path. **Keep a redirect from** the old one is ticked;
+  untick it to leave none. Redirects are listed further down, under
+  **Redirects**.
+- **Unmount** asks you to confirm, then takes the page off that path. The page,
+  its versions and its sharing stay as they are.
+
+**A page published with its folder has no Move button.** It moves when you
+change its slug or its folder's, or [publish the folder at another
+path](/concepts/folders#publishing-a-folder-to-the-site). You can still unmount
+it, and the folder leaves it out from then on.
+
 Both ends of a move are authorised against the person moving it: the new path
 because that is where the content lands, and the old path because moving
 something out of a section is a change to that section.
 
 ## Org sites and member sections
 
-On a team workspace's site, members have their own section at `/u/<handle>/`.
+On a team workspace's site, members have their own section at `/u/<username>/`.
 Only owners and admins route **outside** `/u/` — the index at `/`, the
-redirects, the handle, the audience and the site's other settings are theirs.
+redirects, the username, the audience and the site's other settings are theirs.
 A viewer cannot mount anything.
 
 An owner or admin may also take a route down, including one inside a member's
 section. **That is a takedown and is recorded as one**, separately from an
-ordinary un-mount.
+ordinary un-mount. In the dashboard the button there reads **Take down**.
 
 ## Opening a site
 
@@ -102,7 +139,7 @@ both audiences, so a client never has to branch:
 Three things about that token, because they are what make it safe to hand to an
 agent:
 
-- **it opens nothing else.** It carries the site's handle and the caller, and
+- **it opens nothing else.** It carries the site's username and the caller, and
   has nowhere to put an artifact or a version — so it opens no artifact and no
   other site. The separation is inside the signature, so it cannot be relabelled
   into a different kind of token.
@@ -110,7 +147,7 @@ agent:
   a handshake, not how long access lasts: membership is re-read on every
   request, so removing somebody from the workspace stops their existing token
   within about ten seconds.
-- **every refusal is `NOT_FOUND`** — an unclaimed handle, a released one, and a
+- **every refusal is `NOT_FOUND`** — an unclaimed username, a former one, and a
   members-only site you do not belong to are one answer. A `FORBIDDEN` would
   confirm that a workspace exists under a guessed name, which is the thing a
   members-only site exists to keep private.
@@ -189,7 +226,7 @@ agent wrote runs somewhere it cannot reach your account.
 
 ## Custom domains
 
-Custom domains are available on **Pro and Team**, one per workspace: you can serve
-your site from the apex or a subdomain of a domain you own. Free and Standard
-do not include one. [Custom domains](/concepts/custom-domains) covers the DNS
-setup, and [Plans and limits](/concepts/plans-and-limits) the plans.
+Custom domains are available on **Pro and Team**: one for a personal site, one for
+a team's site. You can serve the site from the apex or a subdomain of a domain you
+own. Free and Standard do not include one. [Custom
+domains](/concepts/custom-domains) covers the DNS setup, and [Plans and limits](/concepts/plans-and-limits) the plans.

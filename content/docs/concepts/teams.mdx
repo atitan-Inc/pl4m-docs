@@ -23,7 +23,7 @@ costs; this page is how it works.
 | Workspaces | up to **25**, starting with the team's own site at `https://<team>.pl4m.site/` |
 | Storage | **200 GiB**, plus any number of **+100 GiB** blocks |
 | Extensions | a **+100 GiB storage block**: **$5**/mo, or **$50**/yr on an annual team |
-| [Custom domains](/concepts/custom-domains) | one per workspace |
+| [Custom domains](/concepts/custom-domains) | one, for the team's site |
 
 **Up to 25 workspaces per team.** A team's workspaces share its 200 GiB storage
 pool and rate budgets, with no per-workspace fee. Need more than 25?
@@ -59,15 +59,18 @@ lists which roles publish.
 
 ## Start a team
 
-1. Open Settings → **Plans & billing** and find **Create team**.
-2. Give the team a name and choose its **site address**. The form checks whether
-   the address is free as you type and suggests others when it is taken.
+1. Open Settings → **Personal plan** and choose **Create team**, under
+   **Teams**.
+2. Type the **Team name**. The **Site address** fills in from the name, and you
+   can change it. The form checks whether the address is free as you type and
+   suggests others when it is taken.
 3. Tick the box that says you understand the address is permanent. **It cannot
-   be changed later.**
-4. Choose monthly or yearly, then **Continue to checkout**. The address is held
-   for you for an hour while you pay.
+   be changed later.** If you edit the address, tick the box again.
+4. Under **Billing period**, choose **Monthly** or **Yearly**, then **Continue to
+   checkout**. The address is held for you for an hour while you pay.
 
-The team appears in the sidebar once the payment goes through. Then [invite
+The team appears in the sidebar once the payment goes through. A new team starts
+with one workspace, General, and its own plan. Then [invite
 people](/concepts/workspaces-and-roles#how-people-get-in).
 
 ## Bring your personal work into the team
@@ -110,18 +113,37 @@ A team has two roles that run it: **owner** and **admin**. Both manage billing
 (the plan, storage blocks and the payment method) under the team's Settings →
 **Billing & plan**. Only an owner can:
 
-- rename or delete the team, under Settings → **Workspaces**
-- decide who its other owners and admins are, under Settings → **Owners & admins**
+- rename or [delete the team](#delete-a-team), under Settings → **General**
+- decide who its other owners and admins are, with the role beside each person
+  under Settings → **Members & roles**
 
 Everyone else is a member of the team's workspace, with the role they hold
 there. A role in some other workspace grants nothing here: an admin of another
 team's workspace is a stranger to this team's billing.
 
+### Delete a team
+
+**A team you bought cannot be deleted from the dashboard.** Every team bought
+through [Start a team](#start-a-team) has a billing record from the moment it is
+created. That record blocks deletion for good, even after the subscription ends.
+[Contact support](https://pl4m.com/support) to close the team.
+
+A team that has never been billed can be deleted by a team owner. **Delete
+team…**, under Settings → **General**, deletes the whole team: every page,
+version, share, site address, member and invite. You type the team's name to
+confirm. It cannot be undone.
+
+It is refused, and nothing is deleted, while the team has:
+
+- **another workspace.** Archive each one, then delete it, under Settings →
+  **Workspaces**. Only a team owner can delete one.
+- **a custom domain.** Remove it and wait until it is no longer listed.
+
 ## The site
 
 The team's workspace is served at `https://<team>.pl4m.site/`, where `<team>`
 is the team's handle. Mounting, paths, the index and redirects work as they do
-on any [site](/concepts/sites), and the workspace can be served from
+on any [site](/concepts/sites), and the site can be served from
 [a domain of your own](/concepts/custom-domains) instead.
 
 ## Storage
@@ -169,7 +191,7 @@ something first, then remove the blocks.
 ## Related
 
 - [Plans and limits](/concepts/plans-and-limits) — Team next to the other plans.
-- [Sites](/concepts/sites) — handles, paths, and the one step that makes
+- [Sites](/concepts/sites) — usernames, paths, and the one step that makes
   something public.
 - [Custom domains](/concepts/custom-domains) — serving the team's site from a
   domain you own.
