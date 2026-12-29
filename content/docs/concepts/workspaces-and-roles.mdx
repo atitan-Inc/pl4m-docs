@@ -15,9 +15,10 @@ levels, and they answer different questions:
 Being in one workspace grants nothing in another. A team's owners and admins
 are admins of its workspace automatically.
 
-**A team can have up to 25 workspaces**, starting with its own site at
-`<team>.pl4m.site`. Its workspaces share one storage pool and rate budget;
-contact [info@atitan.tech](mailto:info@atitan.tech) if you need more than 25.
+**A team can have up to 25 workspaces.** The first is **General**, the team's own
+workspace. The team has one site, at `<team>.pl4m.site`. Its workspaces share one
+storage pool and rate budget; contact
+[info@atitan.tech](mailto:info@atitan.tech) if you need more than 25.
 
 In the dashboard a personal workspace is at `/me` and a team's at
 `/team/<handle>`. An artifact's own page, `/a/<code>`, is the same wherever it
@@ -53,7 +54,7 @@ invites are behind **Show past invites**. Only owners and admins see invites.
 
 **Somebody who joins by invite gets no personal workspace.** They can make one
 later with **Create personal workspace**, at the bottom of the sidebar or under
-Settings → **Plans & billing**.
+Settings → **Personal plan**.
 
 ## Your profile and your primary workspace
 
@@ -93,16 +94,18 @@ dashboard.
 | the site's index, redirects, handle and publicity | yes | yes | no | no |
 | invite and remove members, change roles | yes | yes, but not owners | no | no |
 | read the audit log | yes | yes | no | no |
-| rename the workspace or change its logo; delete a team workspace | yes | no | no | no |
+| rename the workspace | yes | yes, but not General | no | no |
 
 A **viewer** is read-only: they can open everything in the workspace,
 including its analytics, and every write to it is refused. A viewer can still
 comment on pages shared with them with comment access. A viewer cannot open an
 unreleased draft. The invite form defaults to `member`.
 
-On a team, the last row and billing belong to the **team's** roles rather than
-the workspace's: renaming or deleting the team is for a team owner, and
-billing is for a team owner or admin.
+On a team, some things belong to the **team's** roles rather than the
+workspace's. General is the team itself, so renaming it renames the team, and
+only a team owner can. Deleting the team, or one of its workspaces, is also for a
+team owner. Billing is for a team owner or admin, and so is choosing [who can
+read a workspace's section](#who-can-read-the-site) of the site.
 
 A [personal API token](/cli#signing-in) can never do more than the person who
 created it: the role decides what that person may do, and the token's scopes
@@ -178,23 +181,35 @@ are about who can open an artifact. Releasing is about which version they see.
 
 ## Who can read the site
 
-Each workspace's site has one **audience**, for the whole site:
+A team has one site. **General**, the team's own workspace, publishes on the main
+part of it. Each other workspace has its own **section**, at
+`https://<team>.pl4m.site/<workspace>/`. Each part has its own **audience**:
 
-| | Audience | Who can read every mounted path |
+| | Audience | Who can read it |
 |---|---|---|
 | **Personal site** | always `public` | anybody on the internet, with no credential |
-| **Team workspace site** | `org_members` by default | the workspace's members, and nobody else |
+| **Team site, General's pages** | `org_members` by default | the team's members, and nobody else |
+| **Team site, another workspace's section** | `org_members` by default | that workspace's members, and nobody else |
 
-A team's owners and admins can make its site **public**, and switch it back, with
-the **Public site** switch under the team's Settings → **Site & domain**, or with
-`PUT /v1/sites/publicity`. The switch asks you to confirm in a dialog before
-anything changes. If the team has more workspaces, it covers General's pages, and
-each workspace's section has its own setting under that workspace's Settings →
-**Site section**, which a team owner or admin changes.
+A team's owners and admins can make each part public, and switch it back:
 
-Each setting is all or nothing: you cannot make one page public on a
-members-only site, or one page members-only on a public one. A change reaches
-visitors within about ten seconds.
+- **General's pages** follow the **Public site** switch under the team's Settings
+  → **Site & domain**. It asks you to confirm before anything changes. Over the
+  API it is `PUT /v1/sites/publicity`.
+- **Another workspace's section** has its own setting, under that workspace's
+  Settings → **Site section**: **Make public…** or **Make members-only**. An API
+  token cannot change it.
+
+**The two do not affect each other.** A section can be public while General's
+pages are members-only, and making General's pages public leaves every section as
+it was.
+
+Member pages under `/u/` follow the **Public site** switch. One that belongs to
+another workspace is public only if that workspace's section is public too.
+
+Each setting is all or nothing: you cannot make one page public in a
+members-only section, or one page members-only in a public one. The same goes
+for General's pages. A change reaches visitors within about ten seconds.
 
 `list_site`, `get_site_manifest` and `pl4m site ls` report the audience. Read it
 before mounting — [Sites](/concepts/sites) has the rest.
