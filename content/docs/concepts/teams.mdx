@@ -110,12 +110,29 @@ A team has two roles that run it: **owner** and **admin**. Both manage billing
 (the plan, storage blocks and the payment method) under the team's Settings →
 **Billing & plan**. Only an owner can:
 
-- rename or delete the team, under Settings → **Workspaces**
-- decide who its other owners and admins are, under Settings → **Owners & admins**
+- rename or [delete the team](#delete-a-team), under Settings → **General**
+- decide who its other owners and admins are, with the role beside each person
+  under Settings → **Members & roles**
 
 Everyone else is a member of the team's workspace, with the role they hold
 there. A role in some other workspace grants nothing here: an admin of another
 team's workspace is a stranger to this team's billing.
+
+### Delete a team
+
+**Delete team…**, under Settings → **General**, deletes the whole team: every
+page, version, share, site address, member and invite. You type the team's name
+to confirm. It cannot be undone.
+
+It is refused, and nothing is deleted, while the team has:
+
+- **another workspace.** Archive each one, then delete it, under Settings →
+  **Workspaces**. Only a team owner can delete one.
+- **a subscription that has not ended.**
+- **a custom domain.** Remove it and wait until it is no longer listed.
+
+A team that has been billed cannot be deleted there even after its subscription
+ends. [Contact support](https://pl4m.com/support) to close it.
 
 ## The site
 
@@ -169,7 +186,7 @@ something first, then remove the blocks.
 ## Related
 
 - [Plans and limits](/concepts/plans-and-limits) — Team next to the other plans.
-- [Sites](/concepts/sites) — handles, paths, and the one step that makes
+- [Sites](/concepts/sites) — usernames, paths, and the one step that makes
   something public.
 - [Custom domains](/concepts/custom-domains) — serving the team's site from a
   domain you own.

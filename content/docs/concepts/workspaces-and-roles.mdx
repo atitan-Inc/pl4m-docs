@@ -31,15 +31,23 @@ Being on a team is by invitation. Nobody can find a team and join it.
    **Members & roles**.
 2. Type the person's email address and choose a role. The form starts at
    `member`.
-3. Choose **Invite**. The invite is listed under **Pending invites** until they
-   accept, with the date it expires. You can revoke it there.
+3. Choose **Invite**.
+4. Tell the person yourself. **Platform does not email a team invite.**
 
 The person joins when they sign in with that address and it is confirmed.
 
+Members and pending invites are one list, **People**. A pending invite shows the
+date it expires, and you can **Revoke** it there. Accepted, revoked and expired
+invites are behind **Show past invites**. Only owners and admins see invites.
+
 - A workspace's **owners and admins** can invite people, change roles and
-  remove people. An admin cannot change or remove an owner.
-- **Owners & admins**, in the same settings, is where a team owner makes a
-  member an owner or admin of the team itself. Invite the person first.
+  remove people. An admin cannot change or remove an owner, nor an admin of the
+  team.
+- **A team owner makes somebody an owner or admin** of the team with the role
+  beside them in the same list. The invite form also offers a team owner
+  **Admin**, but never Owner.
+- **Some changes ask you to confirm:** making somebody an owner or admin, taking
+  that role away, and changing your own role.
 - If the team already has 10 publishers when somebody accepts an invite to
   publish, they [join as a viewer](/concepts/teams#publishers-and-viewers).
 
@@ -177,11 +185,16 @@ Each workspace's site has one **audience**, for the whole site:
 | **Personal site** | always `public` | anybody on the internet, with no credential |
 | **Team workspace site** | `org_members` by default | the workspace's members, and nobody else |
 
-A team workspace's owners and admins can make its site **public**, and switch it
-back, from the workspace's **Settings → Site & publicity** tab in the dashboard, or with `PUT /v1/sites/publicity`. It
-is all or nothing: there are no public pages on a members-only site, and no
-members-only pages on a public one. A change reaches visitors within about ten
-seconds.
+A team's owners and admins can make its site **public**, and switch it back, with
+the **Public site** switch under the team's Settings → **Site & domain**, or with
+`PUT /v1/sites/publicity`. The switch asks you to confirm in a dialog before
+anything changes. If the team has more workspaces, it covers General's pages, and
+each workspace's section has its own setting under that workspace's Settings →
+**Site section**, which a team owner or admin changes.
+
+Each setting is all or nothing: you cannot make one page public on a
+members-only site, or one page members-only on a public one. A change reaches
+visitors within about ten seconds.
 
 `list_site`, `get_site_manifest` and `pl4m site ls` report the audience. Read it
 before mounting — [Sites](/concepts/sites) has the rest.

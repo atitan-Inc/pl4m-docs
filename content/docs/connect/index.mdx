@@ -110,10 +110,12 @@ see [App permissions](/connect/app-permissions).
 and carries a set of scopes; a call outside them is refused at that one tool. On
 some calls the envelope names the scope it wanted.
 
-Create one in the dashboard under Settings → **Connect agents**, at
-[app.pl4m.com/settings/agents](https://app.pl4m.com/settings/agents): pick
+Create one in the dashboard under Settings → **Agents & API keys**, on the
+**API keys** tab, at
+[app.pl4m.com/settings/agents?tab=keys](https://app.pl4m.com/settings/agents?tab=keys): pick
 its scopes — a new key starts with `artifacts:read` and `artifacts:write` — and
-copy it then, because it is shown once. A key is pinned to the workspace you
+copy it then, because it is shown once. It expires in 90 days unless you choose
+something else under **Expires**. A key is pinned to the workspace you
 create it in, and can never do more than you can there.
 
 For a pipeline, mint a token with only the scopes it needs: see [Deploy from

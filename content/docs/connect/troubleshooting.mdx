@@ -72,8 +72,8 @@ working.
 - **The app says you said no:** a refusal lasts seven days. Choose **Let it ask
   again** under [Connected apps](/connect/app-permissions#connected-apps).
 - **Personal token:** create one with the scopes you need in the dashboard under
-  Settings → **Connect agents**
-  ([app.pl4m.com/settings/agents](https://app.pl4m.com/settings/agents)).
+  Settings → **Agents & API keys**, on the **API keys** tab
+  ([app.pl4m.com/settings/agents?tab=keys](https://app.pl4m.com/settings/agents?tab=keys)).
 - **Site tools:** `unmount` and `move_route` need both `sites:read` and
   `sites:write`; `mount_artifact` needs only `sites:write`, and
   `plan_move_route` needs `sites:read`.
@@ -135,7 +135,9 @@ again.
   credential at all. See [revoking access](/connect#revoking-access-does-not-recall-a-url-already-minted).
 - **After more than thirty days away**, the refresh token has expired, so
   connect again.
-- **A personal token:** delete it under Settings → **Connect agents**.
+- **A personal token:** choose **Revoke** beside it under Settings → **Agents &
+  API keys**, on the **API keys** tab. A new token expires in 90 days unless you
+  chose something else, and then you need another one.
 
 ## Where to get help
 

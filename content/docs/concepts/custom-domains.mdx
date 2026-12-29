@@ -5,7 +5,7 @@ description: "Serve your site from a domain you own: the two DNS records, what t
 
 A **custom domain** puts your [site](/concepts/sites) on an address you own,
 such as `notes.example.com`. Your site stays available at
-`https://<handle>.pl4m.site/` too. The same pages are served at both.
+`https://<username>.pl4m.site/` too. The same pages are served at both.
 
 ## Who gets one
 
@@ -18,11 +18,11 @@ plan is checked each time, not once at setup.
 ## Set it up
 
 You need to be an owner or admin of the workspace. Other members can see the
-domain but not change it. You add and remove a domain in the dashboard. There is
-no MCP tool for it, and the API routes are not documented or supported.
+domain but not change it. This is how you add one in the dashboard. The API
+routes are not documented or supported.
 
-1. In the sidebar, open the workspace's settings (the gear beside its name) and
-   choose **Custom domain**.
+1. Open Settings → **Personal site**, or for a team, the team's Settings →
+   **Site & domain**. **Custom domain** is the last section of the page.
 2. Choose **Add a custom domain** and type the name you want, for example
    `notes.example.com`. Platform (pl4m.com) sets up exactly the name you type.
 3. Read what the dialog says. It checks your DNS as you type. It tells you who
@@ -140,7 +140,7 @@ add it again.
 
 ## Remove a domain
 
-On the same page, choose **Remove** and confirm. The domain stops serving at
+In the same section, choose **Remove** and confirm. The domain stops serving at
 once. Your `pl4m.site` address keeps working. Then delete the two records at
 your DNS provider.
 
@@ -154,6 +154,6 @@ your DNS provider.
 
 ## Related
 
-- [Sites](/concepts/sites): handles, paths, and the one step that makes
+- [Sites](/concepts/sites): usernames, paths, and the one step that makes
   something public.
 - [Plans and limits](/concepts/plans-and-limits): which plans include a domain.
