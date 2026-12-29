@@ -699,6 +699,18 @@ export const descriptions = {
     "One workspace's share of its team's usage.",
   "/components/schemas/OwnerChoice/description":
     "One owner an `OWNER_REQUIRED` caller may name.",
+  // --- refreshed for v1.2.2 -----------------------------------------------
+  "/components/schemas/FolderMountPreviewItem/properties/link_protected/description":
+    "Whether the page's own link asks for a password or for sign-in. That does not apply on the site, which follows its own rule. False for a folder.",
+  "/components/schemas/SitePlanResponse/properties/link_protected/description":
+    "Whether the page's own link asks for a password or for sign-in. That does not apply on the site, which follows its own rule, `audience`.",
+  "/components/schemas/SiteRouteResponse/properties/link_protected/description":
+    "Whether the page's own link asks for a password or for sign-in. That does not apply on the site, which follows its own rule, `audience`.",
+  "/components/schemas/SiteWaitingPath/properties/link_protected/description":
+    "Whether the page's own link asks for a password or for sign-in. That does not apply on the site, which follows its own rule, `audience`.",
+  // The contract explains `no_mailbox` by naming an internal test account.
+  "/components/schemas/ShareResponse/properties/notify_reason/description":
+    "Why no email was sent, when `notified` is false. Each value is a different thing to do about it: `not_a_person` (an org target -- share with people or addresses instead), `self_share`, `unsubscribed`, `bounced`, `complained`, `no_mailbox` (an address that receives no mail), `rate_limited` (the account's `share.notify_emails_per_hour`, which a team's workspaces share), `already_notified` (they have already been told) and `send_failed` (the provider refused it; nothing is retried automatically). Null together with `notified: false` means no notification is recorded at all.",
   // --- internal notes that leaked into the public reference (issue #22) ---
   "/components/schemas/AbuseReportRequest/properties/turnstile_token/description":
     "A Turnstile token. Required when Turnstile is configured for the deployment.",
