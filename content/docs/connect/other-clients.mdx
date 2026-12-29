@@ -67,8 +67,11 @@ only one should still find the authorization server.
 - **Client ID Metadata Documents are not implemented.** The current revision
   deprecates dynamic client registration in favour of them; registration is
   what is built here, and the specification keeps it for exactly this case.
-- **The `scope` parameter is absent from the `WWW-Authenticate` challenge.**
-  Scope is enforced per tool, so the transport requires none to reach
-  `tools/list` and a read-only credential is refused at the one tool it may not
-  use. `scopes_supported` in the protected-resource metadata is the fallback the
+- **The `scope` parameter is absent from the `401` challenge.** Scope is
+  enforced per tool, so the transport requires none to reach `tools/list`. A call
+  that lacks a scope is a `403` with `error="insufficient_scope"`, and its
+  `scope` lists what the connection holds plus what it lacks. A client that
+  repeats the call without going back to `/authorize` gets a normal tool result
+  instead, with a link for the person. `scopes_supported` in the
+  protected-resource metadata is the fallback the
   specification names, and it is published.
