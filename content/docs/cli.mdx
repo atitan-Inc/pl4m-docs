@@ -229,11 +229,21 @@ pl4m site open <handle> [path]
   `pl4m site mount`, and `pl4m publish` with
   [`--site-path`](/deploy-from-ci#every-control-and-its-default), make something
   readable on a site, and the site's **audience** decides by whom. A personal
-  site is public: anyone, with no credential. A team workspace's site is
-  members-only unless its owners or admins made it public. `pl4m site ls` prints
-  the audience next to the address — read it before mounting. Un-mounting makes
-  the path private again.
+  site is public: anyone, with no credential. On a team's site, General's pages
+  and each other workspace's section are members-only unless the team's owners or
+  admins made that part public. Un-mounting makes the path private again.
 </Callout>
+
+Check the audience before you mount:
+
+- **A personal site, or General's pages:** `pl4m site ls` prints the audience next
+  to the address.
+- **Another workspace's section:** run `pl4m site ls --owner <workspace-id> --json`
+  and read `site.section.audience`. The one next to the address is still General's.
+- **A page already on the site:** `pl4m site ls` prints its own audience on its line.
+
+Over MCP, [`plan_mount`](/concepts/sites#before-you-mount-dry-runs) says whether a
+mount would make the page public.
 
 After a mount, the CLI prints the full URL and says on stderr who can now read
 it, from the audience the service reports.

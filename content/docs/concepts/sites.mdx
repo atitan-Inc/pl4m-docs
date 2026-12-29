@@ -24,8 +24,25 @@ A team's owners and admins choose each audience — [Workspaces and
 roles](/concepts/workspaces-and-roles#who-can-read-the-site) has how. A section
 can be public while General's pages are members-only, and the other way round.
 Within each one it is all or nothing: you cannot set the audience of a single
-page. `list_site`, `get_site_manifest` and `pl4m site ls` report the audience:
-read it rather than inferring it from the kind of account.
+page.
+
+### Check the audience before you mount
+
+Read it rather than inferring it from the kind of account. `list_site` and
+`get_site_manifest` return:
+
+- **`site.audience`**: a personal site's audience, or General's on a team's site.
+  It is General's even when you name another workspace.
+- **`site.section.audience`**: another workspace's section. Name that workspace in
+  `owner_id` to get it.
+- **`audience` on each mounted page**: who can read that page.
+
+`pl4m site ls` prints `site.audience` next to the address, and each page's own
+audience on its line. For another workspace's section, run
+`pl4m site ls --owner <workspace-id> --json` and read `site.section.audience`.
+
+[`plan_mount`](#before-you-mount-dry-runs) answers for one page at one path:
+`exposure.makes_public` says whether the mount would make it public.
 
 <Callout type="warn">
   **Mounting is the one step that makes something readable on a site.**
@@ -209,7 +226,7 @@ agent wrote runs somewhere it cannot reach your account.
 
 ## Custom domains
 
-Custom domains are available on **Pro and Team**, one per workspace: you can serve
-your site from the apex or a subdomain of a domain you own. Free and Standard
-do not include one. [Custom domains](/concepts/custom-domains) covers the DNS
-setup, and [Plans and limits](/concepts/plans-and-limits) the plans.
+Custom domains are available on **Pro and Team**: one for a personal site, one for
+a team's site. You can serve the site from the apex or a subdomain of a domain you
+own. Free and Standard do not include one. [Custom
+domains](/concepts/custom-domains) covers the DNS setup, and [Plans and limits](/concepts/plans-and-limits) the plans.

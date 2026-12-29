@@ -211,5 +211,9 @@ Each setting is all or nothing: you cannot make one page public in a
 members-only section, or one page members-only in a public one. The same goes
 for General's pages. A change reaches visitors within about ten seconds.
 
-`list_site`, `get_site_manifest` and `pl4m site ls` report the audience. Read it
-before mounting — [Sites](/concepts/sites) has the rest.
+**Check the audience before you mount.** In `list_site` and `get_site_manifest`,
+`site.audience` is General's, whichever workspace you name. For another workspace,
+name it in `owner_id` and read `site.section.audience`. Each mounted page also
+shows its own `audience`, and `plan_mount` says whether a mount would make the page
+public. [Sites](/concepts/sites#check-the-audience-before-you-mount) has the rest,
+including the CLI.

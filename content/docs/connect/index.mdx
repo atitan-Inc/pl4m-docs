@@ -215,7 +215,7 @@ link checks.
 | Tool | What it does |
 |---|---|
 | `plan_mount` | what `mount_artifact` would do — conflicts, exposure, broken links — with nothing written |
-| `mount_artifact` | put an artifact at a path on the site — **this makes it readable by the site's audience** |
+| `mount_artifact` | put an artifact at a path on the site — **this makes it readable by the audience of that part of the site** |
 | `unmount` | take it off again |
 | `plan_move_route` | what `move_route` would do — route changes, the 301s it leaves and repoints, conflicts, broken links — with nothing moved |
 | `move_route` | move a path, leaving a 301 behind unless `leave_redirect` is false |
@@ -266,8 +266,10 @@ refusal says exactly that. `plan_move_route` needs `sites:read`.
     `folder_sharing="inherit"`), or releases a new version of a page that is
     already mounted or shared.
 
-  A site's `audience` decides who can read what is on it; `list_site` shows
-  it.
+  On a site, each page's `audience` says who can read it, and `list_site` shows
+  it. Before a mount, [check the audience of that part of the
+  site](/concepts/sites#check-the-audience-before-you-mount): `site.audience` is
+  only General's on a team's site.
 
 ### Two things that are not tools
 
@@ -275,8 +277,8 @@ refusal says exactly that. `plan_move_route` needs `sites:read`.
   mounted, or when a folder published to the site includes it. If you may not
   publish at that path (a plain team member, or a key without `sites:write`),
   the page waits instead until someone who may presses **Publish**, and the
-  result's `site_waiting` lists it. The site's audience decides who can read
-  it. "Anyone with the link" on an artifact is set in the app's Share
+  result's `site_waiting` lists it. The audience of that part of the site decides who can
+  read it. "Anyone with the link" on an artifact is set in the app's Share
   dialog, and no tool turns it on.
 - **There is no "shared with me".** Every MCP credential is pinned to one
   owner, and an artifact shared with *you personally* belongs to no owner — so
