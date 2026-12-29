@@ -6,9 +6,10 @@
  * round to writing it up — so a later reader can tell "not public" from
  * "not written yet" without going to find whoever did this.
  *
- * It also carries the three things the public document adds, because they are
- * the same decision from the other side: what the reference says about the
- * surface it does publish.
+ * It also carries what the public document adds (servers, the bearer scheme,
+ * tag descriptions) and the contact address it overrides, because they are the
+ * same decision from the other side: what the reference says about the surface
+ * it does publish.
  *
  * `scripts/openapi-public.mjs` applies this to `openapi/pl4m.json` and prints
  * every kept and dropped operation, so a contract refresh that adds an
@@ -361,6 +362,16 @@ export const regroup = [
       "artifacts (and workspaces), so it sits with the artifact operations.",
   },
 ];
+
+/**
+ * The public document's `info.contact.email`.
+ *
+ * An override, not an addition: the service contract still carries the old
+ * contact address, and the snapshot is a verbatim copy, so the right address
+ * is set when the public document is derived. A contract refresh therefore
+ * cannot bring the old one back.
+ */
+export const contactEmail = "info@pl4m.site";
 
 /**
  * Added to the public document, because the snapshot has neither and a
