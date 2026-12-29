@@ -46,6 +46,7 @@ The checks:
 npm run build
 npm run linkcheck                  # internal links and heading anchors in out/; build first
 npm run linkcheck -- --external    # also fetches external URLs
+npm run emailcheck                 # no retired contact address in a tracked file
 npm run lighthouse                 # needs `npm run preview` running
 npm run screenshots                # ditto; writes docs/screenshots/
 ```
