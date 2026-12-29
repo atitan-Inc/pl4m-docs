@@ -99,10 +99,12 @@ see [App permissions](/connect/app-permissions).
 <Callout>
   **Connected before version 1.2?** `sites:write` no longer includes
   `sites:manage`. An older app [asks you to approve it](/connect/app-permissions#when-an-app-needs-more)
-  once, the first time it needs it. An older API key can't be given it: make a
-  new key with `sites:manage` for the same account or workspace, then revoke the
-  old one. An older key with `sites:write` can still choose whether your site is
-  public and check a custom domain again. Everything else works as before.
+  once, the first time it needs it for your username or a custom domain. An
+  older API key can't be given it: make a new key for the same account or
+  workspace, tick everything the old key had plus `sites:manage`, and revoke the
+  old key once the new one works. Changing domains also needs `sites:read`.
+  An older key with `sites:write` can still choose whether your site is public
+  and check a custom domain again. Everything else works as before.
 </Callout>
 
 ### A personal API token

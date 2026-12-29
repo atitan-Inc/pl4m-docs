@@ -383,7 +383,8 @@ export const descriptions = {
   "/paths//v1/sites/publicity/put/description":
     "Who can read one part of a team's site. `owner_id` says which part:\n\n" +
     "- **The team** sets the pages of General, the team's own workspace. An " +
-    "owner or admin may, and a token needs `sites:manage`.\n" +
+    "owner or admin may, and a token needs `sites:manage`, or `sites:write` if " +
+    "it was made before version 1.2.\n" +
     "- **Another workspace** sets that workspace's section, `/<workspace>/`. " +
     "Only an owner or admin of the team may, signed in: a token is refused.\n\n" +
     "Setting one never changes the other. A page under `/u/` that belongs to " +

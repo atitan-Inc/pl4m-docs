@@ -80,12 +80,15 @@ working.
 
 - **Username, custom domain, or making a site public:** these need
   `sites:manage`, which [no app gets by default](/connect#what-an-app-can-do).
-  Do it in the dashboard, or make a key with that scope. A key's permissions
-  can't be changed, so [a key from before version 1.2](/connect#what-an-app-can-do)
-  has to be replaced with a new one to claim a username or change a domain. An
-  app asks you to approve the permission; allow it, then ask the app to try
-  again. If you are a member, ask an owner or admin of the team: a new key won't
-  help.
+  Do it in the dashboard, or with a key that has that scope. Changing domains
+  also needs `sites:read`. A key's permissions can't be changed, so
+  [a key from before version 1.2](/connect#what-an-app-can-do) has to be replaced
+  to claim a username or change a domain: make a new key for the same account or
+  workspace, tick everything the old key had plus `sites:manage`, and revoke the
+  old key once the new one works. For a username or a domain, an app asks you to
+  approve the permission; allow it, then ask the app to try again. No app can
+  make a site public. If you are a member, ask an owner or admin of the team: a
+  new key won't help.
 
 A credential is also pinned to a workspace. A call with no `owner_id` goes to
 the workspace the credential was approved for; `list_orgs` lists every owner it
