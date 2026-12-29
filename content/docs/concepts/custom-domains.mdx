@@ -64,13 +64,19 @@ and the certificate is ready, the next check puts your site on the domain.
   that your DNS provider supports one. Nothing is created, and the agent is
   offered `www` instead. If you know the root will work, tell it to add the root
   anyway.
-- **Removing a domain takes two calls** (`remove_domain`). The first removes
-  nothing and says what would stop. The second repeats the exact name, and a live
-  domain and every link to it stop working at once. Your DNS records stay at your
-  provider, so delete them there.
+- **To remove a domain**, the agent uses `remove_domain`. Without `confirm` it
+  removes nothing and says what would stop. The agent is meant to show you that
+  before it sends `confirm` with the same hostname. Then a live domain and every
+  link to it stop working at once. Your DNS records stay at your provider, so
+  delete them there.
 
-**You approve it first.** Adding, checking and removing need the `sites:manage`
-permission, which no app has by default. The first time, the app [asks you to
+<Callout type="warn">
+  **Platform does not enforce that step.** Once you have allowed `sites:manage`,
+  an agent can send `confirm` straight away and remove a domain in one call.
+</Callout>
+
+**You approve the permission first.** Adding, checking and removing need
+`sites:manage`, which no app has by default. The first time, the app [asks you to
 approve it](/connect/app-permissions#when-an-app-needs-more), and the page shows
 the domain it sent. If you use an API key, or connected before version 1.2, see
 [troubleshooting](/connect/troubleshooting#a-tool-says-it-needs-a-scope-or-a-workspace).

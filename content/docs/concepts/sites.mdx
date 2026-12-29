@@ -78,11 +78,17 @@ a [personal API token](/api#scopes) only if you tick it.
 
 > Claim the username ada for my Platform site.
 
-1. **The first call claims nothing.** The agent gets the exact username, the
-   address it makes, whether it is free, and a reminder that it is permanent.
-2. **To claim it, the agent sends the same name again.** A different name is
-   refused, and nothing is claimed. The service can't tell whether you agreed, so
-   check the spelling when the agent shows it to you.
+Without `confirm`, `claim_username` claims nothing. The answer has the exact
+username, the address it makes, whether it is free, and a reminder that it is
+permanent. The agent is meant to show you that before it claims the name, which it
+does by sending `confirm` with the same username. A different name there is
+refused, and nothing is claimed.
+
+<Callout type="warn">
+  **Platform does not enforce that step.** Once you have allowed `sites:manage`,
+  an agent can send `confirm` straight away and claim the username in one call. To
+  see the name first, ask the agent to check it and wait for your answer.
+</Callout>
 
 You need to be an owner or admin, on a plan with a username. A workspace inside a
 team has none of its own: it uses the team's.
