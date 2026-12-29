@@ -134,6 +134,20 @@ export const descriptions = {
     "when the account already has an active subscription: change a plan from " +
     "the portal instead.",
 
+  "/paths//v1/handles/{handle}/availability/get/description":
+    "Whether `handle` could be claimed right now: `available`, else `reason` " +
+    "`invalid` (with the `rule` it breaks) or `taken` -- one answer for every " +
+    "way a legal name can be unavailable, which this endpoint never tells " +
+    "apart. **Advisory**: the claim still decides and can refuse a name that " +
+    "was free a moment ago.\n\n" +
+    "With `owner_id`, asks as a claim for that owner (`PUT " +
+    "/v1/owners/{id}/handle`; owner/admin, `SITE_MANAGE`). Without it, asks as " +
+    "a new team you are buying (`POST /v1/owners`), so your own checkout's hold " +
+    "on a name is available to you.\n\n" +
+    "An API token must send `owner_id` and hold `sites:manage`; without " +
+    "`owner_id` it is `FORBIDDEN`. Never cached (`no-store`), and rate-limited " +
+    "per person, whatever the credential: 429 `RATE_LIMITED` with `Retry-After`.",
+
   "/components/schemas/RedirectResponse/description":
     "A URL to send the browser to, at the top level.",
 
@@ -501,7 +515,13 @@ export const descriptions = {
 
   "/components/schemas/SiteResponse/properties/url/description":
     "The site's canonical URL, `https://<handle>.pl4m.site/`. Null until a " +
-    "handle is claimed.",
+    "handle is claimed. Always the platform address: `address` is the one to " +
+    "give people.",
+
+  "/components/schemas/SiteResponse/properties/custom_host/description":
+    "The site's primary custom hostname while it is serving, whoever may read " +
+    "the site. Null without one, and while it is being set up, has failed, was " +
+    "removed or the plan no longer allows it.",
 
   "/components/schemas/InviteMemberRequest/description":
     "Invite someone to an owner, by user id or by email. By user id when the " +
