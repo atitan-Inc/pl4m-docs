@@ -44,7 +44,8 @@ jobs:
           node-version: '22.x'
           cache: npm
 
-      # No retired or personal contact address in any tracked file.
+      # No retired contact address in a tracked file, except the contract
+      # snapshot; the build checks the public document derived from it.
       - run: bash scripts/emailcheck.sh
 
       - run: npm ci
