@@ -79,18 +79,26 @@ in one step: one route per artifact, at
 
 <Callout type="warn">
   **This is mounting, so it makes things readable on the site** — by whoever
-  the site's audience lets in, whatever the folder's own sharing says. On a
+  the audience of that part of the site lets in, whatever the folder's own sharing says. On a
   personal site that is anybody on the internet.
 </Callout>
 
-- **You choose what goes up.** Each item is *included*, *excluded*, or follows
-  the setting nearest above it; the folder's own setting is **Publish new
-  items added to this folder**, off by default in the dialog. The dialog shows
+- **You choose what goes up.** Set each item to **Include**, **Exclude** or
+  **Default**. **Default** follows the nearest folder above it that is set to
+  **Include** or **Exclude**. If there is none, it follows **Publish new items
+  added to this folder**, which is off when you first publish. The dialog shows
   the path each item would get before anything is written.
+- **To put a page back, choose Include for it**, even if **Include** is already
+  selected, then **Save changes**. **Save changes** alone doesn't put back a
+  page that is off the site or waiting. If the row says "Waiting for an admin
+  to publish this", an admin has to do it.
+- **An artifact that opted out of the folder's sharing is excluded**, whatever
+  you choose for it here.
 - **What is skipped, and why, is shown** rather than left out silently: an
-  artifact that opted out of the folder's sharing, has no slug or no live
-  version, would sit on a path that is already taken (an existing route is
-  never overwritten), or links its assets by absolute path.
+  artifact that has no slug or no live version, was taken down, would sit on a
+  path that is already taken (an existing route is never overwritten), or loads
+  files from absolute paths. The last one is found only when you publish or
+  save.
 - **It keeps up.** Releasing or rolling back a page on the site updates it
   there. Renaming its slug, or a subfolder it is in, moves it to the new path.
   Moving an artifact in puts it up when it is included or the folder publishes
@@ -101,12 +109,29 @@ in one step: one route per artifact, at
   `sites:write`), the page does not go up. A page you rename comes off the site. The new path waits until someone who
   may presses **Publish**, and the API result lists it in `site_waiting`. See
   [below](#pages-that-wait-for-an-admin).
-- **Unpublishing** removes the routes this folder put up and nothing else.
-- A folder can be published at one path, and a path holds one folder.
+- **Unpublish** asks first and says how many pages stop. It removes the routes
+  this folder put up and nothing else: the folder and its sharing stay as they
+  are.
+- **One address per folder, and one folder per address.** The dialog refuses an
+  address another folder uses, and names that folder if it can.
 
 The same rules as any mount apply: the plan must include a site, and on a team
 site a member can publish only under `/u/<their handle>/`. Unpublishing is
 never blocked by the plan.
+
+### Moving a published folder
+
+You can't edit a published folder's address. To move the folder:
+
+1. Open **Publish to site…** and choose **Unpublish**, then confirm. The old
+   addresses stop working.
+2. Without closing the dialog, change the address.
+3. Turn **Publish new items added to this folder** back on if you want it.
+   Unpublishing turns it off.
+4. Choose **Publish**.
+
+Unpublishing deletes the folder's saved choices. The address and your choices
+stay only while the dialog is open, so if you close it you set them again.
 
 ### Pages that wait for an admin
 
@@ -127,8 +152,9 @@ If you are an owner or admin:
    shows the address it would get.
 2. Choose **Publish** to put it on the site, or **Dismiss** to keep it off.
 
-A dismissed page does not come back by itself. Include it again from the
-folder's **Publish to site…** settings.
+**Dismiss** sets the page to **Exclude**, so it does not come back by itself. To
+publish it later, choose **Include** for it in the folder's **Publish to
+site…**, then **Save changes**.
 
 ## In the dashboard
 

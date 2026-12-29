@@ -138,8 +138,10 @@ export const descriptions = {
     "A URL to send the browser to, at the top level.",
 
   "/components/schemas/SiteResponse/properties/audience/description":
-    "Who can read the site: `public` is anybody on the internet, " +
-    "`org_members` is the workspace's members.",
+    "Who can read a personal site, or General's pages on a team's site: " +
+    "`public` is anybody on the internet, `org_members` is the team's members. " +
+    "It is General's even when `owner_id` named another workspace, whose own " +
+    "is `section.audience`. Each route has its own `audience` too.",
 
   "/components/schemas/OwnerResponse/properties/org_role/description":
     "Your role on the team itself, `owner` or `admin`, or null.",
@@ -315,12 +317,14 @@ export const descriptions = {
     "- a subscription has **not ended**, or the workspace has a billing record " +
     "at all;\n" +
     "- the site still has **custom domains**, in any state.\n\n" +
-    "The handle is released first and stays reserved for 90 days. Recorded in " +
+    "The handle stays reserved forever: nobody can claim it again. Recorded in " +
     "the audit log, and that record outlives the workspace.",
 
   "/paths//v1/owners/{owner_id}/patch/description":
-    "Renames a workspace or changes its logo. **Owner role only**: an admin " +
-    "manages people and the site, not the workspace's identity. A credential " +
+    "Renames a workspace or changes its logo. **Who may depends on what it " +
+    "names.** A team or a personal workspace: its owner only. A workspace " +
+    "inside a team: that workspace's own owners and admins, which includes the " +
+    "team's owners and admins. A credential " +
     "with no membership of the owner gets the same `FORBIDDEN` as one naming an " +
     "owner that does not exist, so an id cannot be probed.\n\n" +
     "A partial update: an absent field is untouched, `null` clears it, and a " +
@@ -359,8 +363,8 @@ export const descriptions = {
     "Publishes a folder to a site path: one route per included artifact, at " +
     "`<path_prefix><subfolder slugs>/<artifact slug>/`, and the decisions about " +
     "which items to include.\n\n" +
-    "**This makes every published item readable by the site's audience** — on a " +
-    "public site, anybody on the internet — whatever the folder's own sharing " +
+    "**This makes every published item readable by the audience of that part of " +
+    "the site** — where that is `public`, anybody on the internet — whatever the folder's own sharing " +
     "says. A folder's shares do not apply on the site.",
 
   "/paths//v1/sites/link-check/post/description":
@@ -377,10 +381,16 @@ export const descriptions = {
     "over the limit is `RATE_LIMITED` with `Retry-After`.",
 
   "/paths//v1/sites/publicity/put/description":
-    "Who can read a workspace's whole site. **Owner or admin of the workspace** " +
-    "— the same people who configure the index and route outside `/u/`. " +
-    "`public`: anybody may read every page. `org_members`: the workspace's " +
-    "members only. A team workspace's site starts `org_members`. A personal site " +
+    "Who can read one part of a team's site. `owner_id` says which part:\n\n" +
+    "- **The team** sets the pages of General, the team's own workspace. An " +
+    "owner or admin may, and a token needs `sites:manage`.\n" +
+    "- **Another workspace** sets that workspace's section, `/<workspace>/`. " +
+    "Only an owner or admin of the team may, signed in: a token is refused.\n\n" +
+    "Setting one never changes the other. A page under `/u/` that belongs to " +
+    "another workspace is public only when both are.\n\n" +
+    "`public`: anybody may read the pages. `org_members`: only the members of " +
+    "the team, or of that workspace for a section. Each part starts " +
+    "`org_members`. A personal site " +
     "is always public, so asking for `org_members` there is `INVALID_STATE`. A " +
     "change reaches visitors within about ten seconds, and is recorded in the " +
     "audit log; setting the current value changes nothing.",
@@ -552,10 +562,8 @@ export const descriptions = {
     "set, `grantee_email` null and `claimed_at` stamped.",
 
   "/components/schemas/SiteAudience/description":
-    "Who may read a path tree on a site. Two values, and deliberately not more: " +
-    "a subtree with its own audience would need its own hostname, because " +
-    "everything on one origin can read everything else on it with the visitor's " +
-    "access.",
+    "Who may read a page or a part of a site: `public` is anybody on the " +
+    "internet, `org_members` is members only.",
 
   "/components/schemas/SiteRouteListResponse/description":
     "Everything routed on a site, plus the index and the redirects a move left " +
@@ -565,7 +573,7 @@ export const descriptions = {
 
   "/components/schemas/UpdateSiteRequest/description":
     "The site-level title and description, and the site's toolbar switch. There " +
-    "is no `audience` field. To make a workspace's site public or members-only, " +
+    "is no `audience` field. To make a part of a team's site public or members-only, " +
     "use `PUT /v1/sites/publicity`. The two text fields are a full replacement: " +
     "omitting one clears it.",
 
@@ -617,13 +625,13 @@ export const descriptions = {
   "/paths//v1/owners/{owner_id}/org-roles/{user_id}/delete/description":
     "**Deprecated.** Use `PUT /v1/owners/{owner_id}/members/{user_id}/role`. Removing somebody else's role is for team owners; you can step down from your own. The last team owner cannot go (`INVALID_STATE`).",
   "/paths//v1/sites/routes/post/description":
-    "Puts an artifact on the site at `path`, readable by whoever the site's audience lets in. On a public site that is anybody on the internet, with no credential. The artifact's own address keeps its own access.",
+    "Puts an artifact on the site at `path`, readable by whoever the audience of that part of the site lets in. Where that is `public`, it is anybody on the internet, with no credential. The artifact's own address keeps its own access.",
   "/paths//v1/sites/sections/get/description":
-    "The parts of a team's site that belong to workspaces other than the team's own. A team has one workspace today, so `sections` is empty. `root_audience` is who can read the site.",
+    "The parts of a team's site that belong to workspaces other than General, the team's own, as far as you may see them. Each has its own `audience`. `root_audience` is who can read General's pages.",
   "/components/schemas/SiteSectionListResponse/description":
-    "Who can read the site, and the sections the caller may see.",
+    "Who can read General's pages, and the sections the caller may see.",
   "/components/schemas/SiteManifestAccessRule/description":
-    "Who can read one part of the site. The rule at `/` is the site's own.",
+    "Who can read one part of the site. On a team's site the rule at `/` is General's, and each section you may see has its own.",
   "/components/schemas/SiteManifestRoute/properties/audience/description":
     "Who can read this page at this path.",
   "/components/schemas/SiteRouteResponse/properties/audience/description":
