@@ -1,6 +1,6 @@
 ---
 title: The MCP server
-description: Two transports, two kinds of credential, and 41 tools.
+description: Two transports, two kinds of credential, and 48 tools.
 ---
 
 The MCP server of Platform (pl4m.com) is **the primary way content gets into Platform**. A person says
@@ -85,7 +85,9 @@ permission to:
 - add, change or remove a custom domain
 - make your site public or members-only
 
-Every tool on this page works without it.
+Five tools need it: `check_username`, `claim_username`, `add_domain`,
+`check_domain` and `remove_domain`. Every other tool on this page works without
+it, and no tool makes a site public.
 
 **No app can get `tokens:write`, or manage members.** API tokens, billing,
 workspace settings and deleting a workspace are outside what an app can ask for.
@@ -126,7 +128,7 @@ CI](/deploy-from-ci).
 
 ## The tools
 
-There are 41 of them. `tools/list` is the authority (the schemas and
+There are 48 of them. `tools/list` is the authority (the schemas and
 descriptions there are written for an agent rather than for this table), but
 this is the shape of the surface. For prompts that use them, see [worked
 examples](/connect/examples); if something goes wrong, see
@@ -157,6 +159,7 @@ Drafts instead, where only you can see it. The result's `visibility` says which.
 |---|---|
 | `share` | grant read access to a named person or org. Standard, Pro and Team; refused on Free (`QUOTA_EXCEEDED`), where you share by link instead: "Anyone with the link" is set in the app's Share dialog, and no tool turns it on. Shares made earlier keep working |
 | `revoke_share` | revoke a share, by the `share_id` that `share` returned. The person's next request is refused |
+| `set_link_protection` | on one artifact, turn Require sign-in on or off, or set or remove the password that "Anyone with the link" asks for. It never opens or closes the link. A password you pass stays in the conversation's history |
 | `share_with_team` | move one of your drafts out of your Drafts so every member of the team can open it. A team workspace has drafts only where they are switched on |
 | `get_preview_url` | a 60-second owner-only URL for one version (`version_id` is required), which is how an unreleased version is checked before `release_version`. Optional `path` to land on. The permanent link is `url` from `get_artifact` |
 | `list_orgs` | the owners this credential may act as, and whether a publish releases |
@@ -226,19 +229,41 @@ link checks.
 | `get_site_manifest` | the whole route table, with the exact live version behind every path |
 | `check_site_links` | find broken links, missing assets and anchors across the site, [metered per hour](/concepts/sites#checking-links). `local_dir` works over stdio only |
 | `configure_index` | move the built-in index, change what it lists, or switch it off |
-| `create_site_sign_in_url` | a five-minute sign-in URL for a members-only site; for a public site, its address, with nothing created. A site's plain address is `site.url` from `list_site` |
+| `create_site_sign_in_url` | a five-minute sign-in URL for a members-only site; for a public site, its address, with nothing created. The address to give people is `address`, and `site.address` from `list_site` |
 
 `unmount` and `move_route` need both `sites:read` and `sites:write`, because each
 resolves a path into a route before changing it. `mount_artifact` needs only the
 write — so a credential with write alone can mount and cannot unmount, and the
 refusal says exactly that. `plan_move_route` needs `sites:read`.
 
+### Username and custom domains
+
+For the steps, see [ask your agent to set up a
+domain](/concepts/custom-domains#ask-your-agent) and [claim a
+username](/concepts/sites#ask-your-agent-to-claim-one).
+
+| Tool | What it does |
+|---|---|
+| `check_username` | whether a username is free, and whether this account can claim one at all (`can_claim`). Changes nothing |
+| `claim_username` | claim the account's username, **for good**. Without `confirm` it claims nothing and says what would happen; `confirm` is the same username again |
+| `list_domains` | the site's custom domains and where each one's setup is, as of the last check |
+| `add_domain` | add a custom domain and get the DNS records it needs. It never makes the domain live |
+| `check_domain` | look at a domain's DNS and certificate now. This is the call that can make a finished domain live |
+| `remove_domain` | take a custom domain off the site. Without `confirm` it removes nothing and says what would stop; `confirm` is the same hostname again |
+
+`list_domains` needs `sites:read`, and any member can use it. The other five are
+for owners and admins and need `sites:manage`; the three that work on a domain
+need `sites:read` too. An app without the permission [asks you to approve
+it](/connect/app-permissions#when-an-app-needs-more). A key without it has to be
+replaced: see
+[troubleshooting](/connect/troubleshooting#a-tool-says-it-needs-a-scope-or-a-workspace).
+
 ### What each tool can change
 
 - **Read only:** `list_artifacts`, `get_artifact`, `list_versions`,
   `download_version`, `list_orgs`, `list_workspaces`, `list_tags`,
   `list_folders`, `list_comments`, `plan_mount`, `plan_move_route`, `list_site`,
-  `get_site_manifest` and `check_site_links`.
+  `get_site_manifest`, `check_site_links`, `check_username` and `list_domains`.
 - **Mint a URL, and change nothing else:** `get_preview_url` mints a
   60-second URL for one version, and `create_site_sign_in_url` mints a
   five-minute sign-in URL for a members-only site (for a public site it
@@ -248,17 +273,23 @@ refusal says exactly that. `plan_move_route` needs `sites:read`.
   `reply_comment` (it emails the artifact's owner and the thread's other
   participants, who can already read the artifact),
   `resolve_comment` and `reopen_comment`.
-- **Take access away:** `revoke_share`, `revoke_folder_share`, `unmount`, and
+- **Changes your site's setup, and puts nothing live:** `add_domain`.
+- **Take access away:** `revoke_share`, `revoke_folder_share`, `unmount`,
+  `remove_domain`, which stops a live domain and every link to it, and
   `delete_folder`, which ends access through the deleted folders' shares and
   takes their pages off any site they were published to.
 - **Can make something readable by other people:**
   - `share` (it emails the person), `share_folder` and `share_with_team`;
+  - `set_link_protection`, when it turns off Require sign-in or removes the
+    password while the link is on;
   - `move_artifact` and `update_folder`, when the folder is shared or
     published to a site;
   - `update_artifact` (a new slug can add a path on a published folder);
   - `release_version` and `rollback`, which change the version a site, a
     shared reader or a link holder sees;
   - `mount_artifact`, `move_route` and `configure_index`;
+  - `claim_username`, because pages already on a public site can be opened at the
+    new address at once, and `check_domain`, which can put a domain live;
   - `delete_folder` with `recursive`, because moving its artifacts out
     re-checks every folder published to a site, so a page already approved
     for one and not yet on it goes up;

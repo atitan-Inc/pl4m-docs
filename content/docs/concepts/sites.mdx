@@ -74,6 +74,25 @@ Outside the dashboard, claiming one needs the `sites:manage` permission. A
 connected app gets it only [if you approve it](/connect#what-an-app-can-do), and
 a [personal API token](/api#scopes) only if you tick it.
 
+### Ask your agent to claim one
+
+> Claim the username ada for my Platform site.
+
+Without `confirm`, `claim_username` claims nothing. The answer has the exact
+username, the address it makes, whether it is free, and a reminder that it is
+permanent. The agent is meant to show you that before it claims the name, which it
+does by sending `confirm` with the same username. A different name there is
+refused, and nothing is claimed.
+
+<Callout type="warn">
+  **Platform does not enforce that step.** Once you have allowed `sites:manage`,
+  an agent can send `confirm` straight away and claim the username in one call. To
+  see the name first, ask the agent to check it and wait for your answer.
+</Callout>
+
+You need to be an owner or admin, on a plan with a username. A workspace inside a
+team has none of its own: it uses the team's.
+
 ## Paths, and the index
 
 Mounting puts an artifact at a path: `/`, `/notes`, `/tools/invoice`. By
@@ -152,9 +171,11 @@ agent:
   confirm that a workspace exists under a guessed name, which is the thing a
   members-only site exists to keep private.
 
-There is also a plain address with no credential in it: `site_url` in the
-result, and `site.url` from `list_site`. That is the one to log,
-print or pass on; the handshake URL carries a live token for five minutes.
+There is also a plain address with no credential in it: `address` in the
+result, and `site.address` from `list_site`. That is the one to log,
+print or pass on; the handshake URL carries a live token for five minutes. It is
+on your [custom domain](/concepts/custom-domains) when the page is public and the
+domain is serving.
 
 ## Before you mount: dry runs
 
@@ -162,7 +183,7 @@ Two calls answer "what would this do" and **change nothing on the site**:
 
 | | Dry run of | What it reports |
 |---|---|---|
-| `plan_mount` | `mount_artifact` | whether the mount would succeed and, if not, the exact refusal; conflicts (the path is taken or reserved, it takes part of another route's tree, it replaces a redirect or the index); the route table afterwards; whether it makes the artifact **public**; and the links in the site's pages that work now and would break |
+| `plan_mount` | `mount_artifact` | whether the mount would succeed and, if not, the exact refusal; conflicts (the path is taken or reserved, it takes part of another route's tree, it replaces a redirect or the index); the route table afterwards; whether it makes the artifact **public**; whether the page's own link asks for a password or sign-in, which does not apply on the site (`link_protected`); and the links in the site's pages that work now and would break |
 | `plan_move_route` | `move_route` | the route changes, the 301s it leaves and repoints, any conflict at the new path, and every link that would stop working |
 
 They run the same checks as the real call, so a path the mount would refuse

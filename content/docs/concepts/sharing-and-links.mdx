@@ -51,8 +51,56 @@ What each role can do:
 | **Commenter** | yes | yes | no | Standard and up |
 | **Editor** | yes | yes | yes, unless you turn it off | Pro and Team |
 
-To stop editors sharing it onward, open **Advanced sharing settings** and turn
-off **Editors can share this with other people**.
+To stop editors sharing it onward, open **Advanced** and turn off **Editors can
+add people**.
+
+### Ask for a password, or for sign-in
+
+Under **Anyone with the link** you can turn on either of these, or both:
+
+- **Require sign-in:** only people signed in to Platform can open the link. Any
+  account will do. On every plan.
+- **Password:** anyone with the link must also enter a password you choose. On
+  Standard, Pro and Team.
+
+**People in the page's workspace, and people you shared with by name, are never
+asked for either.**
+
+To set a password, turn on **Password**, type at least 8 characters, and choose
+**Set password**. It is not on until you do. Keep a copy: Platform cannot show it
+to you again. Send it to
+people yourself, and not in the same place as the link.
+
+What to expect:
+
+- **It applies at once, to links you already sent.** Somebody who has the page
+  open is asked within about 25 seconds.
+- **Once somebody enters the password, that browser tab is not asked again for
+  12 hours**, unless they sign out or you change the password.
+- **Changing the password asks everybody again.**
+- **Turning the link off keeps both settings** for when you turn it back on.
+- **Too many wrong tries are refused** for up to 15 minutes. People in one office
+  often share an internet address, so one person's wrong tries can hold up their
+  colleagues on that page.
+- **What somebody already saw or saved can't be taken back.** The same goes for a
+  link preview: a chat app that showed the page's title and picture earlier may
+  keep showing them.
+- **Comment reply emails stop** for people who only have the link, while the page
+  has a password.
+
+<Callout type="warn">
+  **They protect the link, not your site.** If the page is also published on a
+  public [site](/concepts/sites), anyone can open it there without the password
+  and without signing in. The Share dialog shows you every address where that is
+  so.
+</Callout>
+
+You can also set these with [an agent](/connect#the-tools), [the API](/api/shares)
+or [the command line](/cli#sharing-releasing-rolling-back). CLI 0.4.1 does not have
+`pl4m link` yet; it comes with the release after that.
+
+A password you give an agent stays in that conversation's history, so set it in
+the Share dialog if you want to keep it out.
 
 ### On a team
 
@@ -121,8 +169,11 @@ Shares you already made keep working:
 - **Your [site](/concepts/sites) stops being served.** Free has no site, so
   anyone who could only read a page there no longer can.
 - **A pending invite can still be claimed** after the move.
+- **A page password stays on.** People still need it. You can remove it, but not
+  change it or set a new one until you are on Standard, Pro or Team again.
 
-"Anyone with the link" is unaffected: Free includes it.
+"Anyone with the link" and Require sign-in are unaffected: Free includes both.
+Nothing you protected opens because your plan changed.
 
 ## General access
 
@@ -139,7 +190,8 @@ for the artifact, in the app, rather than something an agent hands out. The
 
 Two things stay the same. **A restricted artifact is still not public** — access
 is checked on every request. And an artifact set to *Anyone with the link* is
-open to whoever holds the address, so treat the address like what it then is.
+open to whoever holds the address, so treat the address like what it then is, or
+[ask for a password or sign-in](#ask-for-a-password-or-for-sign-in) as well.
 
 ### Links minted before the change
 
