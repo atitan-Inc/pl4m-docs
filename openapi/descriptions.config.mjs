@@ -134,6 +134,20 @@ export const descriptions = {
     "when the account already has an active subscription: change a plan from " +
     "the portal instead.",
 
+  "/paths//v1/handles/{handle}/availability/get/description":
+    "Whether `handle` could be claimed right now: `available`, else `reason` " +
+    "`invalid` (with the `rule` it breaks) or `taken` -- one answer for every " +
+    "way a legal name can be unavailable, which this endpoint never tells " +
+    "apart. **Advisory**: the claim still decides and can refuse a name that " +
+    "was free a moment ago.\n\n" +
+    "With `owner_id`, asks as a claim for that owner (`PUT " +
+    "/v1/owners/{id}/handle`; owner/admin, `SITE_MANAGE`). Without it, asks as " +
+    "a new team you are buying (`POST /v1/owners`), so your own checkout's hold " +
+    "on a name is available to you.\n\n" +
+    "An API token must send `owner_id` and hold `sites:manage`; without " +
+    "`owner_id` it is `FORBIDDEN`. Never cached (`no-store`), and rate-limited " +
+    "per person, whatever the credential: 429 `RATE_LIMITED` with `Retry-After`.",
+
   "/components/schemas/RedirectResponse/description":
     "A URL to send the browser to, at the top level.",
 
@@ -383,7 +397,8 @@ export const descriptions = {
   "/paths//v1/sites/publicity/put/description":
     "Who can read one part of a team's site. `owner_id` says which part:\n\n" +
     "- **The team** sets the pages of General, the team's own workspace. An " +
-    "owner or admin may, and a token needs `sites:manage`.\n" +
+    "owner or admin may, and a token needs `sites:manage`, or `sites:write` if " +
+    "it was made before version 1.2.\n" +
     "- **Another workspace** sets that workspace's section, `/<workspace>/`. " +
     "Only an owner or admin of the team may, signed in: a token is refused.\n\n" +
     "Setting one never changes the other. A page under `/u/` that belongs to " +
@@ -500,7 +515,13 @@ export const descriptions = {
 
   "/components/schemas/SiteResponse/properties/url/description":
     "The site's canonical URL, `https://<handle>.pl4m.site/`. Null until a " +
-    "handle is claimed.",
+    "handle is claimed. Always the platform address: `address` is the one to " +
+    "give people.",
+
+  "/components/schemas/SiteResponse/properties/custom_host/description":
+    "The site's primary custom hostname while it is serving, whoever may read " +
+    "the site. Null without one, and while it is being set up, has failed, was " +
+    "removed or the plan no longer allows it.",
 
   "/components/schemas/InviteMemberRequest/description":
     "Invite someone to an owner, by user id or by email. By user id when the " +
@@ -698,6 +719,18 @@ export const descriptions = {
     "One workspace's share of its team's usage.",
   "/components/schemas/OwnerChoice/description":
     "One owner an `OWNER_REQUIRED` caller may name.",
+  // --- refreshed for v1.2.2 -----------------------------------------------
+  "/components/schemas/FolderMountPreviewItem/properties/link_protected/description":
+    "Whether the page's own link asks for a password or for sign-in. That does not apply on the site, which follows its own rule. False for a folder.",
+  "/components/schemas/SitePlanResponse/properties/link_protected/description":
+    "Whether the page's own link asks for a password or for sign-in. That does not apply on the site, which follows its own rule, `audience`.",
+  "/components/schemas/SiteRouteResponse/properties/link_protected/description":
+    "Whether the page's own link asks for a password or for sign-in. That does not apply on the site, which follows its own rule, `audience`.",
+  "/components/schemas/SiteWaitingPath/properties/link_protected/description":
+    "Whether the page's own link asks for a password or for sign-in. That does not apply on the site, which follows its own rule, `audience`.",
+  // The contract explains `no_mailbox` by naming an internal test account.
+  "/components/schemas/ShareResponse/properties/notify_reason/description":
+    "Why no email was sent, when `notified` is false. Each value is a different thing to do about it: `not_a_person` (an org target -- share with people or addresses instead), `self_share`, `unsubscribed`, `bounced`, `complained`, `no_mailbox` (an address that receives no mail), `rate_limited` (the account's `share.notify_emails_per_hour`, which a team's workspaces share), `already_notified` (they have already been told) and `send_failed` (the provider refused it; nothing is retried automatically). Null together with `notified: false` means no notification is recorded at all.",
   // --- internal notes that leaked into the public reference (issue #22) ---
   "/components/schemas/AbuseReportRequest/properties/turnstile_token/description":
     "A Turnstile token. Required when Turnstile is configured for the deployment.",

@@ -99,7 +99,13 @@ token's scopes do not cover the action.
 
 A new token starts with `artifacts:read` and `artifacts:write` ticked. Add
 others only when you need them. **`sites:write` does not include
-`sites:manage`.** A token made before version 1.2 with `sites:write` keeps both.
+`sites:manage`.** A token made before version 1.2 with `sites:write` can still
+choose whether the site is public and check a custom domain again, but nothing
+else that `sites:manage` covers. A token's scopes can't be changed, so for the
+rest make a new token for the same account or workspace, tick everything the old
+one had plus `sites:manage`, and revoke the old one once the new one works.
+Listing domains needs `sites:read`, and so does changing them with the CLI or
+over MCP.
 
 **To manage members, prefer `members:write` to `tokens:write`.** A token that
 already has `tokens:write` can still do everything it could. Your role applies
@@ -108,13 +114,13 @@ too: only owners and admins can invite, change or remove people.
 ## What this reference leaves out
 
 It is generated from a **snapshot** of the service's own contract, with a
-documented list of exclusions: 100 operations are published and 59 are withheld.
+documented list of exclusions: 100 operations are published and 60 are withheld.
 The withheld ones fall into these groups:
 
 | | Why |
 |---|---|
 | Liveness | tells a load balancer the process is up, and nothing a caller can act on |
-| The OAuth consent step, an app's requests for more access, [Connected apps](/connect/app-permissions#connected-apps), sign-up, early-access invites, checkout, and share-link and download-link redemption | driven by a signed-in browser or a link a caller follows, not by an API credential |
+| The OAuth consent step, an app's requests for more access, [Connected apps](/connect/app-permissions#connected-apps), sign-up, early-access invites, checkout, share-link and download-link redemption, and entering a page's password | driven by a signed-in browser or a link a caller follows, not by an API credential |
 | Viewer- and frame-token minting, and the dashboard's live-update token | reached through `get_preview_url`, `create_site_sign_in_url` and `pl4m open`, which hand you a URL, or used only by the dashboard. The URL format is not a contract |
 | The dashboard's "shared with you" reads | an API credential is pinned to one owner, so it has no "shared with you" to read |
 | Your profile, your email settings, and making a personal workspace | for a signed-in person only; an API token is refused |

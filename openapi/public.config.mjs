@@ -101,6 +101,14 @@ export const exclude = [
       "contract.",
   },
   {
+    path: "/v1/artifacts/by-code/*/unlock",
+    reason:
+      "Trades a page's password for the unlock that the frame token above and " +
+      "a signed-out comments panel take. The browser page behind a protected " +
+      "link calls it. A caller sets the password with " +
+      "`PUT /v1/artifacts/{artifact_id}/general-access`; it does not enter one.",
+  },
+  {
     path: "/v1/link-tokens/redeem",
     reason:
       "Unauthenticated, and part of how a share link opens in a browser. A " +
