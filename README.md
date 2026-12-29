@@ -46,6 +46,7 @@ The checks:
 npm run build
 npm run linkcheck                  # internal links and heading anchors in out/; build first
 npm run linkcheck -- --external    # also fetches external URLs
+npm run emailcheck                 # no retired contact address in a tracked file, except the openapi/pl4m.json snapshot
 npm run lighthouse                 # needs `npm run preview` running
 npm run screenshots                # ditto; writes docs/screenshots/
 ```
@@ -58,7 +59,7 @@ Every merge to `main` deploys the site; see [RELEASING.md](RELEASING.md).
 |---|---|
 | `content/docs/` | every page, as MDX; each folder's `meta.json` sets the sidebar order |
 | `openapi/pl4m.json` | the API contract the reference is generated from; a snapshot, so don't edit it by hand |
-| `openapi/public.config.mjs` | what the public reference leaves out, and why |
+| `openapi/public.config.mjs` | what the public reference leaves out, and why; also its contact address |
 | `openapi/descriptions.config.mjs` | replacement text for API descriptions |
 | `scripts/` | the reference generator and the checks |
 | `docs/deploy.md` | the deploy, and the checks in detail |

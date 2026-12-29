@@ -37,5 +37,5 @@ script prints what it kept and what it dropped.
 the reference is generated from *that*. The two-file split is the point: this
 one stays a verbatim copy that can be diffed against its source, and every
 edit a docs build needs — dropping internal endpoints, naming the public
-server, declaring the bearer scheme — is a reviewable transform rather than a
-hand edit to a generated document.
+server, declaring the bearer scheme, overriding the contact address — is a
+reviewable transform rather than a hand edit to a generated document.
