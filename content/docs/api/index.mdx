@@ -99,7 +99,10 @@ token's scopes do not cover the action.
 
 A new token starts with `artifacts:read` and `artifacts:write` ticked. Add
 others only when you need them. **`sites:write` does not include
-`sites:manage`.** A token made before version 1.2 with `sites:write` keeps both.
+`sites:manage`.** A token made before version 1.2 with `sites:write` can still
+choose whether the site is public and check a custom domain again, but nothing
+else that `sites:manage` covers. A token's scopes can't be changed, so for the
+rest make a new token with `sites:manage` and revoke the old one.
 
 **To manage members, prefer `members:write` to `tokens:write`.** A token that
 already has `tokens:write` can still do everything it could. Your role applies

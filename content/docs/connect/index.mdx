@@ -97,11 +97,12 @@ An app can ask for a permission later, and you can take one away at any time:
 see [App permissions](/connect/app-permissions).
 
 <Callout>
-  **Connected before version 1.2?** An app or key that already had
-  `sites:write` keeps the `sites:manage` powers it had then. To take them away,
-  disconnect the app under [Connected apps](/connect/app-permissions#connected-apps)
-  and connect it again, or make a new key and revoke the old one. An app that
-  asks for `sites:manage` when it reconnects would get them back: if the approval page lists claiming your username, refuse.
+  **Connected before version 1.2?** `sites:write` no longer includes
+  `sites:manage`. An older app [asks you to approve it](/connect/app-permissions#when-an-app-needs-more)
+  once, the first time it needs it. An older API key can't be given it: make a
+  new key with `sites:manage` for the same account or workspace, then revoke the
+  old one. An older key with `sites:write` can still choose whether your site is
+  public and check a custom domain again. Everything else works as before.
 </Callout>
 
 ### A personal API token
