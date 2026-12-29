@@ -1,0 +1,94 @@
+---
+title: App permissions
+description: How a connected app asks Platform (pl4m.com) for more access, and how you allow it, refuse it or take it away.
+---
+
+An app you connect holds the permissions you approved and nothing else.
+[What an app can do](/connect#what-an-app-can-do) lists them. This page is about
+changing them later.
+
+## Where a permission applies
+
+It depends on where you connected the app:
+
+- **Your personal space:** there only, not in any team.
+- **A team, or a workspace in one:** in every workspace of that team that you
+  are in, now or later. The one you picked is where the app works when it
+  doesn't name another.
+
+It never reaches a workspace you aren't in.
+
+## When an app needs more
+
+If an app calls a tool it has no permission for, Platform refuses the call and
+tells the app which permission is missing. What you see depends on the app:
+
+- it may open Platform's approval page again by itself, or
+- it may show you a link to a page on `app.pl4m.com`.
+
+Nothing changes until you decide. The link works for thirty minutes, and only
+for the account that connected the app. Anybody else who opens it is told the
+request isn't available.
+
+## What the page shows
+
+Check these before you allow anything:
+
+- **The name the app gave itself.** It is not a verified identity.
+- **Where its sign-in code went.** If you don't recognise the address, don't
+  allow it. If Platform doesn't know which address was used, it lists every
+  address the app registered.
+- **What the app was trying to do**, when, and in which workspace. That can be
+  another workspace of your team than the one the app is connected to. If the
+  app named something that doesn't exist or that you can't see, the page says it
+  can't tell which workspace it is.
+- **The workspace the app is connected to.**
+- **What the app sent**, such as a page and a path.
+- **What it already has**, and what is new.
+
+**Allow** adds the new permission to the connection that asked, everywhere
+[that connection reaches](#where-a-permission-applies). Then go back to the app
+and ask it to try again. Your other connections don't change, including the same
+app on another device.
+
+**Don't allow** refuses it, as [below](#if-you-say-no).
+
+Your role still applies. If it can't do the action in that workspace, or the
+workspace is archived, the page says so and offers no **Allow**. If the app got
+the permission another way in the meantime, the page says it already has it.
+
+## When an app connects again
+
+Connecting an app you have already connected makes a new connection. If it asks
+for less than before, the new one doesn't get the rest, but **the earlier one
+keeps it**: you may be using the app on another device. To take a permission
+away everywhere, use **Remove** or **Disconnect** below.
+
+## If you say no
+
+Platform remembers a "no" for seven days, for that app, workspace and
+permission. During that time the app is told you refused, and gets no new link.
+Any other link it already showed you for the same permission stops working too.
+
+You can change your mind sooner: choose **Let it ask again** under Connected
+apps. That grants nothing. The app can ask, and you decide then.
+
+## Connected apps
+
+In the dashboard, Settings → **Agents & API keys** has a **Connected apps** tab,
+at [app.pl4m.com/settings/agents?tab=apps](https://app.pl4m.com/settings/agents?tab=apps).
+It lists the apps you have connected, one entry for each app and workspace. You
+see only your own.
+
+- **Remove** takes one permission away and counts as a "no" for seven days.
+  Removing the last one disconnects the app (the button then reads **Remove
+  and disconnect**).
+- **Disconnect** ends the connection. To use the app again, connect it again.
+
+Each asks you to confirm with a second click.
+
+Both reach every device the app is connected from, on its next call. A preview
+link the app already made keeps working until it expires, within five minutes.
+
+If you leave a workspace, or lose access to it, your apps' connections there
+end too.

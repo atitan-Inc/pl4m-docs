@@ -85,19 +85,23 @@ permission to:
 - add, change or remove a custom domain
 - make your site public or members-only
 
-Every tool on this page works without it. The same goes for `tokens:write`,
-which covers API tokens, members, settings and billing, and deleting the
-workspace.
+Every tool on this page works without it.
+
+**No app can get `tokens:write`, or manage members.** API tokens, billing,
+workspace settings and deleting a workspace are outside what an app can ask for.
 
 An app can never do more than you can in that workspace. If you are a member,
 an app acting for you is refused what a member is refused.
 
+An app can ask for a permission later, and you can take one away at any time:
+see [App permissions](/connect/app-permissions).
+
 <Callout>
   **Connected before version 1.2?** An app or key that already had
   `sites:write` keeps the `sites:manage` powers it had then. To take them away,
-  disconnect the app and connect it again, or make a new key and revoke the old
-  one. An app that asks for `sites:manage` when it reconnects would get them
-  back: if the approval page lists claiming your username, refuse.
+  disconnect the app under [Connected apps](/connect/app-permissions#connected-apps)
+  and connect it again, or make a new key and revoke the old one. An app that
+  asks for `sites:manage` when it reconnects would get them back: if the approval page lists claiming your username, refuse.
 </Callout>
 
 ### A personal API token
@@ -106,10 +110,12 @@ an app acting for you is refused what a member is refused.
 and carries a set of scopes; a call outside them is refused at that one tool. On
 some calls the envelope names the scope it wanted.
 
-Create one in the dashboard under Settings → **Connect agents**, at
-[app.pl4m.com/settings/agents](https://app.pl4m.com/settings/agents): pick
+Create one in the dashboard under Settings → **Agents & API keys**, on the
+**API keys** tab, at
+[app.pl4m.com/settings/agents?tab=keys](https://app.pl4m.com/settings/agents?tab=keys): pick
 its scopes — a new key starts with `artifacts:read` and `artifacts:write` — and
-copy it then, because it is shown once. A key is pinned to the workspace you
+copy it then, because it is shown once. It expires in 90 days unless you choose
+something else under **Expires**. A key is pinned to the workspace you
 create it in, and can never do more than you can there.
 
 For a pipeline, mint a token with only the scopes it needs: see [Deploy from
@@ -210,7 +216,7 @@ link checks.
 | Tool | What it does |
 |---|---|
 | `plan_mount` | what `mount_artifact` would do — conflicts, exposure, broken links — with nothing written |
-| `mount_artifact` | put an artifact at a path on the site — **this makes it readable by the site's audience** |
+| `mount_artifact` | put an artifact at a path on the site — **this makes it readable by the audience of that part of the site** |
 | `unmount` | take it off again |
 | `plan_move_route` | what `move_route` would do — route changes, the 301s it leaves and repoints, conflicts, broken links — with nothing moved |
 | `move_route` | move a path, leaving a 301 behind unless `leave_redirect` is false |
@@ -218,7 +224,7 @@ link checks.
 | `get_site_manifest` | the whole route table, with the exact live version behind every path |
 | `check_site_links` | find broken links, missing assets and anchors across the site, [metered per hour](/concepts/sites#checking-links). `local_dir` works over stdio only |
 | `configure_index` | move the built-in index, change what it lists, or switch it off |
-| `create_site_sign_in_url` | a five-minute sign-in URL for a members-only site; for a public site, its address, with nothing created. A site's plain address is `site.url` from `list_site` |
+| `create_site_sign_in_url` | a five-minute sign-in URL for a members-only site; for a public site, its address, with nothing created. The address to give people is `address`, and `site.address` from `list_site` |
 
 `unmount` and `move_route` need both `sites:read` and `sites:write`, because each
 resolves a path into a route before changing it. `mount_artifact` needs only the
@@ -261,8 +267,10 @@ refusal says exactly that. `plan_move_route` needs `sites:read`.
     `folder_sharing="inherit"`), or releases a new version of a page that is
     already mounted or shared.
 
-  A site's `audience` decides who can read what is on it; `list_site` shows
-  it.
+  On a site, each page's `audience` says who can read it, and `list_site` shows
+  it. Before a mount, [check the audience of that part of the
+  site](/concepts/sites#check-the-audience-before-you-mount): `site.audience` is
+  only General's on a team's site.
 
 ### Two things that are not tools
 
@@ -270,8 +278,8 @@ refusal says exactly that. `plan_move_route` needs `sites:read`.
   mounted, or when a folder published to the site includes it. If you may not
   publish at that path (a plain team member, or a key without `sites:write`),
   the page waits instead until someone who may presses **Publish**, and the
-  result's `site_waiting` lists it. The site's audience decides who can read
-  it. "Anyone with the link" on an artifact is set in the app's Share
+  result's `site_waiting` lists it. The audience of that part of the site decides who can
+  read it. "Anyone with the link" on an artifact is set in the app's Share
   dialog, and no tool turns it on.
 - **There is no "shared with me".** Every MCP credential is pinned to one
   owner, and an artifact shared with *you personally* belongs to no owner — so

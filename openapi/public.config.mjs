@@ -6,9 +6,10 @@
  * round to writing it up — so a later reader can tell "not public" from
  * "not written yet" without going to find whoever did this.
  *
- * It also carries the three things the public document adds, because they are
- * the same decision from the other side: what the reference says about the
- * surface it does publish.
+ * It also carries what the public document adds (servers, the bearer scheme,
+ * tag descriptions) and the contact address it overrides, because they are the
+ * same decision from the other side: what the reference says about the surface
+ * it does publish.
  *
  * `scripts/openapi-public.mjs` applies this to `openapi/pl4m.json` and prints
  * every kept and dropped operation, so a contract refresh that adds an
@@ -44,6 +45,36 @@ export const exclude = [
       "The other half: what the consent screen reads to render itself. Same " +
       "reason — a browser session drives it, not an API credential.",
   },
+  {
+    path: "/v1/oauth/asks/*",
+    reason:
+      "What the page a connected app links to reads when the app asks for more. " +
+      "Same reason: only the signed-in person the connection belongs to may read it.",
+  },
+  {
+    path: "/v1/oauth/asks/*/decision",
+    reason:
+      "Allow or refuse on that page. A token cannot approve a token, so no API " +
+      "credential can call it.",
+  },
+  {
+    path: "/v1/oauth/connections",
+    reason:
+      "Connected apps in Settings: the signed-in person's own connections. It " +
+      "refuses every API credential.",
+  },
+  {
+    path: "/v1/oauth/connections/*/*",
+    reason: "Disconnect, on the same page. Same reason.",
+  },
+  {
+    path: "/v1/oauth/connections/*/*/scopes/*",
+    reason: "Take one permission away, on the same page. Same reason.",
+  },
+  {
+    path: "/v1/oauth/connections/*/*/refusals/*",
+    reason: "\"Let it ask again\", on the same page. Same reason.",
+  },
 
   // --- credential minting for the viewer path ---------------------------
   {
@@ -68,6 +99,14 @@ export const exclude = [
       "Same category as the two above: the documented ways to get an openable " +
       "URL are get_preview_url and create_site_sign_in_url, and the URL format is not a " +
       "contract.",
+  },
+  {
+    path: "/v1/artifacts/by-code/*/unlock",
+    reason:
+      "Trades a page's password for the unlock that the frame token above and " +
+      "a signed-out comments panel take. The browser page behind a protected " +
+      "link calls it. A caller sets the password with " +
+      "`PUT /v1/artifacts/{artifact_id}/general-access`; it does not enter one.",
   },
   {
     path: "/v1/link-tokens/redeem",
@@ -323,6 +362,16 @@ export const regroup = [
       "artifacts (and workspaces), so it sits with the artifact operations.",
   },
 ];
+
+/**
+ * The public document's `info.contact.email`.
+ *
+ * An override, not an addition: the service contract still carries the old
+ * contact address, and the snapshot is a verbatim copy, so the right address
+ * is set when the public document is derived. A contract refresh therefore
+ * cannot bring the old one back.
+ */
+export const contactEmail = "info@pl4m.site";
 
 /**
  * Added to the public document, because the snapshot has neither and a

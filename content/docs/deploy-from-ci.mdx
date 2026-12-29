@@ -38,9 +38,12 @@ address. A move into a mounted folder leaves the page off the site and not
 waiting (exit 0): a move never follows the folder, and `--inherit` needs
 `shares:write`.
 
-Create the token in the dashboard under Settings → **Connect agents**, at
-[app.pl4m.com/settings/agents](https://app.pl4m.com/settings/agents). Give it
-only the scopes above, and set an expiry.
+Create the token in the dashboard under Settings → **Agents & API keys**, on the
+**API keys** tab, at
+[app.pl4m.com/settings/agents?tab=keys](https://app.pl4m.com/settings/agents?tab=keys). Give it
+only the scopes above. **Expires** starts at 90 days: keep that or choose another
+date, and replace the token before then, because an expired one fails the run
+with [exit 4](#exit-codes).
 
 ## Store it as a secret
 
@@ -120,9 +123,9 @@ What to change depends on the plan:
   set it on a page. If either stops the run, it exits 4: leave out
   `--general-access`.
 
-  A team site is **members-only** unless an owner or admin [made it
-  public](/concepts/workspaces-and-roles#who-can-read-the-site), so the site
-  path reaches the workspace's members, not everyone.
+  Each part of a team's site is **members-only** unless a team owner or admin
+  [made it public](/concepts/workspaces-and-roles#who-can-read-the-site). Until
+  then the site path reaches the workspace's members, not everyone.
 
 ## Every control and its default
 
@@ -346,7 +349,7 @@ exceptions**:
 - **`--site-path none` on a page that a mounted folder is about to route.**
   The folder puts the page on the site first and the run takes it off
   afterwards, so a run killed in between leaves the page on the site, readable
-  by the site's audience. So does a run whose unmount fails: it stops with the
+  by the audience of that part of the site. So does a run whose unmount fails: it stops with the
   page still on the site, `needs_attention: true`, and a `state` line that
   says "the page may still be on the site: check its routes". It exits with
   the unmount's own error (see [Exit codes](#exit-codes)): 6, for example,

@@ -255,6 +255,12 @@
             "title": "Name",
             "type": "string"
           },
+          "older_site_access": {
+            "default": false,
+            "description": "A key with `sites:write` from before `sites:manage` was its own permission. Without holding `sites:manage` it can still set whether the site is public and check a custom domain again, and nothing else that permission covers.",
+            "title": "Older Site Access",
+            "type": "boolean"
+          },
           "owner_id": {
             "format": "uuid",
             "title": "Owner Id",
@@ -314,7 +320,9 @@
           "tokens:write",
           "sites:read",
           "sites:write",
-          "sites:manage"
+          "sites:manage",
+          "members:read",
+          "members:write"
         ],
         "title": "ApiTokenScope",
         "type": "string"
@@ -1183,6 +1191,91 @@
         "title": "ArtifactViewsResponse",
         "type": "object"
       },
+      "AskSummaryLine": {
+        "additionalProperties": false,
+        "description": "One argument the app SENT, cleaned and shortened. Never our words.",
+        "properties": {
+          "label": {
+            "description": "Our label for the argument, e.g. `Path on your site`.",
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "description": "What the app sent: one line, at most 80 characters, control and bidirectional-formatting characters removed. Render as plain text.",
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "AskSummaryLine",
+        "type": "object"
+      },
+      "AskTool": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "description": "The MCP tool the app called.",
+            "title": "Name",
+            "type": "string"
+          },
+          "title": {
+            "description": "Our title for that tool.",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "title"
+        ],
+        "title": "AskTool",
+        "type": "object"
+      },
+      "AskWorkspace": {
+        "additionalProperties": false,
+        "description": "A workspace, as a person sees it named: where a connection is, or where\na call acts. Only ever one they are in.",
+        "properties": {
+          "archived": {
+            "default": false,
+            "title": "Archived",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_personal": {
+            "default": false,
+            "title": "Is Personal",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "team_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Name"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "AskWorkspace",
+        "type": "object"
+      },
       "AuditAction": {
         "description": "Everything worth a durable record. Mirrors the `audit_log.action` check.",
         "enum": [
@@ -1200,6 +1293,11 @@
           "comment.resolve",
           "comment.reopen",
           "comment.delete",
+          "reviewer.enable",
+          "reviewer.sign_in",
+          "reviewer.rotate",
+          "reviewer.disable",
+          "reviewer.access_end",
           "folder.create",
           "folder.update",
           "folder.delete",
@@ -1254,6 +1352,12 @@
           "oauth.token.refresh",
           "oauth.token.revoke",
           "oauth.reap",
+          "oauth.scope.ask",
+          "oauth.scope.approve",
+          "oauth.scope.refuse",
+          "oauth.scope.remove",
+          "oauth.scope.refusal_clear",
+          "oauth.connection.disconnect",
           "link_token.redeem",
           "owner.handle_change",
           "owner.tier_change",
@@ -2527,6 +2631,132 @@
           }
         },
         "title": "ConfigureSiteIndexRequest",
+        "type": "object"
+      },
+      "ConnectedApp": {
+        "additionalProperties": false,
+        "properties": {
+          "client_id": {
+            "title": "Client Id",
+            "type": "string"
+          },
+          "client_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "**Self-asserted**, cleaned: the name the app registered. A label only.",
+            "title": "Client Name"
+          },
+          "connected_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was first connected; None where that is not known.",
+            "title": "Connected At"
+          },
+          "hosts": {
+            "description": "Where its sign-in codes went, or every registered host when that is not known (see `hosts_known`).",
+            "items": {
+              "type": "string"
+            },
+            "title": "Hosts",
+            "type": "array"
+          },
+          "hosts_known": {
+            "title": "Hosts Known",
+            "type": "boolean"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "refused": {
+            "items": {
+              "$ref": "#/components/schemas/ConnectedAppRefusal"
+            },
+            "title": "Refused",
+            "type": "array"
+          },
+          "scopes": {
+            "description": "What it may do now.",
+            "items": {
+              "$ref": "#/components/schemas/ApiTokenScope"
+            },
+            "title": "Scopes",
+            "type": "array"
+          },
+          "workspace": {
+            "$ref": "#/components/schemas/AskWorkspace"
+          }
+        },
+        "required": [
+          "client_id",
+          "client_name",
+          "workspace",
+          "hosts",
+          "hosts_known",
+          "connected_at",
+          "last_used_at",
+          "scopes",
+          "refused"
+        ],
+        "title": "ConnectedApp",
+        "type": "object"
+      },
+      "ConnectedAppListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/ConnectedApp"
+            },
+            "title": "Connections",
+            "type": "array"
+          }
+        },
+        "required": [
+          "connections"
+        ],
+        "title": "ConnectedAppListResponse",
+        "type": "object"
+      },
+      "ConnectedAppRefusal": {
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/ApiTokenScope"
+          },
+          "until": {
+            "description": "The app is told you said no until then.",
+            "format": "date-time",
+            "title": "Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "until"
+        ],
+        "title": "ConnectedAppRefusal",
         "type": "object"
       },
       "CreateApiTokenRequest": {
@@ -3805,6 +4035,18 @@
         "additionalProperties": false,
         "description": "One error or warning, located in the submitted source where possible.",
         "properties": {
+          "allow_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set on `FORBIDDEN` when a connected app may ask for more: the page where the person who connected it can allow the missing permissions. Show it to them, wait, then try the call once more.",
+            "title": "Allow Url"
+          },
           "code": {
             "$ref": "#/components/schemas/ErrorCode"
           },
@@ -3895,6 +4137,21 @@
             ],
             "description": "Set on `CLIENT_UPGRADE_REQUIRED`: the oldest client version this deployment still accepts.",
             "title": "Min Version"
+          },
+          "missing_scopes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set on `FORBIDDEN` when only a connected app's permissions refused the call (t_65e56a96): the permissions it lacks, all at once.",
+            "title": "Missing Scopes"
           },
           "owners": {
             "anyOf": [
@@ -5334,6 +5591,51 @@
         "title": "HostnameFailure",
         "type": "object"
       },
+      "HostnameNext": {
+        "additionalProperties": false,
+        "description": "What a domain's setup is waiting for (t_fec5321c), for a client that\ndoes not draw the page: an agent, or a terminal.",
+        "properties": {
+          "check_again_after_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When a new check is worth making. Absent: never by itself.",
+            "title": "Check Again After Seconds"
+          },
+          "waiting_for": {
+            "enum": [
+              "nothing",
+              "records_being_prepared",
+              "dns_records",
+              "certificate",
+              "registration",
+              "removal"
+            ],
+            "title": "Waiting For",
+            "type": "string"
+          },
+          "who": {
+            "description": "Whether somebody has to do something (`hint` says what), or it finishes alone.",
+            "enum": [
+              "person",
+              "nobody"
+            ],
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [
+          "waiting_for",
+          "who"
+        ],
+        "title": "HostnameNext",
+        "type": "object"
+      },
       "HostnameRecordPreview": {
         "additionalProperties": false,
         "properties": {
@@ -6230,6 +6532,19 @@
             "title": "Approve",
             "type": "boolean"
           },
+          "ask_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The `ask.id` the page showed, if any (t_65e56a96). That ask, and only that one, is closed by this decision -- and only if it is in the workspace chosen.",
+            "title": "Ask Id"
+          },
           "owner_id": {
             "anyOf": [
               {
@@ -6240,7 +6555,7 @@
                 "type": "null"
               }
             ],
-            "description": "Which of your owners the connector will act as. Defaults to your primary workspace (org v2 S3). The resulting token is PINNED to it and can never act as another, so this is the one moment the choice is made. Which of your owners to act as. Defaults to your primary workspace (your personal one unless you chose another; see `GET /v1/owners`' `is_primary`). Checked against your memberships before use: an owner you do not belong to returns `FORBIDDEN`. An API token or connector defaults to the owner it was minted for, and may name another workspace of the same team only if you are a member there.",
+            "description": "Which of your owners the connector will act as. Defaults to your primary workspace (org v2 S3). The resulting token is PINNED to it: a call that names no workspace acts there, and in a team it also reaches every other workspace of that team you are in, never another team or your personal space. This is the one moment the choice is made. Which of your owners to act as. Defaults to your primary workspace (your personal one unless you chose another; see `GET /v1/owners`' `is_primary`). Checked against your memberships before use: an owner you do not belong to returns `FORBIDDEN`. An API token or connector defaults to the owner it was minted for, and may name another workspace of the same team only if you are a member there.",
             "title": "Owner Id"
           },
           "request_id": {
@@ -6465,10 +6780,10 @@
       },
       "OwnerGtmResponse": {
         "additionalProperties": false,
-        "description": "What is stored, and whether the serve path is using it right now.",
+        "description": "What is stored, and whether the plan includes it right now.",
         "properties": {
           "active": {
-            "description": "True when an id is stored AND this account's plan includes GTM right now -- which is exactly when the account's pages may load it. Read per request, like the serve path reads it: a downgrade makes this false on the next request with the id still stored.",
+            "description": "True when an id is stored AND this account's plan includes GTM right now. Read per request: a downgrade makes this false on the next request with the id still stored. It does not say that GTM runs: it runs on the account's site only while every live page on that site is public, and never on a page's own link or in the app.",
             "title": "Active",
             "type": "boolean"
           },
@@ -7293,10 +7608,61 @@
         "title": "PageViewsTotals",
         "type": "object"
       },
+      "PendingAsk": {
+        "additionalProperties": false,
+        "description": "An open step-up ask this sign-in would answer (t_65e56a96, decision H).",
+        "properties": {
+          "asked_at": {
+            "format": "date-time",
+            "title": "Asked At",
+            "type": "string"
+          },
+          "id": {
+            "description": "Send it back as `ask_id` with the decision.",
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "owner_id": {
+            "description": "The workspace it is in; preselect it.",
+            "format": "uuid",
+            "title": "Owner Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tool": {
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "owner_id",
+          "tool",
+          "title",
+          "asked_at"
+        ],
+        "title": "PendingAsk",
+        "type": "object"
+      },
       "PendingAuthorizationResponse": {
         "additionalProperties": false,
         "description": "What a connector is asking for, so a human can decide.\n\nEverything here is for display. The request's `code_challenge` is absent:\nthe consent page has no use for it.\n\n`redirect_uri` is absent too, and `redirect_host` is there instead. M6\nadded it, and the distinction is the whole point. **The host is the one\nfact a user needs** \u2014 the authorization code is about to be handed to\nwhatever answers at that name, and a client registered under a plausible\n`client_name` with a lookalike redirect host is the attack a consent\nscreen exists to catch. **The path and query are not**: they are\nattacker-chosen free text of unbounded length, and rendering them pushes\nthe host that matters out of view, which is the shape of a phishing\nscreen whichever side wrote it.",
         "properties": {
+          "ask": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PendingAsk"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest open request for more permissions from this app that this sign-in would answer, and the action that led to it. None when Platform does not know which action led here -- say so, and that the person should refuse if they did not expect it."
+          },
           "client_id": {
             "title": "Client Id",
             "type": "string"
@@ -7312,6 +7678,14 @@
             ],
             "description": "The name the client registered itself under. **Self-asserted** \u2014 registration is dynamic and open, so this is a label, not an identity. Show it as such.",
             "title": "Client Name"
+          },
+          "connections": {
+            "description": "This app's live connections for you, per workspace, with what each already holds (t_65e56a96). Empty for a first connection. The page splits the request into what the chosen workspace already has and what is new.",
+            "items": {
+              "$ref": "#/components/schemas/PendingConnection"
+            },
+            "title": "Connections",
+            "type": "array"
           },
           "expires_at": {
             "description": "After this the request is gone and the client has to start again.",
@@ -7352,6 +7726,29 @@
           "expires_at"
         ],
         "title": "PendingAuthorizationResponse",
+        "type": "object"
+      },
+      "PendingConnection": {
+        "additionalProperties": false,
+        "properties": {
+          "owner_id": {
+            "format": "uuid",
+            "title": "Owner Id",
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "$ref": "#/components/schemas/ApiTokenScope"
+            },
+            "title": "Scopes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "owner_id",
+          "scopes"
+        ],
+        "title": "PendingConnection",
         "type": "object"
       },
       "PendingFile": {
@@ -8526,6 +8923,220 @@
         "title": "RollbackRequest",
         "type": "object"
       },
+      "ScopeAskDecisionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "approve": {
+            "title": "Approve",
+            "type": "boolean"
+          },
+          "scopes": {
+            "description": "Exactly the `new` scopes shown. A decision about anything else is refused, so nobody approves something the page did not show: `VALIDATION_ERROR`, and the page reads the request again.",
+            "items": {
+              "$ref": "#/components/schemas/ApiTokenScope"
+            },
+            "minItems": 1,
+            "title": "Scopes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "approve",
+          "scopes"
+        ],
+        "title": "ScopeAskDecisionRequest",
+        "type": "object"
+      },
+      "ScopeAskDecisionResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ScopeAskStatus"
+          }
+        },
+        "required": [
+          "status",
+          "message"
+        ],
+        "title": "ScopeAskDecisionResponse",
+        "type": "object"
+      },
+      "ScopeAskResponse": {
+        "additionalProperties": false,
+        "description": "`GET /v1/oauth/asks/{id}`: what one app asked for, for the person it belongs to.",
+        "properties": {
+          "acts_in": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AskWorkspace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The workspace THIS call acts in, worked out by the service from what the call names and what the person can see, now. None when that cannot be told: what it names does not exist, or the person cannot see it -- never which."
+          },
+          "allowed": {
+            "description": "With status `partial`: what the app got.",
+            "items": {
+              "$ref": "#/components/schemas/ApiTokenScope"
+            },
+            "title": "Allowed",
+            "type": "array"
+          },
+          "also_acts_in": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AskWorkspace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A second workspace the same call touches, to show beside `acts_in`: a workspace's page put on its team's site, say. None for most calls."
+          },
+          "asked_at": {
+            "format": "date-time",
+            "title": "Asked At",
+            "type": "string"
+          },
+          "client_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "**Self-asserted**: the name the app registered with. A label, not an identity.",
+            "title": "Client Name"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "held": {
+            "description": "What the connection holds now (while the request is open).",
+            "items": {
+              "$ref": "#/components/schemas/ApiTokenScope"
+            },
+            "title": "Held",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "new": {
+            "description": "What approving would add to what it holds now. Empty with status `held`: the connection got all of it another way.",
+            "items": {
+              "$ref": "#/components/schemas/ApiTokenScope"
+            },
+            "title": "New",
+            "type": "array"
+          },
+          "not_allowed": {
+            "description": "With status `partial`: what the person said no to.",
+            "items": {
+              "$ref": "#/components/schemas/ApiTokenScope"
+            },
+            "title": "Not Allowed",
+            "type": "array"
+          },
+          "redirect_host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where this connection's sign-in code ACTUALLY went: the one fact about an app a person can check. None for a connection older than that record.",
+            "title": "Redirect Host"
+          },
+          "registered_hosts": {
+            "description": "Every distinct host the app registered. Show them all when `redirect_host` is None: the first one is only the one the app put first.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Registered Hosts",
+            "type": "array"
+          },
+          "role_allows": {
+            "description": "False when the person's role in the workspace the call acts in cannot do the action, or their role where the app is connected cannot give an app more: approving would not help, and the page says why first.",
+            "title": "Role Allows",
+            "type": "boolean"
+          },
+          "role_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Message"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ScopeAskStatus"
+          },
+          "summary": {
+            "description": "What the app sent with the call.",
+            "items": {
+              "$ref": "#/components/schemas/AskSummaryLine"
+            },
+            "title": "Summary",
+            "type": "array"
+          },
+          "tool": {
+            "$ref": "#/components/schemas/AskTool"
+          },
+          "workspace": {
+            "$ref": "#/components/schemas/AskWorkspace",
+            "description": "The workspace the app is connected to. **Not all it reaches**: a connection in a team also acts in every other workspace of that team the person is in, and so does what is allowed here."
+          }
+        },
+        "required": [
+          "id",
+          "client_name",
+          "redirect_host",
+          "workspace",
+          "acts_in",
+          "held",
+          "new",
+          "tool",
+          "summary",
+          "asked_at",
+          "expires_at",
+          "status",
+          "role_allows"
+        ],
+        "title": "ScopeAskResponse",
+        "type": "object"
+      },
+      "ScopeAskStatus": {
+        "description": "Where an ask stands, as the page shows it.",
+        "enum": [
+          "open",
+          "approved",
+          "refused",
+          "partial",
+          "held",
+          "expired",
+          "reconnect"
+        ],
+        "title": "ScopeAskStatus",
+        "type": "string"
+      },
       "ScopeChangeResponse": {
         "additionalProperties": false,
         "description": "What a scope change did.",
@@ -9135,6 +9746,7 @@
                   "unsubscribed",
                   "bounced",
                   "complained",
+                  "no_mailbox",
                   "rate_limited",
                   "already_notified",
                   "send_failed",
@@ -9146,7 +9758,7 @@
                 "type": "null"
               }
             ],
-            "description": "Why no email was sent, when `notified` is false. Each value is a different thing to do about it: `not_a_person` (an org target -- share with people or addresses instead), `self_share`, `unsubscribed`, `bounced`, `complained`, `rate_limited` (the account's `share.notify_emails_per_hour`, which a team's workspaces share), `already_notified` (they have already been told) and `send_failed` (the provider refused it; nothing is retried automatically). Null together with `notified: false` means no notification is recorded at all.",
+            "description": "Why no email was sent, when `notified` is false. Each value is a different thing to do about it: `not_a_person` (an org target -- share with people or addresses instead), `self_share`, `unsubscribed`, `bounced`, `complained`, `no_mailbox` (a directory reviewer's test address, which receives no mail), `rate_limited` (the account's `share.notify_emails_per_hour`, which a team's workspaces share), `already_notified` (they have already been told) and `send_failed` (the provider refused it; nothing is retried automatically). Null together with `notified: false` means no notification is recorded at all.",
             "title": "Notify Reason"
           },
           "pending": {
@@ -9376,7 +9988,7 @@
         "description": "One site address this page is at, where the link's options do NOT apply.\n\nA site follows its own rule: a page published on a public site is public\nthere, whatever protects its link.",
         "properties": {
           "address": {
-            "description": "Host and path, for example `ada.pl4m.site/report/`.",
+            "description": "Host and path, for example `ada.pl4m.site/report/`. On the site's custom domain while its primary one is serving and the page is public.",
             "title": "Address",
             "type": "string"
           },
@@ -9548,6 +10160,12 @@
               }
             ]
           },
+          "force_due": {
+            "default": false,
+            "description": "A refresh with `force` would start a new attempt now, which an ordinary one would not: a certificate that timed out with every record in place. Anywhere else `force` only spends the person's budget.",
+            "title": "Force Due",
+            "type": "boolean"
+          },
           "hint": {
             "default": "",
             "description": "One plain sentence on what to do next, for agents and the CLI.",
@@ -9596,6 +10214,25 @@
               }
             ],
             "title": "Name In Zone"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HostnameNext"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it is waiting for, who acts, and when to check again."
+          },
+          "notes": {
+            "description": "What else to know while setting this up, as sentences: what the new record replaces, a root its DNS provider may not support, a TXT value that changed.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
           },
           "ok": {
             "const": true,
@@ -10101,6 +10738,18 @@
         "additionalProperties": false,
         "description": "One mounted path, and exactly which bytes it serves right now.",
         "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The full URL to give people for this page: on the site's custom domain while its primary one is serving and the page is public, else on `<handle>.<content domain>`. Null when the site has no address.",
+            "title": "Address"
+          },
           "artifact_code": {
             "description": "The live content host's label: `<code>.<content domain>`.",
             "maxLength": 16,
@@ -10188,6 +10837,18 @@
         "additionalProperties": false,
         "description": "A site address a moved page reaches (review r1 finding 1, review r2).\n\nA page arriving in a folder that a mount on the destination's site\npublishes (`include_new`) goes on that site when the folder mounts are\nreconciled. Measured by running the reconciler itself, as the caller, and\nrolling it back -- so it is what the reconcile decides, with one check it\ncannot see: the stored bytes (`ABSOLUTE_ASSET_PATH`). A listed path may\ntherefore NOT be added.\n\nThe same shape is used by two lists. `site_paths_added`: what THIS move\npublishes. `site_paths_pending`: what this move does not publish because\nthe route guard refuses the caller (a plain member filing into an admin's\nmounted folder), or because the credential may not manage site routes. It\nWAITS for an admin (t_100a1a33): it stays off the site until somebody\nallowed to publish at that path presses Publish on it, and nobody else's\nchange publishes it. A path is in one list or the other, never both.\n\nNot listed in either: a moved page the reconciler skips for another\nreason (`not_entitled`, `route_exists`, `no_live_version`, `no_slug`, an\nitem override). Such a path can still be published later if that reason\nis cleared, so an unlisted path is not a promise that it never will be.",
         "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The full URL to give people for this path: on the site's custom domain while its primary one is serving and the page is public, else on `<handle>.<content domain>`. Null when the site has no address.",
+            "title": "Address"
+          },
           "artifact_id": {
             "format": "uuid",
             "title": "Artifact Id",
@@ -10211,7 +10872,7 @@
                 "type": "null"
               }
             ],
-            "description": "The site's handle; the address is `<handle>.<content domain><path>`.",
+            "description": "The site's handle. `address` is the full URL; this alone is the platform host's label.",
             "title": "Handle"
           },
           "path": {
@@ -10238,6 +10899,18 @@
         "additionalProperties": false,
         "description": "A site address that stops serving this item.",
         "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The full URL to give people for this path: on the site's custom domain while its primary one is serving and the page is public, else on `<handle>.<content domain>`. Null when the site has no address.",
+            "title": "Address"
+          },
           "handle": {
             "anyOf": [
               {
@@ -10247,7 +10920,7 @@
                 "type": "null"
               }
             ],
-            "description": "The site's handle; the address is `<handle>.<content domain><path>`.",
+            "description": "The site's handle. `address` is the full URL; this alone is the platform host's label.",
             "title": "Handle"
           },
           "kind": {
@@ -10371,6 +11044,18 @@
             ],
             "title": "Action",
             "type": "string"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The full URL the page would have at `path`, as the route's own `address` would say it. Null when the change would be refused, or the site has no address.",
+            "title": "Address"
           },
           "artifact_id": {
             "anyOf": [
@@ -10582,6 +11267,18 @@
         "additionalProperties": false,
         "description": "A site as the API returns it.",
         "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The address to give people for the site's root: on the custom domain while the primary one is serving and the root is public, else `url`. A members-only root keeps the platform address, which leads a teammate through sign-in; a custom domain does not. Null when neither host answers.",
+            "title": "Address"
+          },
           "audience": {
             "$ref": "#/components/schemas/SiteAudience",
             "description": "Who may read the site: the rule at its root path. A personal site is always `public`. A workspace (team) site is `org_members` (members only) by default, and its owners and admins may make it `public` with `PUT /v1/sites/publicity` (Team card B, B2). This is the ROOT's rule, General's pages. On a team site each workspace's section has its own rule (org v2 S8): a section can be public on a members-only site, and a public site never makes a section public. Who reads one page is that route's `audience`."
@@ -10590,6 +11287,18 @@
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "custom_host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The site's primary custom hostname while it is serving, whoever may read the site. Null without one, and while it is being set up, has failed, was removed or the plan no longer allows it. Ask for a viewer token with `host` set to this to open a members-only page there.",
+            "title": "Custom Host"
           },
           "default_description": {
             "anyOf": [
@@ -10663,7 +11372,7 @@
                 "type": "null"
               }
             ],
-            "description": "The site's canonical URL (`https://<handle>.pl4m.site/`; locally `http://<handle>.localhost:8788/`). Null until a handle is claimed.",
+            "description": "The site's canonical URL (`https://<handle>.pl4m.site/`; locally `http://<handle>.localhost:8788/`). Null until a handle is claimed. Always the platform address: `address` is the one to give people.",
             "title": "Url"
           }
         },
@@ -10714,6 +11423,18 @@
         "additionalProperties": false,
         "description": "One mounted route.",
         "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The full URL to give people for this page: on the site's custom domain while its primary one is serving and the page is public, else on `<handle>.<content domain>`. Null when the site has no address.",
+            "title": "Address"
+          },
           "artifact_code": {
             "description": "The live content host's label: `<code>.<content domain>`.",
             "maxLength": 16,
@@ -10875,6 +11596,18 @@
         "additionalProperties": false,
         "description": "One workspace's section of the team's site, as the caller may see it.",
         "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The full URL to give people for this section: on the site's custom domain while its primary one is serving and the page is public, else on `<handle>.<content domain>`. Null when the site has no address.",
+            "title": "Address"
+          },
           "archived": {
             "title": "Archived",
             "type": "boolean"
@@ -10927,7 +11660,7 @@
                 "type": "null"
               }
             ],
-            "description": "The section's address, or null with no handle.",
+            "description": "The section on the platform host, or null with no handle. `address` is the one to give people.",
             "title": "Url"
           },
           "waiting": {
@@ -11024,11 +11757,35 @@
       },
       "SiteViewerTokenResponse": {
         "additionalProperties": false,
-        "description": "A URL that opens the site, and the `hs1` token it needed (if any).\n\n## Why one shape covers both audiences\n\nA public user site needs **no credential** -- that is invariant 3, and it\nis the whole difference between a site and an artifact host. So the\nobvious alternative, refusing the request for a public site, was rejected:\n`pl4m site open <handle>` and the dashboard's **Open site** button both\nwant one thing, a URL to open, and the commonest site on the platform is a\npublic personal one. An endpoint that errored on it would push a branch\ninto every client, and a client that got the branch wrong would be a\nclient that cannot open the easy case.\n\nSo the contract is: **`url` is always ready to open.** `token` is null for\na public site and the `url` carries no `?t=`; on an org site the token is\nminted and `url` is the handshake. `audience` says which happened, so a\ncaller that wants to show \"members only\" can, without inferring it from a\nnull.\n\n## `url` carries the credential; `site_url` does not\n\nThe artifact endpoint keeps the token out of `url` and offers\n`path_token_url` separately. A site host has no `/_t/` form -- it is a\nreserved path there precisely so no route can receive somebody's token\n(invariant 11) -- so the query handshake is the only form, and `url` has\nto carry it.\n\n`site_url` is therefore the one that is safe to log, print or paste into\na ticket: the same address with nothing secret in it. Opening it without\nthe handshake is what any member does on their second visit, because the\nWorker plants a cookie and strips the `?t=` with a 302.\n\n## There is no `path` field, and nothing is lost\n\nAn `hs1` token names a HOST (`sit`), not a path, so a caller can append any\npath to `site_url` and append `?t=` itself. A field here would buy a\nconvenience the format already provides, and the Worker lands the handshake\non whatever path it arrives at.\n\n## `url` may be on a custom domain, and `site_url` never is (M16)\n\nA site with an active primary custom hostname has that hostname as its\ncanonical address, so `url` is the handshake *there* and `host` says so --\nwhich matters because the token is bound to one host: `sit` is `host`, and\nthe Worker refuses an `hs1` on any other.\n\n`site_url` keeps naming the PLATFORM host `<handle>.<content domain>`.\nThat host never redirects and always works, whatever the customer's DNS is\ndoing, which is why it is the one `pl4m site open` prints and the one to\nfall back to while a custom domain is half-configured.",
+        "description": "A URL that opens the site, and the `hs1` token it needed (if any).\n\n## Why one shape covers both audiences\n\nA public user site needs **no credential** -- that is invariant 3, and it\nis the whole difference between a site and an artifact host. So the\nobvious alternative, refusing the request for a public site, was rejected:\n`pl4m site open <handle>` and the dashboard's **Open site** button both\nwant one thing, a URL to open, and the commonest site on the platform is a\npublic personal one. An endpoint that errored on it would push a branch\ninto every client, and a client that got the branch wrong would be a\nclient that cannot open the easy case.\n\nSo the contract is: **`url` is always ready to open.** `token` is null for\na public site and the `url` carries no `?t=`; on an org site the token is\nminted and `url` is the handshake. `audience` says which happened, so a\ncaller that wants to show \"members only\" can, without inferring it from a\nnull.\n\n## `url` carries the credential; `site_url` does not\n\nThe artifact endpoint keeps the token out of `url` and offers\n`path_token_url` separately. A site host has no `/_t/` form -- it is a\nreserved path there precisely so no route can receive somebody's token\n(invariant 11) -- so the query handshake is the only form, and `url` has\nto carry it.\n\n`site_url` is therefore the one that is safe to log, print or paste into\na ticket: the same address with nothing secret in it. Opening it without\nthe handshake is what any member does on their second visit, because the\nWorker plants a cookie and strips the `?t=` with a 302.\n\n## There is no `path` field, and nothing is lost\n\nAn `hs1` token names a HOST (`sit`), not a path, so a caller can append any\npath to `site_url` and append `?t=` itself. A field here would buy a\nconvenience the format already provides, and the Worker lands the handshake\non whatever path it arrives at.\n\n## `url` may be on a custom domain, and `site_url` never is (M16)\n\nA site with an active primary custom hostname has that hostname as its\ncanonical address, so `url` is the handshake *there* and `host` says so --\nwhich matters because the token is bound to one host: `sit` is `host`, and\nthe Worker refuses an `hs1` on any other.\n\n`site_url` keeps naming the PLATFORM host `<handle>.<content domain>`.\nThat host never redirects and always works, whatever the customer's DNS is\ndoing, which is why it is the one `pl4m site open` prints and the one to\nfall back to while a custom domain is half-configured.\n\n## `address` is the one to give somebody else (t_22ae277c)\n\n`url` and `site_url` keep the meanings above. `address` is the address of\nthe path that was asked about, for handing on: custom while the site's\nprimary domain is serving and the page is public, the platform's\notherwise. It never carries a credential and never follows `host`.",
         "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The address to GIVE people for the path that was asked about, with no credential in it: on the site's custom domain while its primary one is serving and the page is public, else on the platform host. `url` may carry a sign-in token and is only for the person who asked.",
+            "title": "Address"
+          },
           "audience": {
             "$ref": "#/components/schemas/SiteAudience",
             "description": "`public` means the site needs no credential and `token` is null. `org_members` means a token was minted and `url` is the handshake."
+          },
+          "custom_host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The site's primary custom hostname while it is serving, whoever may read the site. Null without one, and while it is being set up, has failed, was removed or the plan no longer allows it. Ask for a viewer token with `host` set to this to open a members-only page there.",
+            "title": "Custom Host"
           },
           "expires_at": {
             "anyOf": [
@@ -11109,6 +11866,18 @@
         "additionalProperties": false,
         "description": "A page a folder mount wants on the site that is NOT there, because\nnobody allowed to publish at that path has approved it (t_100a1a33).\n\nShown only to the workspace's people who can already read the page --\nnever to a share grantee, a link holder or a signed-out reader.",
         "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The full URL to give people for this path: on the site's custom domain while its primary one is serving and the page is public, else on `<handle>.<content domain>`. Null when the site has no address.",
+            "title": "Address"
+          },
           "artifact_id": {
             "format": "uuid",
             "title": "Artifact Id",
@@ -11137,7 +11906,7 @@
                 "type": "null"
               }
             ],
-            "description": "The site's handle; the address is `<handle>.<content domain><path>`.",
+            "description": "The site's handle. `address` is the full URL; this alone is the platform host's label.",
             "title": "Handle"
           },
           "link_protected": {
@@ -14507,7 +15276,7 @@
     },
     "/v1/artifacts/by-code/{code}/unlock": {
       "post": {
-        "description": "Exchange a page's password for an unlock: send it as `X-Pl4m-Unlock` when asking for that page's frame token or its comments.\n\n**Works signed out.** A wrong password, an unknown code, a Restricted page and a page without a password are the same `NOT_FOUND`, so this never says whether a page exists.\n\nLimited per address and page, per address, and for the service as a whole, all `RATE_LIMITED` with a `Retry-After`. Right passwords count towards the wider limits too.",
+        "description": "Exchange a page's password for an unlock: send it as `X-Pl4m-Unlock` when asking for that page's frame token or its comments.\n\n**Works signed out.** A wrong password, an unknown code, a Restricted page and a page without a password are the same `NOT_FOUND`, so this never says whether a page exists.\n\nLimited per address and page, per address, and for the service as a whole, all `RATE_LIMITED` with a `Retry-After`: a few seconds when the service is only busy, up to 15 minutes after too many wrong passwords. Right passwords count towards the wider limits too.",
         "operationId": "unlock_link_v1_artifacts_by_code__code__unlock_post",
         "parameters": [
           {
@@ -23584,7 +24353,7 @@
     },
     "/v1/handles/{handle}/availability": {
       "get": {
-        "description": "Whether `handle` could be claimed right now: `available`, else `reason` `invalid` (with the `rule` it breaks) or `taken` -- one answer for every way a legal name can be unavailable, which this endpoint never tells apart. **Advisory**: the claim still decides and can refuse a name that was free a moment ago.\n\nWith `owner_id`, asks as a claim for that owner (`PUT /v1/owners/{id}/handle`; owner/admin, `SITE_MANAGE`). Without it, asks as a new team you are buying (`POST /v1/owners`), so your own checkout's hold on a name is available to you.\n\n**A browser session only** (an API or OAuth token is `FORBIDDEN`), never cached (`no-store`), and rate-limited per person: 429 `RATE_LIMITED` with `Retry-After`.",
+        "description": "Whether `handle` could be claimed right now: `available`, else `reason` `invalid` (with the `rule` it breaks) or `taken` -- one answer for every way a legal name can be unavailable, which this endpoint never tells apart. **Advisory**: the claim still decides and can refuse a name that was free a moment ago.\n\nWith `owner_id`, asks as a claim for that owner (`PUT /v1/owners/{id}/handle`; owner/admin, `SITE_MANAGE`). Without it, asks as a new team you are buying (`POST /v1/owners`), so your own checkout's hold on a name is available to you.\n\nAn API or OAuth token must send `owner_id` and hold `sites:manage`; without `owner_id` it is `FORBIDDEN`. Never cached (`no-store`), and rate-limited per person, whatever the credential: 429 `RATE_LIMITED` with `Retry-After`.",
         "operationId": "handle_availability_v1_handles__handle__availability_get",
         "parameters": [
           {
@@ -25019,6 +25788,889 @@
         ]
       }
     },
+    "/v1/oauth/asks/{ask_id}": {
+      "get": {
+        "description": "What the approval page renders: which app asked (its name is **self-asserted**), where its sign-in codes go, the workspace, what it already holds and what it is asking for, the tool it was calling and what it sent (cleaned). Only the person the connection belongs to may read it; any other id is `NOT_FOUND`.",
+        "operationId": "get_ask_v1_oauth_asks__ask_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ask_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ask Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScopeAskResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Describe one connected app's request for more permissions",
+        "tags": [
+          "oauth"
+        ]
+      }
+    },
+    "/v1/oauth/asks/{ask_id}/decision": {
+      "post": {
+        "description": "Approving widens the CONNECTION THAT ASKED, in place: the same access token gains the scopes, so the app need not reconnect, and no other connection changes. `scopes` must be the request's `new` scopes, as shown. Everything is re-checked at the moment of deciding -- the person, their membership and role, the request still open -- and deciding twice is safe: the second answer says what the first did. Refusing is remembered for 7 days for this app, person, workspace and scope.",
+        "operationId": "decide_ask_v1_oauth_asks__ask_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ask_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ask Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScopeAskDecisionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScopeAskDecisionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Allow or refuse a connected app's request, in place",
+        "tags": [
+          "oauth"
+        ]
+      }
+    },
+    "/v1/oauth/connections": {
+      "get": {
+        "description": "One row per app and workspace, however many devices it is connected from. The name is **self-asserted**. `hosts` is where its sign-in codes actually went, or every host it registered when that is not known (`hosts_known`). `scopes` is what it may do now; `refused` what you said no to in the last 7 days.",
+        "operationId": "list_connections_v1_oauth_connections_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectedAppListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "List the apps you have connected",
+        "tags": [
+          "oauth"
+        ]
+      }
+    },
+    "/v1/oauth/connections/{owner_id}/{client_id}": {
+      "delete": {
+        "description": "Every connection of this app in this workspace stops working on its next call, on every device, and sign-ins not yet finished are cancelled. Audited as `oauth.connection.disconnect`.",
+        "operationId": "disconnect_v1_oauth_connections__owner_id___client_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "owner_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Owner Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "title": "Client Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Disconnect an app from a workspace",
+        "tags": [
+          "oauth"
+        ]
+      }
+    },
+    "/v1/oauth/connections/{owner_id}/{client_id}/refusals/{scope}": {
+      "delete": {
+        "description": "Forgets the refusal. It grants nothing: the app may ask again, and you decide then. Audited as `oauth.scope.refusal_clear`.",
+        "operationId": "clear_refusal_v1_oauth_connections__owner_id___client_id__refusals__scope__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "owner_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Owner Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "title": "Client Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "scope",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ApiTokenScope"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectedAppListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Allow a connected app to ask for something you refused",
+        "tags": [
+          "oauth"
+        ]
+      }
+    },
+    "/v1/oauth/connections/{owner_id}/{client_id}/scopes/{scope}": {
+      "delete": {
+        "description": "From every connection of this app in this workspace, on the next call. Taking the last one away disconnects it. Remembered for 7 days as a refusal, so the app is told instead of asking again. Audited as `oauth.scope.remove`.",
+        "operationId": "remove_scope_v1_oauth_connections__owner_id___client_id__scopes__scope__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "owner_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Owner Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "title": "Client Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "scope",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ApiTokenScope"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectedAppListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Take one permission away from a connected app",
+        "tags": [
+          "oauth"
+        ]
+      }
+    },
     "/v1/oauth/consent": {
       "post": {
         "description": "Turns a pending authorization into an authorization code, or into a refusal, and returns the URL to send the browser to. The pending request is consumed either way, so one approval produces exactly one code.\n\nThe redirect carries `iss` (RFC 9207) alongside `code`/`error` and `state`, so a client can detect an authorization-server mix-up before it hands the code to any token endpoint.",
@@ -26303,7 +27955,7 @@
     },
     "/v1/owners/{owner_id}/gtm": {
       "put": {
-        "description": "**Owners only** (`OWNER_MANAGE`), and setting one needs a plan with `analytics.gtm_id` (Pro or Team). `container_id: null` removes it, and removing is never gated.\n\nNothing is injected into any page. A stored id on an entitled account widens the content host's CSP (`script-src`, `connect-src`) by GTM's own origin on that account's pages only, so a GTM snippet the owner put in their own page may run. The serve path reads the entitlement on every request: losing the plan stops the script on the next request, with the id kept here so upgrading again restores it.\n\nAudited in the same transaction as the change.",
+        "description": "**Owners only** (`OWNER_MANAGE`), and setting one needs a plan with `analytics.gtm_id` (Pro or Team). `container_id: null` removes it, and removing is never gated.\n\nNothing is injected into any page. A stored id on an entitled account widens the CSP (`script-src`, `connect-src`) of that account's site by GTM's own origin, so a GTM snippet the owner put in their own page may run there, on the handle's address and on a custom domain.\n\n**Only while every live page on the site is public.** One page that only members may read turns it off for the whole site, because a script on one page of a site can read the others. It never runs on a page's own link, in a draft or in the app.\n\nThe plan and the site are read again as pages are served, so a change takes effect within about 10 seconds. Losing the plan stops the script and keeps the id here, so upgrading again restores it.\n\nAudited in the same transaction as the change.",
         "operationId": "set_owner_gtm_v1_owners__owner_id__gtm_put",
         "parameters": [
           {
@@ -32998,7 +34650,7 @@
     },
     "/v1/sites/publicity": {
       "put": {
-        "description": "Team card B, B2. **Owner or admin of the workspace** (`SITE_MANAGE`; a credential needs `sites:manage`, which no default connection has; the same people who configure the index and route outside `/u/`; an org owner or admin is one by inheritance). `public`: anybody may read every page, and public pages are edge-cached. `org_members`: members only, never stored in a shared cache. A workspace site starts `org_members`. A personal site is always public, so asking for `org_members` there is `INVALID_STATE`. A change reaches the content host within the serve Worker's 10 s read cache. Audited as `site.publicity_set`; setting the current value writes nothing.",
+        "description": "Team card B, B2. **Owner or admin of the workspace** (`SITE_MANAGE`; a credential needs `sites:manage`, which no default connection has, or is an API key with `older_site_access`; the same people who configure the index and route outside `/u/`; an org owner or admin is one by inheritance). `public`: anybody may read every page, and public pages are edge-cached. `org_members`: members only, never stored in a shared cache. A workspace site starts `org_members`. A personal site is always public, so asking for `org_members` there is `INVALID_STATE`. A change reaches the content host within the serve Worker's 10 s read cache. Audited as `site.publicity_set`; setting the current value writes nothing.",
         "operationId": "set_site_publicity_v1_sites_publicity_put",
         "parameters": [
           {

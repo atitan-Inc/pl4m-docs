@@ -7,9 +7,18 @@
  * what the service exposes and what the docs publish is one reviewable
  * transform:
  *
- *   1. drop the operations `openapi/exclude.config.mjs` names, with a reason;
- *   2. add the production server and the bearer scheme the snapshot lacks;
- *   3. mark the whole document beta.
+ *   1. drop the operations `openapi/public.config.mjs` names, with a reason;
+ *   2. add the production server, the tag descriptions and the bearer scheme
+ *      the snapshot lacks;
+ *   3. set the contact address, because the contract still carries an old one;
+ *   4. move the operations whose group name collides with a route on this site;
+ *   5. prune the schemas no published operation reaches;
+ *   6. replace or drop the descriptions `openapi/descriptions.config.mjs` and
+ *      its guards name.
+ *
+ * It then refuses to write a document that still contains an email address at
+ * a retired domain. The output is gitignored, so `scripts/emailcheck.sh`, which
+ * reads tracked files, never sees it: this is the check that covers it.
  *
  * It prints what it kept and what it dropped. That output is the point: a
  * contract refresh that adds an endpoint adds it to the public reference
@@ -21,7 +30,14 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { exclude, regroup, securitySchemes, servers, tags } from "../openapi/public.config.mjs";
+import {
+  contactEmail,
+  exclude,
+  regroup,
+  securitySchemes,
+  servers,
+  tags,
+} from "../openapi/public.config.mjs";
 import { descriptions, guards } from "../openapi/descriptions.config.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -75,6 +91,7 @@ for (const [path, item] of Object.entries(document.paths)) {
 document.paths = paths;
 document.servers = servers;
 document.tags = tags;
+document.info.contact = { ...document.info.contact, email: contactEmail };
 
 // An operation's group decides which reference page it lands on, and a page's
 // path is the group's name — so a group whose name is already a route on this
@@ -206,7 +223,21 @@ if (unusedDescriptions.size > 0) {
   process.exit(1);
 }
 
-writeFileSync(TARGET, `${JSON.stringify(document, null, 2)}\n`);
+const output = `${JSON.stringify(document, null, 2)}\n`;
+
+// The same pattern as scripts/emailcheck.sh, `%40` being an `@` in a URL. It
+// runs over the whole document, not just the contact field, because a contract
+// refresh can carry an address in any description or example.
+const retiredAddress = /(@|%40)([a-z0-9-]+\.)*(atitan\.tech|pl4m\.com)/i;
+const retired = output.split("\n").filter((line) => retiredAddress.test(line));
+if (retired.length > 0) {
+  console.error(`\nopenapi: the public document contains an email address at a retired domain:`);
+  for (const line of retired) console.error(`  ${line.trim().slice(0, 200)}`);
+  console.error(`Fix it in openapi/public.config.mjs or openapi/descriptions.config.mjs.`);
+  process.exit(1);
+}
+
+writeFileSync(TARGET, output);
 
 const count = (entries) => entries.reduce((total, entry) => total + entry.operations.length, 0);
 
@@ -226,7 +257,7 @@ if (unused.size > 0) {
   console.error(
     `\nopenapi: these exclusion rules matched no path in the snapshot:\n` +
       [...unused].map((path) => `  - ${path}`).join("\n") +
-      `\nRemove them, or fix the pattern. See openapi/exclude.config.mjs.`,
+      `\nRemove them, or fix the pattern. See openapi/public.config.mjs.`,
   );
   process.exit(1);
 }

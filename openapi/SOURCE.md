@@ -8,10 +8,10 @@ regenerated itself from a moving contract would change without a commit.
 | | |
 |---|---|
 | Source file | `contracts/openapi.json` (private repo) |
-| Source commit | `8d664c17b21aad89ef4bd0ece10a902ae6c0710e` (`pl4m-app` #264, **not merged yet: refresh again before this PR leaves HOLD**) |
-| Commit that last changed the contract | the same, 2026-12-27 |
-| Snapshot `sha256` | `f60e4f3a2446cb0533193ecf50a8c8396d62526e1f6cef5df0df003f55e2cf54` |
-| Taken | 2026-12-27, for v1.3.0 |
+| Source commit | `79e8c5526424c083df45f54fe33a880475f24e5b` (`pl4m-app` tag `v1.2.2`, tagged 2026-12-29) |
+| Commit that last changed the contract | `0f01aed701118c47d402e5142f291c894a0129b0`, 2026-12-29 (#303) |
+| Snapshot `sha256` | `b364be4e41fbea2fe59b38782f04eda989277bf79893809db1002c8886a3d3f4` |
+| Taken | 2026-12-29, from the `v1.2.2` tag |
 | OpenAPI version | 3.1.0 |
 
 This snapshot is byte-identical to the source file. The hand edits the
@@ -37,5 +37,5 @@ script prints what it kept and what it dropped.
 the reference is generated from *that*. The two-file split is the point: this
 one stays a verbatim copy that can be diffed against its source, and every
 edit a docs build needs — dropping internal endpoints, naming the public
-server, declaring the bearer scheme — is a reviewable transform rather than a
-hand edit to a generated document.
+server, declaring the bearer scheme, overriding the contact address — is a
+reviewable transform rather than a hand edit to a generated document.
