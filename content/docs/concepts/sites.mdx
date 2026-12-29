@@ -74,6 +74,19 @@ Outside the dashboard, claiming one needs the `sites:manage` permission. A new
 connected app gets it only [if you approve it](/connect#what-an-app-can-do), and
 a new [personal API token](/api#scopes) only if you tick it.
 
+### Ask your agent to claim one
+
+> Claim the username ada for my Platform site.
+
+1. **The first call claims nothing.** The agent gets the exact username, the
+   address it makes, whether it is free, and a reminder that it is permanent.
+2. **To claim it, the agent sends the same name again.** A different name is
+   refused, and nothing is claimed. The service can't tell whether you agreed, so
+   check the spelling when the agent shows it to you.
+
+You need to be an owner or admin, on a plan with a username. A workspace inside a
+team has none of its own: it uses the team's.
+
 ## Paths, and the index
 
 Mounting puts an artifact at a path: `/`, `/notes`, `/tools/invoice`. By

@@ -19,8 +19,8 @@ plan is checked each time, not once at setup.
 ## Set it up
 
 You need to be an owner or admin of the workspace. Other members can see the
-domain but not change it. This is how you add one in the dashboard. The API
-routes are not documented or supported.
+domain but not change it. This is how you add one in the dashboard. You can also
+[ask your agent](#ask-your-agent). The API routes are not documented or supported.
 
 1. Open Settings → **Personal site**, or for a team, the team's Settings →
    **Site & domain**. **Custom domain** is the last section of the page.
@@ -41,6 +41,41 @@ its status is **Active**.
 
 **You have 7 days to finish.** The page shows the date. After that you can
 still finish, but another account can claim the domain first.
+
+## Ask your agent
+
+A [connected agent](/connect) can do the same setup:
+
+> Put my Platform site on www.example.com.
+
+1. **It adds the domain** (`add_domain`). Platform looks at your DNS first, and
+   the agent is told if the name already points somewhere else. Platform sets up
+   exactly the name you gave, never `www` or the root in its place.
+2. **It gives you the DNS records**, with the name to type at your provider. You
+   add them there: the agent has no tool that changes your DNS.
+3. **Ask it to check again** (`check_domain`). New records often take a few
+   minutes to appear. The answer says what is still missing, whether you need to
+   do something, and when to look again.
+
+**Adding a domain never makes it live. A check can:** once both records are found
+and the certificate is ready, the next check puts your site on the domain.
+
+- **A root domain**, such as `example.com`, is refused unless Platform can tell
+  that your DNS provider supports one. Nothing is created, and the agent is
+  offered `www` instead. If you know the root will work, tell it to add the root
+  anyway.
+- **Removing a domain takes two calls** (`remove_domain`). The first removes
+  nothing and says what would stop. The second repeats the exact name, and a live
+  domain and every link to it stop working at once. Your DNS records stay at your
+  provider, so delete them there.
+
+**You approve it first.** Adding, checking and removing need the `sites:manage`
+permission, which no app has by default. The first time, the app [asks you to
+approve it](/connect/app-permissions#when-an-app-needs-more), and the page shows
+the domain it sent. If you use an API key, or connected before version 1.2, see
+[troubleshooting](/connect/troubleshooting#a-tool-says-it-needs-a-scope-or-a-workspace).
+You also need to be an owner or admin. On a team, the domain is the team's, not
+one workspace's.
 
 ## The two records
 
