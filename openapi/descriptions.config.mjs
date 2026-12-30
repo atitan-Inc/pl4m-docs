@@ -191,7 +191,10 @@ export const descriptions = {
   "/paths//v1/artifacts/{artifact_id}/shares/{share_id}/delete/description":
     "Removes a share, for every target kind including a pending invite. The " +
     "audit log keeps the record of the grant and its removal, and removing the " +
-    "share is what lets the same person be invited again.",
+    "share is what lets the same person be invited again.\n\n" +
+    "The **Anyone with the link** entry that the list shows cannot be removed " +
+    "here: its id answers `NOT_FOUND`. To turn the link off, set general " +
+    "access to Restricted with `PUT /v1/artifacts/{artifact_id}/general-access`.",
 
   "/paths//v1/audit/get/description":
     "Append-only: nothing can edit or remove an entry once it is written. " +
@@ -370,8 +373,10 @@ export const descriptions = {
     "org test which addresses have Platform accounts, and adding somebody to an " +
     "org without their agreement is not a neutral act — the org's members can " +
     "then see their address, and a `member` can publish under the org's name.\n\n" +
-    "By user id adds directly. The caller already knows who that is, so there " +
-    "is nothing to enumerate.",
+    "**By user id adds directly, and only somebody who is already in the " +
+    "team.** Anyone else is invited by email. An id that is on no roster here " +
+    "is refused with `409 INVALID_STATE`, the same answer for an account and " +
+    "for an id that is nobody's.",
 
   "/paths//v1/sites/folder-mounts/post/description":
     "Publishes a folder to a site path: one route per included artifact, at " +
@@ -524,8 +529,9 @@ export const descriptions = {
     "removed or the plan no longer allows it.",
 
   "/components/schemas/InviteMemberRequest/description":
-    "Invite someone to an owner, by user id or by email. By user id when the " +
-    "account is known; by email otherwise, which creates a pending invite that " +
+    "Invite someone to an owner, by user id or by email. By user id only for " +
+    "somebody already in the team (anyone else gets `409 INVALID_STATE`); by " +
+    "email otherwise, which creates a pending invite that " +
     "grants nothing until it is claimed on a first sign-in with that address " +
     "verified. An email that already belongs to a confirmed account is resolved " +
     "to that person and added directly.",
