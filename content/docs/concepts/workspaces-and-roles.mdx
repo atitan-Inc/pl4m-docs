@@ -126,9 +126,10 @@ after them, at the top of the workspace. Everyone in the workspace can read
 what is in it. **Only that member can change it**: rename, publish new
 versions, release, share, delete, create subfolders, or move things in or out.
 
-- **A new artifact from an agent, the CLI or the API lands there**, unless you
-  name another folder. Where [drafts](#drafts-in-a-team) are switched on, it
-  lands in your Drafts instead.
+- **A new artifact from an agent, the CLI or the API lands in [your
+  Drafts](#drafts-in-a-team) first**, unless you name a folder. It is filed here
+  when you ask for the workspace and name no folder: `--team` in the CLI, or
+  `visibility: workspace` over MCP and the API.
 - **An upload from the dashboard goes where its dialog says.** You choose the
   [destination](/upload#upload-a-page-or-a-folder).
 - **Admins and owners cannot write in somebody else's folder** either. The
@@ -152,17 +153,17 @@ A personal account has no reserved folder: you are its only member.
 
 ## Drafts in a team
 
-<Callout>
-  Drafts are switched on for the whole service, not per team, and they may not
-  be on yet. If you can publish in the team and do not see **Drafts** under it in
-  the sidebar, they are off, and a new artifact lands in [your own
-  folder](#your-own-folder). A viewer does not see Drafts even when they are on,
-  unless they have some left from before they became a viewer.
-</Callout>
+Everyone who can publish in a team has a private **Drafts** area in it, under the
+team in the sidebar. Only you can open what is in yours. Your teammates cannot,
+and neither can the team's owners and admins. **A new artifact from an agent, the
+CLI or the API lands there**, unless you name a folder or ask for the workspace.
 
-When drafts are on, each member has a private **Drafts** area in the team. Only
-you can open what is in yours. Your teammates cannot, and neither can the
-team's owners and admins. New artifacts from your agent land there first.
+A viewer does not see Drafts, unless they have some left from before they became
+a viewer.
+
+Drafts belong to the team, not to the other workspaces inside it. A new artifact
+your agent sends to one of those, with nothing else named, lands in your Drafts
+on the team.
 
 **To show one to the team:** open its **⋯** menu, choose **Share with team…**,
 and pick the top level or a folder. If that folder is shared with people, you
