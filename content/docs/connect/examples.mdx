@@ -13,11 +13,10 @@ tools; the table shows what to expect.
 **Tool:** `publish_artifact` with `content` and `title`.
 
 **You get:** the artifact's id and link. In a personal workspace a new artifact
-is private: only you can open it until you share it. In a team workspace it is
-filed in your own folder, which every member of the workspace can open, unless
-drafts are switched on, in which case it lands in your Drafts and only you can
-see it. The result's `visibility` says which: `"private"` is your Drafts,
-`"workspace"` is the whole team.
+is private: only you can open it until you share it. In a team it lands in [your
+Drafts](/concepts/workspaces-and-roles#drafts-in-a-team), where only you can open
+it, unless you name a folder. The result's `visibility` says which: `"private"`
+is your Drafts, `"workspace"` is everyone in the workspace.
 
 ## 2. List what you have published
 
@@ -71,9 +70,7 @@ site. See [sites](/concepts/sites).
 **Tools:** `share_with_team` for a draft in a team workspace, and `share` for a
 named person.
 
-`share_with_team` needs a draft, so it applies only in a team workspace where
-drafts are switched on. Where they are off, the page is already readable by
-the whole team.
+`share_with_team` needs a draft, so it applies only in a team workspace.
 
 **You get:** after `share_with_team`, every member of the team can open the
 artifact. `share` grants view access to that person (an email is sent) and is

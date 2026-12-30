@@ -167,14 +167,14 @@ jobs:
           check_status "https://docs.pl4m.com/og/image.png" 200 "docs.pl4m.com/og/image.png"
 
           # The home page must carry the site name in its <title>
-          # (rendered as e.g. "What pl4m is — pl4m docs").
+          # (rendered as "What Platform (pl4m.com) is — Platform docs").
           body=$(curl -s --retry 3 --retry-all-errors "https://docs.pl4m.com/")
-          if printf '%s' "$body" | grep -q '<title>[^<]*pl4m docs'; then
-            summary "| home page \`<title>\` | contains \`pl4m docs\` | found | ✅ pass |"
-            echo "home page title: found 'pl4m docs' (pass)"
+          if printf '%s' "$body" | grep -q '<title>[^<]*Platform docs'; then
+            summary "| home page \`<title>\` | contains \`Platform docs\` | found | ✅ pass |"
+            echo "home page title: found 'Platform docs' (pass)"
           else
-            summary "| home page \`<title>\` | contains \`pl4m docs\` | NOT FOUND | ❌ FAIL |"
-            echo "::error::home page <title> does not contain 'pl4m docs'"
+            summary "| home page \`<title>\` | contains \`Platform docs\` | NOT FOUND | ❌ FAIL |"
+            echo "::error::home page <title> does not contain 'Platform docs'"
             fail=1
           fi
 
