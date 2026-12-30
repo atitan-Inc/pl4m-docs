@@ -374,9 +374,9 @@ export const descriptions = {
     "org without their agreement is not a neutral act — the org's members can " +
     "then see their address, and a `member` can publish under the org's name.\n\n" +
     "**By user id adds directly, and only somebody who is already in the " +
-    "team.** Anyone else is invited by email. An id that is on no roster here " +
-    "is refused with `409 INVALID_STATE`, the same answer for an account and " +
-    "for an id that is nobody's.",
+    "team, to one of its workspaces.** Anyone else is invited by email. An id " +
+    "that is on no roster here is refused with `409 INVALID_STATE`, the same " +
+    "answer for an account and for an id that is nobody's.",
 
   "/paths//v1/sites/folder-mounts/post/description":
     "Publishes a folder to a site path: one route per included artifact, at " +
@@ -530,11 +530,10 @@ export const descriptions = {
 
   "/components/schemas/InviteMemberRequest/description":
     "Invite someone to an owner, by user id or by email. By user id only for " +
-    "somebody already in the team (anyone else gets `409 INVALID_STATE`); by " +
-    "email otherwise, which creates a pending invite that " +
-    "grants nothing until it is claimed on a first sign-in with that address " +
-    "verified. An email that already belongs to a confirmed account is resolved " +
-    "to that person and added directly.",
+    "somebody already in the team, to one of its workspaces (anyone else gets " +
+    "`409 INVALID_STATE`); by email otherwise, which creates a pending invite " +
+    "that grants nothing until it is claimed on their next sign-in with that " +
+    "address verified.",
 
   "/components/schemas/InviteMemberRequest/properties/role/description":
     "No default: a role is always an explicit decision. An `admin` may not grant " +

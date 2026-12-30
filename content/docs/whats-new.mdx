@@ -10,14 +10,14 @@ description: What changed in Platform (pl4m.com) 1.2, and the page that covers e
 - **Comments say when an agent wrote them,** for example "Maya's agent".
   [From an agent or a script](/concepts/comments#from-an-agent-or-a-script).
 - **One comment can be about several elements** (up to 10) of a page. In the
-  API, send `anchors` instead of `anchor`; every thread now answers `anchors`.
+  API, for several elements send `anchors`; `anchor` still works for one. Every
+  thread now answers `anchors`.
   [Comments](/concepts/comments#add-a-comment).
 - **A shared page shows its title** to someone who has only the link, instead of
   "Shared page". The Comment button says "Comment" at every width.
-- **For API callers: adding a person to a team by `user_id` is refused with
-  `409 INVALID_STATE`** unless they are already in the team. Invite anyone else
-  by `email`. Adding a teammate to one of the team's workspaces by `user_id` works
-  as before.
+- **For API callers: `user_id` now only adds a teammate to one of the team's
+  workspaces.** Anyone else's id gets `409 INVALID_STATE`: invite them by
+  `email`.
 - **Comment replies no longer send email.** Open the page to see them.
   [Comments](/concepts/comments#reply-resolve-and-delete).
 - **Names in Share, Members and the Audit log,** with their address, once a
