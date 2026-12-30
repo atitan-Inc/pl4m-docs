@@ -820,7 +820,7 @@ export const descriptions = {
     "Which cap a `QUOTA_EXCEEDED` hit, as data rather than prose.\n\nA message an agent has to parse to find out which limit it ran into is a message that gets parsed wrong. `limit` is the entitlement key, so a caller can look the same key up in `GET /v1/quota`'s `entitlements` and never has to know which tier anybody is on.",
 
   "/components/schemas/TierLimits/properties/max_bandwidth_bytes_per_month/description":
-    "Bytes served per calendar month. Free: 10 GiB. Standard: 50 GiB. Pro: 500 GiB. Team: 1 TiB. Binary units. Measured and reported, never enforced: nothing is refused against this number.",
+    "Bytes served per calendar month. Free: 10 GiB. Standard: 100 GiB. Pro: 1 TiB. Team: 1 TiB. Binary units. Measured and reported, never enforced: nothing is refused against this number.",
 
   "/components/schemas/TierLimits/properties/max_objects/description":
     "Stored files across every version of every artifact: the sum of each version's `file_count`. Free: 2,000. Standard: 20,000. Pro and Team: 200,000. Checked when an upload starts and again at finalize against the files actually written. Where `storage_hard_stop` is true a refusal is `QUOTA_EXCEEDED` with `details.limit = \"objects.max\"`; otherwise the publish succeeds.",
