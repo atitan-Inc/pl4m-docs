@@ -289,18 +289,21 @@ export const exclude = [
   },
   {
     path: "/v1/owners/*/workspaces",
+    // The GET on this path is kept: a key connected to the team can list its
+    // workspaces, and the ids it returns are what the other calls take.
+    methods: ["post"],
     reason:
-      "A team has one workspace: the limit is 1 on every plan, so creating a second is always refused and the list is empty. Creating one also needs a signed-in person. Publish these when the limit rises.",
+      "Creates a workspace in a team. A signed-in person only: an API token or a connected app is refused, so there is no call here to document. The person must also be an owner or admin of the team.",
   },
   {
     path: "/v1/owners/*/archive",
     reason:
-      "As above: only a second workspace can be archived.",
+      "Archives a workspace inside a team. Same reason: a signed-in owner or admin of the team only.",
   },
   {
     path: "/v1/owners/*/unarchive",
     reason:
-      "As above.",
+      "Undoes that. Same reason.",
   },
   {
     path: "/v1/config",
@@ -438,7 +441,7 @@ export const tags = [
   },
   {
     name: "transfers",
-    description: "Move a personal artifact or folder into a team. A dry run says what would change first.",
+    description: "Move an artifact or a folder from Personal into a team, or between two workspaces of the same team. A dry run says what would change first.",
   },
   {
     name: "tags",
@@ -455,6 +458,10 @@ export const tags = [
   {
     name: "owners",
     description: "Who you can act as. Orgs, their handles, their members and their invites.",
+  },
+  {
+    name: "workspaces",
+    description: "The workspaces inside a team, besides General, the team's own. The team's owners and admins see all of them, and everybody else the ones they are in.",
   },
   {
     name: "api-tokens",
