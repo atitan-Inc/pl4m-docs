@@ -104,11 +104,11 @@ in one step: one route per artifact, at
   Moving an artifact in puts it up when it is included or the folder publishes
   new items. Moving an artifact out, opting it out, or deleting it takes its
   route down.
-- **Some pages wait.** If the folder would publish a page you add, but you may
-  not publish at that path (a plain team member, or a key without
-  `sites:write`), the page does not go up. A page you rename comes off the site. The new path waits until someone who
-  may presses **Publish**, and the API result lists it in `site_waiting`. See
-  [below](#pages-that-wait-for-an-admin).
+- **Some pages wait.** If you may not publish at that path (a plain team member,
+  or a key without `sites:write`), a page you add that the folder would publish
+  does not go up, and a page you rename comes off the site. The new path waits
+  until someone who may presses **Publish**, and the API result lists it in
+  `site_waiting`. See [below](#pages-that-wait-for-an-admin).
 - **Unpublish** asks first and says how many pages stop. It removes the routes
   this folder put up and nothing else: the folder and its sharing stay as they
   are.
@@ -194,7 +194,7 @@ everybody. The rest depends on what you may do.
 | **Rename**, **Move to folder…** | members of its workspace |
 | **Tags** | everyone in its workspace, viewers too |
 | **Share with team…** | you, on your own draft |
-| **Move to Drafts** | you, on a page you made in a team's own workspace, where drafts are switched on |
+| **Move to Drafts** | you, on a page you made in a team's own workspace |
 | **Move to a team…** | you, on a page in your personal workspace, if you can add work to a team |
 | **Delete** | the member who made it, and the workspace's owners and admins |
 
