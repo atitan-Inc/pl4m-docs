@@ -189,12 +189,21 @@ export const descriptions = {
     "setting the artifact to Restricted is what actually cuts it off.",
 
   "/paths//v1/artifacts/{artifact_id}/shares/{share_id}/delete/description":
-    "Removes a share, for every target kind including a pending invite. The " +
+    "Removes a share with a person, an owner or a pending invite. The " +
     "audit log keeps the record of the grant and its removal, and removing the " +
     "share is what lets the same person be invited again.\n\n" +
     "The **Anyone with the link** entry that the list shows cannot be removed " +
     "here: its id answers `NOT_FOUND`. To turn the link off, set general " +
     "access to Restricted with `PUT /v1/artifacts/{artifact_id}/general-access`.",
+
+  "/paths//v1/artifacts/{artifact_id}/shares/{share_id}/patch/description":
+    "Changes the role, and nothing else. Who a share names never changes: to " +
+    "share with somebody else, remove this share and create another. Every role " +
+    "can read, so this never changes whether the person can open the artifact, " +
+    "only what they can do there.\n\n" +
+    "The **Anyone with the link** entry that the list shows cannot be changed " +
+    "here: its id answers `NOT_FOUND`. To change what the link allows, use " +
+    "`PUT /v1/artifacts/{artifact_id}/general-access`.",
 
   "/paths//v1/audit/get/description":
     "Append-only: nothing can edit or remove an entry once it is written. " +
@@ -736,6 +745,11 @@ export const descriptions = {
   // The contract explains `no_mailbox` by naming an internal test account.
   "/components/schemas/ShareResponse/properties/notify_reason/description":
     "Why no email was sent, when `notified` is false. Each value is a different thing to do about it: `not_a_person` (an org target -- share with people or addresses instead), `self_share`, `unsubscribed`, `bounced`, `complained`, `no_mailbox` (an address that receives no mail), `rate_limited` (the account's `share.notify_emails_per_hour`, which a team's workspaces share), `already_notified` (they have already been told) and `send_failed` (the provider refused it; nothing is retried automatically). Null together with `notified: false` means no notification is recorded at all.",
+  // --- refreshed for v1.2.3 -----------------------------------------------
+  "/components/schemas/InviteEmailDelivery/description":
+    "What happened to the email about one invite. It never says whether the address has an account, or why an address gets no mail from Platform (pl4m.com).",
+  "/components/schemas/OwnerInviteResponse/properties/email_delivery/description":
+    "What happened to the email about this invite. Null when that could not be read, which says nothing about the invite itself.",
   // --- internal notes that leaked into the public reference (issue #22) ---
   "/components/schemas/AbuseReportRequest/properties/turnstile_token/description":
     "A Turnstile token. Required when Turnstile is configured for the deployment.",
@@ -777,7 +791,7 @@ export const descriptions = {
     "One meter: what was used, against what, and when it starts again.",
 
   "/components/schemas/UnsubscribeResponse/properties/scope/description":
-    "What was stopped: `share_notify` (share notifications), `usage_alerts` (the 80% / 100% usage emails) or `comment_notify` (comment-reply emails). The only scopes an unsubscribe link can carry, so a sign-in email is never affected.",
+    "What was stopped: `share_notify` (share and team-invite emails), `usage_alerts` (the 80% / 100% usage emails) or `comment_notify` (comment-reply emails, which are no longer sent; only a link in an older email carries it). These are the only scopes an unsubscribe link can carry, so a sign-in email is never affected.",
 
   "/components/schemas/CreateApiTokenResponse/properties/token/description":
     "Shown once. Platform (pl4m.com) cannot show it again.",

@@ -76,6 +76,16 @@ export const exclude = [
     reason: "\"Let it ask again\", on the same page. Same reason.",
   },
 
+  // --- the CLI's sign-in ---------------------------------------------------
+  {
+    path: "/v1/cli-login/*",
+    reason:
+      "How `pl4m login` signs in. A signed-in browser session allows or cancels " +
+      "on the dashboard's page, and the CLI swaps the one-use code that gives it " +
+      "for a key. No API credential can drive it: run `pl4m login`, or make a " +
+      "token in the dashboard.",
+  },
+
   // --- credential minting for the viewer path ---------------------------
   {
     path: "/v1/viewer-tokens",
@@ -250,12 +260,20 @@ export const exclude = [
     reason: "As above — the per-artifact analytics breakdowns.",
   },
   {
+    path: "/v1/artifacts/*/views.csv",
+    reason: "As above — the same per-artifact numbers, as a CSV file.",
+  },
+  {
     path: "/v1/owners/*/views",
     reason: "As above — a workspace's view analytics.",
   },
   {
     path: "/v1/owners/*/views/*",
     reason: "As above — a workspace's analytics breakdowns.",
+  },
+  {
+    path: "/v1/owners/*/views.csv",
+    reason: "As above — the same workspace numbers, as a CSV file.",
   },
   {
     path: "/v1/owners/*/gtm",
@@ -476,6 +494,6 @@ export const tags = [
   },
   {
     name: "notifications",
-    description: "Stop share-notification emails to one address.",
+    description: "Stop one kind of email to one address, such as share and team-invite emails.",
   },
 ];
