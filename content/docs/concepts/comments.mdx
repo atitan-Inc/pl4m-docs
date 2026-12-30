@@ -88,3 +88,10 @@ Your agent can read and answer comments: ask it to "list the open comments on
 that page". The [MCP tools](/connect#comments) are `list_comments`,
 `create_comment`, `reply_comment`, `resolve_comment` and `reopen_comment`. The
 [API](/api/comments) has the same actions, plus edit and delete.
+
+A comment sent through a connected app, an API key or the CLI shows as, for
+example, **Maya's agent**: the person's display name, then "'s agent". It shows
+that way in the comments panel, in the CLI and in the reply email. The person is
+still its author: they can edit or delete it, and their role decides what it may
+do. Comments from before 1.2.3 keep the person's name, and so does anything
+written by hand in the dashboard.

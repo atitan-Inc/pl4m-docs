@@ -202,6 +202,10 @@ includes 25 folders; sharing one needs Standard, Pro or Team.
 | `resolve_comment` | resolve a thread |
 | `reopen_comment` | reopen a resolved thread |
 
+Threads and replies carry `via_agent`: true when a person's agent wrote the
+comment. Platform sets it from the credential, never from an argument. See
+[From an agent or a script](/concepts/comments#from-an-agent-or-a-script).
+
 Comments need comment access on the artifact; without it the answer is
 `NOT_FOUND`, the same as for an artifact you cannot see.
 
