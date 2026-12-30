@@ -24,6 +24,80 @@ In the dashboard a personal workspace is at `/me` and a team's at
 `/team/<handle>`. An artifact's own page, `/a/<code>`, is the same wherever it
 lives.
 
+## Workspaces inside a team
+
+General is the team itself. Each other workspace has its own members, folders,
+tags and artifacts.
+
+### Create one
+
+Only the team's owners and admins can, signed in to the dashboard.
+
+1. Open the team's settings and choose **Workspaces**.
+2. Under **New workspace**, type a **Name**. The **Address** fills in from the
+   name, and you can change it.
+3. Under **Who can open it**, choose one of the three below.
+4. Choose **Create workspace**. You become its owner.
+
+| Who can open it | Means |
+|---|---|
+| **Closed** (the default) | only the people you add, plus the team's owners and admins |
+| **Open to the team** | everyone in the team can open it and publish in it. A viewer of the team can only view |
+| **Open to the team, view only** | everyone in the team can open it. Only the people you add can publish, plus the team's owners and admins |
+
+The team's owners and admins can change this later, in the workspace's settings
+under **General**.
+
+Somebody who is not in a closed workspace cannot see that it exists.
+
+### Add people
+
+The workspace's owners and admins can add people who are already on the team.
+
+1. Open the workspace's settings and choose **Members**.
+2. Under **Add someone from the team**, choose the **Person** and their **Role
+   here**.
+3. Choose **Add**.
+
+Somebody who is not on the team yet has to be [invited to the
+team](#how-people-get-in) first. Leaving the team removes a person from every
+workspace in it.
+
+### Rename it
+
+Both are in the workspace's settings, under **General**.
+
+- **The name:** the workspace's owners and admins can change it.
+- **The address:** only the team's owners and admins can change it. Its pages on
+  the team's site move to the new address. The old one keeps leading there for 90
+  days, and no other workspace in the team can take it in that time.
+
+### Archive or delete it
+
+- **Archive workspace…** is for the team's owners and admins. It makes the
+  workspace read-only and takes its pages on the team's site offline. Pages
+  shared from it still open. You can still remove people, and revoke shares and
+  keys. It still counts towards the team's workspaces and storage. **Unarchive**
+  undoes it.
+- **Delete workspace…** is for a team owner, and only once the workspace is
+  archived. You type its name to confirm. Its pages, versions, links, folders and
+  tags are deleted for good. The people in it stay on the team.
+
+### Move work between workspaces
+
+The dashboard cannot do this yet. Its **Move to a team…** is only for work in
+your [personal workspace](/concepts/teams#bring-your-personal-work-into-the-team).
+[The API](/api/transfers) can move an artifact or a folder between two workspaces
+of the same team. You need a role that can publish in both, and you must be
+allowed to delete what you move.
+
+### One plan for all of them
+
+The plan, storage and usage are the team's, shared by every workspace. A
+publisher [counts once](#who-counts-as-a-publisher), however many workspaces they
+are in. A workspace has no billing, handle or custom domain of its own. It
+publishes in [its own section](#who-can-read-the-site) of the team's site.
+
 ## How people get in
 
 Being on a team is by invitation. Nobody can find a team and join it.
@@ -163,7 +237,8 @@ a viewer.
 
 Drafts belong to the team, not to the other workspaces inside it. A new artifact
 your agent sends to one of those, with nothing else named, lands in your Drafts
-on the team.
+on the team. If you are a viewer of the team, it is refused: ask for the
+workspace instead (`--team`, or `visibility: workspace`).
 
 **To show one to the team:** open its **⋯** menu, choose **Share with team…**,
 and pick the top level or a folder. If that folder is shared with people, you
