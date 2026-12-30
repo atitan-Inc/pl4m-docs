@@ -15,6 +15,7 @@
     "link-tokens",
     "sites",
     "owners",
+    "workspaces",
     "api-tokens",
     "audit",
     "billing",
