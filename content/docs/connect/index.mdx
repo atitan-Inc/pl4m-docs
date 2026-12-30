@@ -203,6 +203,10 @@ includes 25 folders; sharing one needs Standard, Pro or Team.
 | `resolve_comment` | resolve a thread |
 | `reopen_comment` | reopen a resolved thread |
 
+Threads and replies carry `via_agent`: true when a person's agent wrote the
+comment. Platform sets it from the credential, never from an argument. See
+[From an agent or a script](/concepts/comments#from-an-agent-or-a-script).
+
 Comments need comment access on the artifact; without it the answer is
 `NOT_FOUND`, the same as for an artifact you cannot see.
 
@@ -271,9 +275,7 @@ replaced: see
   returns the address and writes nothing).
 - **Change your content, but not who can read it:** `create_folder`,
   `create_tag`, `update_tag`, `delete_tag`, `tag_artifact`, `create_comment`,
-  `reply_comment` (it emails the artifact's owner and the thread's other
-  participants, who can already read the artifact),
-  `resolve_comment` and `reopen_comment`.
+  `reply_comment`, `resolve_comment` and `reopen_comment`.
 - **Changes your site's setup, and puts nothing live:** `add_domain`.
 - **Take access away:** `revoke_share`, `revoke_folder_share`, `unmount`,
   `remove_domain`, which stops a live domain and every link to it, and

@@ -3,6 +3,36 @@ title: What's new in 1.2
 description: What changed in Platform (pl4m.com) 1.2, and the page that covers each change.
 ---
 
+## New in 1.2.3
+
+- **Team invites are emailed,** with **Resend** on the Members page.
+  [The invite email](/concepts/workspaces-and-roles#the-invite-email).
+- **Comments say when an agent wrote them,** for example "Maya's agent".
+  [From an agent or a script](/concepts/comments#from-an-agent-or-a-script).
+- **One comment can be about several elements** (up to 10) of a page. In the
+  API, for several elements send `anchors`; `anchor` still works for one. Every
+  thread now answers `anchors`.
+  [Comments](/concepts/comments#add-a-comment).
+- **A shared page shows its title** to someone who has only the link, instead of
+  "Shared page". The Comment button says "Comment" at every width.
+- **For API callers: `user_id` now only adds a teammate to one of the team's
+  workspaces.** Anyone else's id gets `409 INVALID_STATE`: invite them by
+  `email`.
+- **Comment replies no longer send email.** Open the page to see them.
+  [Comments](/concepts/comments#reply-resolve-and-delete).
+- **Names in Share, Members and the Audit log,** with their address, once a
+  teammate has done something in the team.
+  [Your profile](/concepts/workspaces-and-roles#your-profile-and-your-primary-workspace).
+- **Who added or invited somebody.** Share shows who added a person. Members
+  shows it to owners and admins.
+- **Comments on an element survive ordinary edits to a page.**
+  [When you publish a new version](/concepts/comments#when-you-publish-a-new-version).
+- **Analytics has a full page,** with the change from the period before, and CSV
+  export on Pro and Team. In teams, you can also see views by workspace members
+  or by people outside. [Analytics](/concepts/analytics).
+- **More bandwidth a month:** 100 GiB on Standard (was 50 GiB) and 1 TiB on Pro
+  (was 500 GiB).
+
 ## New in 1.2.2
 
 - **A password, or sign-in, on a page's link.** "Anyone with the link" can also
@@ -28,8 +58,8 @@ description: What changed in Platform (pl4m.com) 1.2, and the page that covers e
 
 ## Comments
 
-- **Comment on a page, on some text, or on one element.** Reply, resolve, and
-  get an email when somebody answers. [Comments](/concepts/comments).
+- **Comment on a page, on some text, or on one or several elements.** Reply and
+  resolve. [Comments](/concepts/comments).
 
 ## Sharing
 
@@ -61,8 +91,8 @@ description: What changed in Platform (pl4m.com) 1.2, and the page that covers e
 
 ## Analytics
 
-- **Views by page, and by where they came from:** the shared link, your site,
-  your own domain, or your team. [Analytics](/concepts/analytics).
+- **Views by page, and by where they came from:** your custom domain,
+  your site, or the direct link. [Analytics](/concepts/analytics).
 
 ## Agents and API keys
 

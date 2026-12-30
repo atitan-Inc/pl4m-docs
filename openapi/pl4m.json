@@ -520,6 +520,10 @@
             ],
             "description": "Why the numbers are null, when they are. Never set together with numbers."
           },
+          "who": {
+            "$ref": "#/components/schemas/ViewsWho",
+            "description": "Whose views every number in this answer counts, as asked: `everyone`, `outside` (anybody who is not a member of the workspace, or who was not signed in where they could be recognised) or `members`. `outside` and `members` add up to `everyone`."
+          },
           "window_days": {
             "description": "The window, in UTC days ending today, every number covers.",
             "enum": [
@@ -533,6 +537,7 @@
         },
         "required": [
           "window_days",
+          "who",
           "artifact_id",
           "referrers"
         ],
@@ -592,6 +597,10 @@
             ],
             "description": "Why the numbers are null, when they are. Never set together with numbers."
           },
+          "who": {
+            "$ref": "#/components/schemas/ViewsWho",
+            "description": "Whose views every number in this answer counts, as asked: `everyone`, `outside` (anybody who is not a member of the workspace, or who was not signed in where they could be recognised) or `members`. `outside` and `members` add up to `everyone`."
+          },
           "window_days": {
             "description": "The window, in UTC days ending today, every number covers.",
             "enum": [
@@ -605,6 +614,7 @@
         },
         "required": [
           "window_days",
+          "who",
           "artifact_id",
           "regions"
         ],
@@ -919,6 +929,10 @@
             ],
             "description": "Why the numbers are null, when they are. Never set together with numbers."
           },
+          "who": {
+            "$ref": "#/components/schemas/ViewsWho",
+            "description": "Whose views every number in this answer counts, as asked: `everyone`, `outside` (anybody who is not a member of the workspace, or who was not signed in where they could be recognised) or `members`. `outside` and `members` add up to `everyone`."
+          },
           "window_days": {
             "description": "The window, in UTC days ending today, every number covers.",
             "enum": [
@@ -932,6 +946,7 @@
         },
         "required": [
           "window_days",
+          "who",
           "artifact_id",
           "series"
         ],
@@ -1059,7 +1074,7 @@
                 "type": "null"
               }
             ],
-            "description": "The part of `views` seen IN THE APP: the artifact's own page at `app.pl4m.com/a/<code>`. Null when `unavailable` is set. Every plan.",
+            "description": "The part of `views` seen IN THE APP: the artifact's own page at `app.pl4m.com/a/<code>`. Null when `unavailable` is set. Every plan. Replaced by `places` with `who`; kept for the dashboard that reads it today.",
             "title": "In App"
           },
           "on_site": {
@@ -1072,8 +1087,45 @@
                 "type": "null"
               }
             ],
-            "description": "The part of `views` seen ON A SITE: where the artifact is mounted, on `<handle>.pl4m.site` or a custom domain. `in_app + on_site` is `views` up to rounding. Null when `unavailable` is set.",
+            "description": "The part of `views` seen ON A SITE: where the artifact is mounted, on `<handle>.pl4m.site` or a custom domain. `in_app + on_site` is `views`. Null when `unavailable` is set. Replaced by `places` with `who`; kept for the dashboard that reads it today.",
             "title": "On Site"
+          },
+          "places": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PlaceViews"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`views` split by place, always these three and in this order: `custom`, `site`, `code`. They add up to `views`. A place with no views is 0. Null when `unavailable` is set. Every plan.",
+            "title": "Places"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreviousViews"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Views in the 7 or 30 days before the window, up to the same time of day, for the same `who`. Null when there is nothing fair to compare with; `previous_unavailable` says why. Every plan."
+          },
+          "previous_unavailable": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreviousUnavailable"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why `previous` is null, when it is: `window_too_long` (90 days have no previous period), `not_enough_history` (part of it is from before every view was counted), `incomplete` (one of the two periods was too big to read whole, so a change could be wrong) or `unavailable` (a read failed; the other numbers still stand unless the answer says otherwise)."
           },
           "referrers": {
             "anyOf": [
@@ -1132,7 +1184,7 @@
                 "type": "null"
               }
             ],
-            "description": "`views` split by source: `code` (the artifact's own `/a/<code>` page -- a shared link), `site` (a public `pl4m.site` site it is mounted on), `custom` (a custom domain) and `members` (a workspace member's view, wherever it happened). Only sources with views appear; the key set is open so a later series is additive. Null when `unavailable` is set. Every plan.",
+            "description": "`views` split by source: `code` (the artifact's own `/a/<code>` page -- a shared link), `site` (a public `pl4m.site` site it is mounted on), `custom` (a custom domain) and `members` (a workspace member's view, wherever it happened). Only sources with views appear; the key set is open so a later series is additive. Null when `unavailable` is set. Every plan. Replaced by `places` with `who`; kept for the dashboard that reads it today.",
             "title": "Sources"
           },
           "stale": {
@@ -1171,6 +1223,10 @@
             "description": "Views of this artifact over the window, approximate, from the same dataset as the breakdowns. Null when `unavailable` is set. The artifact's creator is not counted -- other workspace members are, under the `members` source -- and neither is a re-load of a frame that is already open.",
             "title": "Views"
           },
+          "who": {
+            "$ref": "#/components/schemas/ViewsWho",
+            "description": "Whose views every number in this answer counts, as asked: `everyone`, `outside` (anybody who is not a member of the workspace, or who was not signed in where they could be recognised) or `members`. `outside` and `members` add up to `everyone`."
+          },
           "window_days": {
             "description": "The window, in UTC days ending today, every number covers.",
             "enum": [
@@ -1184,6 +1240,7 @@
         },
         "required": [
           "window_days",
+          "who",
           "artifact_id",
           "views",
           "analytics"
@@ -2382,6 +2439,235 @@
         "title": "ClaimInvitesResponse",
         "type": "object"
       },
+      "CliLoginDecisionRequest": {
+        "additionalProperties": false,
+        "description": "What the person pressed on `/cli-login`, and what the link carried.",
+        "properties": {
+          "approve": {
+            "title": "Approve",
+            "type": "boolean"
+          },
+          "code_challenge": {
+            "description": "PKCE, S256. No other method exists.",
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "title": "Code Challenge",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "loopback",
+              "paste"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "name": {
+            "description": "What the program calls itself, exactly as the page showed it: it becomes the key's name. A name that is not already one clean line is refused, so what was shown and what is stored cannot differ.",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Which of your owners to act as. Defaults to your primary workspace (your personal one unless you chose another; see `GET /v1/owners`' `is_primary`). Checked against your memberships before use: an owner you do not belong to returns `FORBIDDEN`. An API token or connector defaults to the owner it was minted for, and may name another workspace of the same team only if you are a member there.",
+            "title": "Owner Id"
+          },
+          "port": {
+            "anyOf": [
+              {
+                "maximum": 65535.0,
+                "minimum": 1024.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`loopback` only: the port the program listens on, on 127.0.0.1.",
+            "title": "Port"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9_-]{22,128}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`loopback` only: handed back to the program unchanged.",
+            "title": "State"
+          }
+        },
+        "required": [
+          "approve",
+          "mode",
+          "name",
+          "code_challenge"
+        ],
+        "title": "CliLoginDecisionRequest",
+        "type": "object"
+      },
+      "CliLoginDecisionResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`paste` only: the code to show. A `loopback` answer has none.",
+            "title": "Code"
+          },
+          "deliver": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CliLoginDelivery"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`loopback`: POST this form, as a navigation. Never fetch it."
+          },
+          "expires_in": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Seconds the code is good for.",
+            "title": "Expires In"
+          },
+          "ok": {
+            "description": "True when approved, false when cancelled.",
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "title": "CliLoginDecisionResponse",
+        "type": "object"
+      },
+      "CliLoginDelivery": {
+        "additionalProperties": false,
+        "description": "A form the page POSTs, so nothing in it is ever in an address.",
+        "properties": {
+          "fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "object"
+          },
+          "url": {
+            "description": "Always `http://127.0.0.1:<port>/`.",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "fields"
+        ],
+        "title": "CliLoginDelivery",
+        "type": "object"
+      },
+      "CliLoginTokenRequest": {
+        "additionalProperties": false,
+        "description": "The program's half. Loosely typed on purpose: a malformed code is\nrefused exactly like an unknown one.",
+        "properties": {
+          "code": {
+            "format": "password",
+            "maxLength": 200,
+            "title": "Code",
+            "type": "string",
+            "writeOnly": true
+          },
+          "code_verifier": {
+            "format": "password",
+            "maxLength": 200,
+            "title": "Code Verifier",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "code",
+          "code_verifier"
+        ],
+        "title": "CliLoginTokenRequest",
+        "type": "object"
+      },
+      "CliLoginTokenResponse": {
+        "additionalProperties": false,
+        "description": "The key, once, and whose it is.",
+        "properties": {
+          "api_token": {
+            "$ref": "#/components/schemas/ApiTokenResponse"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who approved it.",
+            "title": "Email"
+          },
+          "is_personal": {
+            "title": "Is Personal",
+            "type": "boolean"
+          },
+          "ok": {
+            "const": true,
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "token": {
+            "description": "Shown once. Only its hash is stored.",
+            "title": "Token",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "The name of the workspace the key acts in.",
+            "title": "Workspace",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "api_token",
+          "email",
+          "workspace",
+          "is_personal"
+        ],
+        "title": "CliLoginTokenResponse",
+        "type": "object"
+      },
       "CommentAnchor": {
         "additionalProperties": false,
         "description": "Where on the page a thread is pinned (comments-v1.md \u00a72).\n\nThe W3C Web Annotation `SpecificResource` shape minus `source`, which is\nthe comment row's own `artifact_id`, `path` and `version_id`.",
@@ -2545,6 +2831,11 @@
             ],
             "description": "Null for a thread root.",
             "title": "Parent Id"
+          },
+          "via_agent": {
+            "description": "Whether the text was written through an agent's credential (an API key or an MCP connection) rather than the person's own sign-in. Set by the server, never by a request. `author` is still the person, who stays responsible for it. False means not recorded as an agent's, which includes every comment from before this was recorded.",
+            "title": "Via Agent",
+            "type": "boolean"
           }
         },
         "required": [
@@ -2552,6 +2843,7 @@
           "artifact_id",
           "parent_id",
           "author",
+          "via_agent",
           "body",
           "created_at",
           "edited_at"
@@ -2563,6 +2855,11 @@
         "additionalProperties": false,
         "description": "`GET /v1/config`: this deployment's switches a client may need to know.\n\nNot a secret and not per caller. Deliberately small: a switch belongs\nhere only when a client has to render or refuse something because of it.",
         "properties": {
+          "cli_login_url": {
+            "description": "The dashboard page `pl4m login` opens (t_1a2350f9), on THIS deployment's app origin. The CLI never guesses it, and a service that does not send it has no browser sign-in.",
+            "title": "Cli Login Url",
+            "type": "string"
+          },
           "private_drafts": {
             "description": "Whether drafts may be created here (`PL4M_PRIVATE_DRAFTS`). Reading is not switched: existing drafts are always private to their creator.",
             "title": "Private Drafts",
@@ -2576,7 +2873,8 @@
         },
         "required": [
           "private_drafts",
-          "settings_v2"
+          "settings_v2",
+          "cli_login_url"
         ],
         "title": "ConfigResponse",
         "type": "object"
@@ -2942,6 +3240,23 @@
               }
             ],
             "description": "Omit for a page-level comment."
+          },
+          "anchors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CommentAnchor"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Several elements for one comment: 1 to 10 anchors of kind `element`, no two with the same CSS path. Instead of `anchor`, never beside it.",
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Anchors"
           },
           "body": {
             "maxLength": 10000,
@@ -4861,6 +5176,29 @@
             "title": "Folder Id",
             "type": "string"
           },
+          "owner_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OwnerKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`org` for a team or workspace, `user` for a personal account. Null for somebody who reaches the item only through a share, as an editor of it: that is everybody outside, and a teammate on somebody's shared draft."
+          },
+          "owner_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name of the team, workspace or person this belongs to, never of whoever published it. Null when there is no name to show.",
+            "title": "Owner Name"
+          },
           "page": {
             "$ref": "#/components/schemas/Page"
           },
@@ -4913,6 +5251,18 @@
             ],
             "title": "Created By"
           },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the person in `created_by` is called, by the rule of `grantee_name`. A share made with an API key or a connected app is its holder's.",
+            "title": "Created By Name"
+          },
           "expires_at": {
             "anyOf": [
               {
@@ -4942,6 +5292,18 @@
             "description": "Set only while this is a PENDING invite. It grants nothing yet.",
             "title": "Grantee Email"
           },
+          "grantee_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the person named by `grantee_user_id` is called, only when you may be told: it is you, or you are in the same team and they have done something there since they joined. Null otherwise, and when they have set no name. Never unique, never verified: show the address with it.",
+            "title": "Grantee Name"
+          },
           "grantee_owner_id": {
             "anyOf": [
               {
@@ -4954,6 +5316,18 @@
             ],
             "title": "Grantee Owner Id"
           },
+          "grantee_owner_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name of the team or workspace in `grantee_owner_id`, only when you are a member of it. Null otherwise.",
+            "title": "Grantee Owner Name"
+          },
           "grantee_user_email": {
             "anyOf": [
               {
@@ -4963,7 +5337,7 @@
                 "type": "null"
               }
             ],
-            "description": "Display only: the address of the account named by `grantee_user_id`.",
+            "description": "Display only: an address of the account in `grantee_user_id`, when you may be shown one. Its address today, if it is yours or you are in one team with the person; else the address somebody typed to make this share. Null otherwise: a share made with an account id does not say whose address it is. The person is emailed at their own address either way.",
             "title": "Grantee User Email"
           },
           "grantee_user_id": {
@@ -5060,7 +5434,7 @@
                 "type": "null"
               }
             ],
-            "description": "The artifact's id, for the comments surface, on a SIGNED-IN mint whose viewer holds the `comment` capability -- and null for everybody else (comments v1 slice 2, Hermes review item 1).\n\nIt exists for the one viewer `GET /v1/artifacts/by-code/{code}` deliberately refuses while the comments API admits them: a signed-in reader whose only way in is the artifact's *anyone-with-the-link-can-comment* row. They hold no share row and no membership, so the by-code route 404s, the app has no artifact object, and without this field the icon their reply email points at would not exist.\n\nWhat it reveals, and to whom: to a signed-in viewer the mint already authorised to READ the page, the artifact's internal id and that they may comment -- both of which the comments surface itself hands them in every response. A viewer without the `comment` capability gets null, so the field can never cause a comments request the API would refuse. Signed-out mints carry null (the gate fetches nothing).",
+            "description": "The artifact's id, for the comments surface, on a SIGNED-IN mint whose viewer holds the `comment` capability -- and null for everybody else (comments v1 slice 2, Hermes review item 1).\n\nIt exists for the one viewer `GET /v1/artifacts/by-code/{code}` deliberately refuses while the comments API admits them: a signed-in reader whose only way in is the artifact's *anyone-with-the-link-can-comment* row. They hold no share row and no membership, so the by-code route 404s, the app has no artifact object, and without this field they would have no comments icon.\n\nWhat it reveals, and to whom: to a signed-in viewer the mint already authorised to READ the page, the artifact's internal id and that they may comment -- both of which the comments surface itself hands them in every response. A viewer without the `comment` capability gets null, so the field can never cause a comments request the API would refuse. Signed-out mints carry null (the gate fetches nothing).",
             "title": "Comment Artifact Id"
           },
           "comment_version_id": {
@@ -5088,9 +5462,21 @@
           },
           "link_comments": {
             "default": false,
-            "description": "Whether this artifact's link lets a SIGNED-IN account comment (comments v1 slice 2): true only on a signed-out mint of an artifact whose general access is *Anyone with the link can comment*. The app shows its 'Sign in to comment' affordance from it and nothing else.\n\nWhat it reveals, and to whom: to somebody who can already read the page through its link, that signing in would let them comment -- which `capabilities.comment` would tell them the moment they did. A signed-in mint always says false, and a refused mint says nothing.",
+            "description": "Whether this artifact's link lets a SIGNED-IN account comment (comments v1 slice 2): true only on a signed-out mint of an artifact whose general access is *Anyone with the link can comment*. The app shows its signed-out 'Comment' button from it and nothing else.\n\nWhat it reveals, and to whom: to somebody who can already read the page through its link, that signing in would let them comment -- which `capabilities.comment` would tell them the moment they did. A signed-in mint always says false, and a refused mint says nothing.",
             "title": "Link Comments",
             "type": "boolean"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The page's name, for the bar and the browser tab, on a mint for somebody whose only way in is the link: signed out, or signed in and refused by `GET /v1/artifacts/by-code/{code}` (t_e771ba7f). The title, else the slug, else `Untitled`: the name its link preview already shows.\n\nNull for a member and for somebody it is shared with by name, who read it off the artifact. A refused mint has no body, so a page behind a password or a required sign-in is not named until the reader is through.",
+            "title": "Title"
           },
           "token": {
             "description": "A short-lived `hv1` viewer token, bound to this artifact and following the live pointer. Carries the viewer when there is a session and `gen` when there is not.",
@@ -5711,6 +6097,76 @@
         "title": "HostnameStage",
         "type": "string"
       },
+      "InviteEmailDelivery": {
+        "additionalProperties": false,
+        "description": "What happened to the email about one invite (t_cde4df31).\n\nAbout OUR side only: nothing here says whether the address has an account,\nor why an address gets no mail from us.",
+        "properties": {
+          "can_resend": {
+            "description": "Whether `POST .../invites/{invite_id}/resend` would make an attempt now.",
+            "title": "Can Resend",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "hourly_limit",
+                  "address_limit",
+                  "failed",
+                  "not_confirmed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the newest attempt is `not_sent`. `hourly_limit`: the team had no emails left to send. Shares and invites share one allowance, counted by the hour; for some teams it is zero, so waiting may not help. `address_limit`: the team tried to email this address about invites 3 times in 24 hours. `failed`: the email couldn't be sent; we don't say why, because some reasons are about the person. `not_confirmed`: we never learned the outcome, so it may have gone out. Null with `not_sent` means no email was ever tried.",
+            "title": "Reason"
+          },
+          "resend_in_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Seconds until it would, 0 when it would now. Null when it never would for you: the invite is no longer live, or you may not send it.",
+            "title": "Resend In Seconds"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When an email about this invite last went out, by any attempt -- set beside `not_sent` when an earlier one was sent and a later one was not.",
+            "title": "Sent At"
+          },
+          "status": {
+            "description": "The newest attempt. `sent` means our email provider accepted it, not that it arrived.",
+            "enum": [
+              "sending",
+              "sent",
+              "not_sent"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "can_resend"
+        ],
+        "title": "InviteEmailDelivery",
+        "type": "object"
+      },
       "InviteLanding": {
         "additionalProperties": false,
         "description": "`GET /v1/invites/{token}`: what the landing page shows before sign-in.\n\nThe SAME shape and the same `valid: false` for every token that does not\nwork, and nothing about whether the bound address has an account.",
@@ -5807,7 +6263,7 @@
       },
       "InviteMemberRequest": {
         "additionalProperties": false,
-        "description": "Invite someone to an owner, by user id or by email.\n\nBy user id when the account is known; by email otherwise, which creates a\npending `owner_invites` row that grants nothing until it is claimed on\nfirst login with that address VERIFIED.\n\nAn email that already belongs to a confirmed account is resolved to that\nuser and added directly \u2014 an invite waiting to be claimed by an account\nthat already exists would be a pointless extra step.",
+        "description": "Invite an address, or add somebody from the team to a workspace of it.\n\nBy email always creates a pending `owner_invites` row, account or not. It\ngrants nothing until it is claimed, on that person's next sign-in with\nthat address VERIFIED.",
         "properties": {
           "email": {
             "anyOf": [
@@ -5848,6 +6304,7 @@
                 "type": "null"
               }
             ],
+            "description": "Somebody who is ALREADY in the team, to add to one of its workspaces. Anybody else's id, and an id that is nobody's, is `INVALID_STATE`: invite them by `email`.",
             "title": "User Id"
           },
           "workspace_ids": {
@@ -6093,10 +6550,63 @@
         "additionalProperties": false,
         "description": "One membership.",
         "properties": {
+          "added_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who added or invited them. Null whenever `added_via` is.",
+            "title": "Added By"
+          },
+          "added_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What `added_by` is called, by the rule of `display_name`.",
+            "title": "Added By Name"
+          },
+          "added_via": {
+            "anyOf": [
+              {
+                "enum": [
+                  "added",
+                  "invited"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How they came in, for whoever may already look it up: `added` by user id (the audit log's readers), `invited` by address (the invite list's readers). Null for everybody else, and when it is not recorded.",
+            "title": "Added Via"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What this person is called, once you may be told: it is you, or they have done something in this team since they joined. Joining is not enough, because an invite is claimed without asking. Null otherwise, and when they have set no name. Never unique: show the address with it.",
+            "title": "Display Name"
           },
           "email": {
             "anyOf": [
@@ -6479,7 +6989,7 @@
       },
       "NotificationSettingsResponse": {
         "additionalProperties": false,
-        "description": "The signed-in person's notification settings (org v2 S4, locked decision 12).\n\nOne setting in v1: share emails. It is a fact about an ADDRESS --\n`email_suppressions` is keyed by address, the same row the unsubscribe\nlink in every share email writes -- so it is read and written for the\ncaller's own CONFIRMED address and for no other.",
+        "description": "The signed-in person's notification settings (org v2 S4, locked decision 12).\n\nOne setting in v1: share emails, which since t_cde4df31 covers team invites\ntoo (the field keeps its name). It is a fact about an ADDRESS --\n`email_suppressions` is keyed by address, the same row the unsubscribe\nlink in every share and invite email writes -- so it is read and written for the\ncaller's own CONFIRMED address and for no other.",
         "properties": {
           "address": {
             "anyOf": [
@@ -6510,7 +7020,7 @@
             "title": "Locked"
           },
           "share_emails": {
-            "description": "Whether pl4m emails this address when somebody shares an artifact or a folder with it. False when the person turned them off (here or through an email's unsubscribe link), or when the address cannot be mailed at all.",
+            "description": "Whether pl4m emails this address when somebody shares an artifact or a folder with it, or invites it to a team. False when the person turned them off (here or through an email's unsubscribe link), or when the address cannot be mailed at all.",
             "title": "Share Emails",
             "type": "boolean"
           }
@@ -6889,6 +7399,17 @@
             "title": "Email",
             "type": "string"
           },
+          "email_delivery": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InviteEmailDelivery"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "t_cde4df31: the email about this invite. Null when its state could not be read, which says nothing about the invite."
+          },
           "expires_at": {
             "format": "date-time",
             "title": "Expires At",
@@ -7091,6 +7612,10 @@
             ],
             "description": "Why the numbers are null, when they are. Never set together with numbers."
           },
+          "who": {
+            "$ref": "#/components/schemas/ViewsWho",
+            "description": "Whose views every number in this answer counts, as asked: `everyone`, `outside` (anybody who is not a member of the workspace, or who was not signed in where they could be recognised) or `members`. `outside` and `members` add up to `everyone`."
+          },
           "window_days": {
             "description": "The window, in UTC days ending today, every number covers.",
             "enum": [
@@ -7104,6 +7629,7 @@
         },
         "required": [
           "window_days",
+          "who",
           "owner_id",
           "folder_id",
           "pages",
@@ -7165,6 +7691,10 @@
             ],
             "description": "Why the numbers are null, when they are. Never set together with numbers."
           },
+          "who": {
+            "$ref": "#/components/schemas/ViewsWho",
+            "description": "Whose views every number in this answer counts, as asked: `everyone`, `outside` (anybody who is not a member of the workspace, or who was not signed in where they could be recognised) or `members`. `outside` and `members` add up to `everyone`."
+          },
           "window_days": {
             "description": "The window, in UTC days ending today, every number covers.",
             "enum": [
@@ -7178,6 +7708,7 @@
         },
         "required": [
           "window_days",
+          "who",
           "owner_id",
           "regions"
         ],
@@ -7452,6 +7983,10 @@
             "description": "Views across this workspace's artifacts in the last 30 days, approximate. Deleted artifacts are excluded, so this is the sum of the per-artifact numbers a member can still read.",
             "title": "Views"
           },
+          "who": {
+            "$ref": "#/components/schemas/ViewsWho",
+            "description": "Whose views every number in this answer counts, as asked: `everyone`, `outside` (anybody who is not a member of the workspace, or who was not signed in where they could be recognised) or `members`. `outside` and `members` add up to `everyone`."
+          },
           "window_days": {
             "description": "The window, in UTC days ending today, every number covers.",
             "enum": [
@@ -7465,6 +8000,7 @@
         },
         "required": [
           "window_days",
+          "who",
           "owner_id",
           "views",
           "analytics"
@@ -7515,6 +8051,43 @@
             "title": "Code",
             "type": "string"
           },
+          "places": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PlaceCount"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`views` split by place, always these three and in this order: `custom`, `site`, `code`. They add up to `views`. A place with no views is 0.",
+            "title": "Places"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreviousViews"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Views in the 7 or 30 days before the window, up to the same time of day, for the same `who`. Null when there is nothing fair to compare with; `previous_unavailable` says why. Every plan."
+          },
+          "previous_unavailable": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreviousUnavailable"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why `previous` is null, when it is: `window_too_long` (90 days have no previous period), `not_enough_history` (part of it is from before every view was counted), `incomplete` (one of the two periods was too big to read whole, so a change could be wrong) or `unavailable` (a read failed; the other numbers still stand unless the answer says otherwise)."
+          },
           "series": {
             "anyOf": [
               {
@@ -7542,7 +8115,7 @@
                 "type": "null"
               }
             ],
-            "description": "`views` by source, as `ArtifactViewsResponse.sources`.",
+            "description": "`views` by source, as `ArtifactViewsResponse.sources`. Replaced by `places` with `who`; kept for the dashboard that reads it today.",
             "title": "Sources"
           },
           "title": {
@@ -7586,11 +8159,41 @@
         "additionalProperties": false,
         "description": "Every page in scope summed (review r1 finding 3): the table footer's\nnumber, covering pages beyond the `pages` cap too.",
         "properties": {
+          "places": {
+            "description": "`views` split by place, always these three and in this order: `custom`, `site`, `code`. They add up to `views`. A place with no views is 0. Each has its daily series where the plan carries it.",
+            "items": {
+              "$ref": "#/components/schemas/PlaceViews"
+            },
+            "title": "Places",
+            "type": "array"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreviousViews"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Views in the 7 or 30 days before the window, up to the same time of day, for the same `who`. Null when there is nothing fair to compare with; `previous_unavailable` says why. Every plan."
+          },
+          "previous_unavailable": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreviousUnavailable"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why `previous` is null, when it is: `window_too_long` (90 days have no previous period), `not_enough_history` (part of it is from before every view was counted), `incomplete` (one of the two periods was too big to read whole, so a change could be wrong) or `unavailable` (a read failed; the other numbers still stand unless the answer says otherwise)."
+          },
           "sources": {
             "additionalProperties": {
               "type": "integer"
             },
-            "description": "`views` by source, keyed as `ArtifactViewsResponse.sources`.",
+            "description": "`views` by source, keyed as `ArtifactViewsResponse.sources`. Replaced by `places` with `who`; kept for the dashboard that reads it today.",
             "title": "Sources",
             "type": "object"
           },
@@ -7603,6 +8206,7 @@
         },
         "required": [
           "views",
+          "places",
           "sources"
         ],
         "title": "PageViewsTotals",
@@ -7809,6 +8413,74 @@
         "title": "PendingMount",
         "type": "object"
       },
+      "PlaceCount": {
+        "additionalProperties": false,
+        "description": "Views at one place: WHERE, whoever it was.",
+        "properties": {
+          "kind": {
+            "description": "`custom` is a custom domain, `site` the pl4m site, `code` the artifact's own page in the app. A member's view counts at the place it happened; use `who` to leave members out or see only them.",
+            "enum": [
+              "custom",
+              "site",
+              "code"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "views": {
+            "minimum": 0.0,
+            "title": "Views",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "views"
+        ],
+        "title": "PlaceCount",
+        "type": "object"
+      },
+      "PlaceViews": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "description": "`custom` is a custom domain, `site` the pl4m site, `code` the artifact's own page in the app. A member's view counts at the place it happened; use `who` to leave members out or see only them.",
+            "enum": [
+              "custom",
+              "site",
+              "code"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DayViews"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One entry per UTC day of the window, oldest first, zero-filled. Requires `analytics.detail` on the workspace; null otherwise.",
+            "title": "Series"
+          },
+          "views": {
+            "minimum": 0.0,
+            "title": "Views",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "views"
+        ],
+        "title": "PlaceViews",
+        "type": "object"
+      },
       "PlanMountRequest": {
         "additionalProperties": false,
         "description": "`MountRouteRequest`, but nothing is written.\n\n`path` is a plain string here, not `SitePathPrefix`: a path the real\nmount would refuse is something a plan should REPORT (a reserved or\nmalformed path is one of its conflicts), not a 422 before it runs.",
@@ -7885,6 +8557,34 @@
           "path"
         ],
         "title": "PlanMoveRequest",
+        "type": "object"
+      },
+      "PreviousUnavailable": {
+        "description": "Why there is no previous period to compare with. Stable strings.",
+        "enum": [
+          "window_too_long",
+          "not_enough_history",
+          "incomplete",
+          "unavailable"
+        ],
+        "title": "PreviousUnavailable",
+        "type": "string"
+      },
+      "PreviousViews": {
+        "additionalProperties": false,
+        "description": "The period of the same length just before the window.",
+        "properties": {
+          "views": {
+            "description": "Views in that period, for the same `who`. It ends at this time of day, so a part day today is compared with an equal part day.",
+            "minimum": 0.0,
+            "title": "Views",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "views"
+        ],
+        "title": "PreviousViews",
         "type": "object"
       },
       "PrivateDraftsUsage": {
@@ -9606,6 +10306,29 @@
             "title": "Artifact Id",
             "type": "string"
           },
+          "owner_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OwnerKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`org` for a team or workspace, `user` for a personal account. Null for somebody who reaches the item only through a share, as an editor of it: that is everybody outside, and a teammate on somebody's shared draft."
+          },
+          "owner_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name of the team, workspace or person this belongs to, never of whoever published it. Null when there is no name to show.",
+            "title": "Owner Name"
+          },
           "page": {
             "$ref": "#/components/schemas/Page"
           },
@@ -9664,6 +10387,18 @@
             ],
             "title": "Created By"
           },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the person in `created_by` is called, by the rule of `grantee_name`. A share made with an API key or a connected app is its holder's.",
+            "title": "Created By Name"
+          },
           "expires_at": {
             "anyOf": [
               {
@@ -9689,6 +10424,18 @@
             "description": "Set only while this is a PENDING invite. It grants nothing yet.",
             "title": "Grantee Email"
           },
+          "grantee_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the person named by `grantee_user_id` is called, only when you may be told: it is you, or you are in the same team and they have done something there since they joined. Null otherwise, and when they have set no name. Never unique, never verified: show the address with it.",
+            "title": "Grantee Name"
+          },
           "grantee_owner_id": {
             "anyOf": [
               {
@@ -9702,6 +10449,18 @@
             "description": "Every member of this owner can read.",
             "title": "Grantee Owner Id"
           },
+          "grantee_owner_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name of the team or workspace in `grantee_owner_id`, only when you are a member of it. Null otherwise.",
+            "title": "Grantee Owner Name"
+          },
           "grantee_user_email": {
             "anyOf": [
               {
@@ -9711,7 +10470,7 @@
                 "type": "null"
               }
             ],
-            "description": "Display only: the address of the account named by `grantee_user_id`.",
+            "description": "Display only: an address of the account in `grantee_user_id`, when you may be shown one. Its address today, if it is yours or you are in one team with the person; else the address somebody typed to make this share. Null otherwise: a share made with an account id does not say whose address it is. The person is emailed at their own address either way.",
             "title": "Grantee User Email"
           },
           "grantee_user_id": {
@@ -12259,7 +13018,15 @@
                 "type": "null"
               }
             ],
-            "description": "Null is a page-level comment (or artifact-level when `path` is null too)."
+            "description": "Null is a page-level comment (or artifact-level when `path` is null too). The FIRST of `anchors` when the comment is about several elements."
+          },
+          "anchors": {
+            "description": "Everything the thread is pinned to, in the order it was picked: up to 10 elements, or the one text or element in `anchor`. Empty for a page-level comment.",
+            "items": {
+              "$ref": "#/components/schemas/CommentAnchor"
+            },
+            "title": "Anchors",
+            "type": "array"
           },
           "artifact_id": {
             "format": "uuid",
@@ -12401,6 +13168,11 @@
             ],
             "description": "That version's number, for 'on v3'. Null if it was pruned.",
             "title": "Version Seq"
+          },
+          "via_agent": {
+            "description": "Whether the text was written through an agent's credential (an API key or an MCP connection) rather than the person's own sign-in. Set by the server, never by a request. `author` is still the person, who stays responsible for it. False means not recorded as an agent's, which includes every comment from before this was recorded.",
+            "title": "Via Agent",
+            "type": "boolean"
           }
         },
         "required": [
@@ -12408,11 +13180,13 @@
           "artifact_id",
           "parent_id",
           "author",
+          "via_agent",
           "body",
           "created_at",
           "edited_at",
           "path",
           "anchor",
+          "anchors",
           "version_id",
           "version_seq",
           "on_live_version",
@@ -12441,7 +13215,7 @@
             "title": "Max Artifacts"
           },
           "max_bandwidth_bytes_per_month": {
-            "description": "Bytes served per calendar month (U7). Free: 10 GiB. Standard: 50 GiB. Pro: 500 GiB. Team: 1 TiB. Binary units. Measured and reported, never enforced: nothing is refused against this number.",
+            "description": "Bytes served per calendar month (U7). Free: 10 GiB. Standard: 100 GiB. Pro: 1 TiB. Team: 1 TiB. Binary units. Measured and reported, never enforced: nothing is refused against this number.",
             "minimum": 0.0,
             "title": "Max Bandwidth Bytes Per Month",
             "type": "integer"
@@ -12700,7 +13474,7 @@
             "type": "integer"
           },
           "links_removed": {
-            "description": "'Anyone with the link' settings the destination does not allow.",
+            "description": "'Anyone with the link' settings the move removes: the destination does not allow them, or the link is not working where the page is now (switched off there, not on its plan, expired, or out of views). A move never turns a link back on. Each is counted once.",
             "minimum": 0.0,
             "title": "Links Removed",
             "type": "integer"
@@ -12891,7 +13665,7 @@
       },
       "UnsubscribeResponse": {
         "additionalProperties": false,
-        "description": "What the unsubscribe endpoint confirms.\n\n**The address is NOT echoed back** (REVIEW FINDING, LOW, #61). The first\nversion returned it, on the argument that a page cannot otherwise say\nwhich address it has just stopped mailing -- which contradicted the one\nrule `routes/notifications.py` had already written down two paragraphs\nearlier: *\"there is deliberately no GET that decodes the token\"*, because\nthat would be a URL somebody could replay to read an address out of a\nforwarded message. A POST that answers with the address is the same\nreadback with one more character typed, and a link scanner's automatic\n`List-Unsubscribe` POST reaches it without anybody clicking anything.\n\nSo the response carries only `scope` and `already`. The dashboard page\nsays \"pl4m will not send share notifications to this address\" without\nnaming it, which is a confirmation the person reading their own email can\ncheck perfectly well -- they know which address it arrived at.",
+        "description": "What the unsubscribe endpoint confirms.\n\n**The address is NOT echoed back** (REVIEW FINDING, LOW, #61). The first\nversion returned it, on the argument that a page cannot otherwise say\nwhich address it has just stopped mailing -- which contradicted the one\nrule `routes/notifications.py` had already written down two paragraphs\nearlier: *\"there is deliberately no GET that decodes the token\"*, because\nthat would be a URL somebody could replay to read an address out of a\nforwarded message. A POST that answers with the address is the same\nreadback with one more character typed, and a link scanner's automatic\n`List-Unsubscribe` POST reaches it without anybody clicking anything.\n\nSo the response carries only `scope` and `already`. The dashboard page\nsays \"pl4m will not send emails about shares and team invites to this address\" without\nnaming it, which is a confirmation the person reading their own email can\ncheck perfectly well -- they know which address it arrived at.",
         "properties": {
           "already": {
             "description": "True if this address was already suppressed. The answer is 200 either way: somebody who clicks the link twice has not made a mistake, and an error would read as though it had not worked.",
@@ -12899,7 +13673,7 @@
             "type": "boolean"
           },
           "scope": {
-            "description": "What was stopped: `share_notify` (share notifications), `usage_alerts` (the 80% / 100% usage emails, U6) or `comment_notify` (comment-reply emails) -- the only scopes an unsubscribe link can carry, so a sign-in email is never affected.",
+            "description": "What was stopped: `share_notify` (share and team-invite emails), `usage_alerts` (the 80% / 100% usage emails, U6) or `comment_notify` (comment-reply emails) -- the only scopes an unsubscribe link can carry, so a sign-in email is never affected.",
             "title": "Scope",
             "type": "string"
           }
@@ -13182,7 +13956,7 @@
       },
       "UpdateNotificationSettingsRequest": {
         "additionalProperties": false,
-        "description": "Turn share emails on or off for your own confirmed address.",
+        "description": "Turn share and team-invite emails on or off for your own confirmed address.",
         "properties": {
           "share_emails": {
             "title": "Share Emails",
@@ -14036,6 +14810,16 @@
         "title": "ViewsUnavailable",
         "type": "string"
       },
+      "ViewsWho": {
+        "description": "Whose views a number counts.\n\nAn enum at every boundary for `ViewWindow`'s reason: today the filter runs\nin Python, after the fetch, and a later query that puts it in SQL must not\nbe handed a string from a request.",
+        "enum": [
+          "everyone",
+          "outside",
+          "members"
+        ],
+        "title": "ViewsWho",
+        "type": "string"
+      },
       "Visibility": {
         "description": "Who in the workspace reads an item as a member.",
         "enum": [
@@ -14343,7 +15127,7 @@
   },
   "info": {
     "contact": {
-      "email": "info@atitan.tech",
+      "email": "info@pl4m.site",
       "name": "aTitan Inc.",
       "url": "https://github.com/atitan-Inc/pl4m-app"
     },
@@ -16040,7 +16824,7 @@
         ]
       },
       "post": {
-        "description": "A new thread root: artifact-level, page-level, or anchored.\n\n`version_id` defaults to the live version and must be a READY version of\nthis artifact -- it records what the commenter was looking at, and the\nserver refuses a claim it cannot check.",
+        "description": "A new thread root: artifact-level, page-level, or anchored to one\nselection of text (`anchor`) or to 1 to 10 elements (`anchors`).\n\n`version_id` defaults to the live version and must be a READY version of\nthis artifact -- it records what the commenter was looking at, and the\nserver refuses a claim it cannot check.",
         "operationId": "create_comment_v1_artifacts__artifact_id__comments_post",
         "parameters": [
           {
@@ -17858,7 +18642,7 @@
     },
     "/v1/artifacts/{artifact_id}/shares/{share_id}": {
       "delete": {
-        "description": "Deletes the row, for every target kind including a pending invite. The audit log keeps the trail of the grant and its removal, and deleting is what frees the partial unique index so the same person can be re-invited.",
+        "description": "Deletes the row, for a person, an owner or a pending invite. The audit log keeps the trail of the grant and its removal, and deleting is what frees the partial unique index so the same person can be re-invited.\n\nThe \"Anyone with the link\" row in the list is not deleted here: its id is `NOT_FOUND`. `PUT /v1/artifacts/{artifact_id}/general-access` with `{\"access\": \"restricted\"}` turns the link off.",
         "operationId": "delete_share_v1_artifacts__artifact_id__shares__share_id__delete",
         "parameters": [
           {
@@ -18006,7 +18790,7 @@
         ]
       },
       "patch": {
-        "description": "The ROLE and nothing else. A grant's target is immutable: changing who a share names is revoking one and creating another, and doing it in place would leave the audit log saying somebody was given access they never had.\n\nReading is common to all three roles, so this never changes whether the person can open the artifact -- only what the app offers them.",
+        "description": "The ROLE and nothing else. A grant's target is immutable: changing who a share names is revoking one and creating another, and doing it in place would leave the audit log saying somebody was given access they never had.\n\nReading is common to all three roles, so this never changes whether the person can open the artifact -- only what the app offers them.\n\nThe \"Anyone with the link\" row in the list is not changed here: its id is `NOT_FOUND`. `PUT /v1/artifacts/{artifact_id}/general-access` changes what the link allows.",
         "operationId": "update_share_v1_artifacts__artifact_id__shares__share_id__patch",
         "parameters": [
           {
@@ -19362,7 +20146,7 @@
     },
     "/v1/artifacts/{artifact_id}/views": {
       "get": {
-        "description": "Views over the window (7, 30 or 90 days; 30 is the default), approximate, from the serve Worker's per-artifact analytics -- the same dataset the breakdown routes read, so the numbers add up. **Every plan gets the total and the source split.** The panel's breakdowns ride along where the OWNING workspace's plan carries them (`analytics` says which, read per request): `series` and `referrers` need `analytics.detail`, `regions` needs `analytics.regions`; a missing entitlement makes that field null rather than refusing the request, so the total survives every downgrade.\n\n**Members only**: a share grantee gets `NOT_FOUND`, as for the version list. When the analytics source cannot answer, every number is null and `unavailable` says why; this route never fails because of it.",
+        "description": "Views over the window (7, 30 or 90 days; 30 is the default), approximate, from the serve Worker's per-artifact analytics -- the same dataset the breakdown routes read, so the numbers add up. **Every plan gets the total, the split by place and the change since the period before.** The panel's breakdowns ride along where the OWNING workspace's plan carries them (`analytics` says which, read per request): `series` and `referrers` need `analytics.detail`, `regions` needs `analytics.regions`; a missing entitlement makes that field null rather than refusing the request, so the total survives every downgrade.\n\n**Members only**: a share grantee gets `NOT_FOUND`, as for the version list. When the analytics source cannot answer, every number is null and `unavailable` says why; this route never fails because of it.",
         "operationId": "get_artifact_views_v1_artifacts__artifact_id__views_get",
         "parameters": [
           {
@@ -19384,6 +20168,17 @@
               "$ref": "#/components/schemas/ViewWindow",
               "default": 30,
               "description": "The window, in UTC days ending today: 7, 30 or 90."
+            }
+          },
+          {
+            "description": "Whose views to count, in every number of the answer: `everyone`, `outside` (not a member of the workspace) or `members`. A public site cannot tell a signed-out member from anybody else, so those views are `outside`.",
+            "in": "query",
+            "name": "who",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ViewsWho",
+              "default": "everyone",
+              "description": "Whose views to count, in every number of the answer: `everyone`, `outside` (not a member of the workspace) or `members`. A public site cannot tell a signed-out member from anybody else, so those views are `outside`."
             }
           },
           {
@@ -19511,6 +20306,178 @@
         ]
       }
     },
+    "/v1/artifacts/{artifact_id}/views.csv": {
+      "get": {
+        "description": "One row per UTC day of the window, oldest first, days with no views included: `Day, Custom domain, Site, Direct link, All places`. The numbers are `GET /v1/artifacts/{id}/views`' own for the same `days` and `who`. UTF-8 with a byte-order mark.\n\nRequires `analytics.detail` (Pro, Team); `QUOTA_EXCEEDED` otherwise. When the numbers cannot be read the answer is a 503 and no file.",
+        "operationId": "export_artifact_views_v1_artifacts__artifact_id__views_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "artifact_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Artifact Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The window, in UTC days ending today: 7, 30 or 90.",
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ViewWindow",
+              "default": 30,
+              "description": "The window, in UTC days ending today: 7, 30 or 90."
+            }
+          },
+          {
+            "description": "Whose views to count, in every number of the answer: `everyone`, `outside` (not a member of the workspace) or `members`. A public site cannot tell a signed-out member from anybody else, so those views are `outside`.",
+            "in": "query",
+            "name": "who",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ViewsWho",
+              "default": "everyone",
+              "description": "Whose views to count, in every number of the answer: `everyone`, `outside` (not a member of the workspace) or `members`. A public site cannot tell a signed-out member from anybody else, so those views are `outside`."
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The file."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The numbers cannot be read; there is no file."
+          }
+        },
+        "summary": "This artifact's daily views as a CSV file",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
     "/v1/artifacts/{artifact_id}/views/referrers": {
       "get": {
         "description": "Top referring hosts over the 7-, 30- or 90-day window, approximate. Requires `analytics.detail` (Pro, Team); a Standard workspace gets `QUOTA_EXCEEDED` here and regions at `/views/regions`.\n\n**A referrer is client-supplied.** On a site it is the visitor's `Referer`; on an artifact opened in the app it is the host the app saw in `document.referrer`, signed into the frame token. Either way it is a claim a browser made -- anybody can put a hostname in this list, as anybody can send any `Referer` to any website -- bounded to a bare hostname, with pl4m's own hosts collapsed to `pl4m`.",
@@ -19535,6 +20502,17 @@
               "$ref": "#/components/schemas/ViewWindow",
               "default": 30,
               "description": "The window, in UTC days ending today: 7, 30 or 90."
+            }
+          },
+          {
+            "description": "Whose views to count, in every number of the answer: `everyone`, `outside` (not a member of the workspace) or `members`. A public site cannot tell a signed-out member from anybody else, so those views are `outside`.",
+            "in": "query",
+            "name": "who",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ViewsWho",
+              "default": "everyone",
+              "description": "Whose views to count, in every number of the answer: `everyone`, `outside` (not a member of the workspace) or `members`. A public site cannot tell a signed-out member from anybody else, so those views are `outside`."
             }
           },
           {
@@ -19689,6 +20667,17 @@
             }
           },
           {
+            "description": "Whose views to count, in every number of the answer: `everyone`, `outside` (not a member of the workspace) or `members`. A public site cannot tell a signed-out member from anybody else, so those views are `outside`.",
+            "in": "query",
+            "name": "who",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ViewsWho",
+              "default": "everyone",
+              "description": "Whose views to count, in every number of the answer: `everyone`, `outside` (not a member of the workspace) or `members`. A public site cannot tell a signed-out member from anybody else, so those views are `outside`."
+            }
+          },
+          {
             "in": "header",
             "name": "authorization",
             "required": false,
@@ -19837,6 +20826,17 @@
               "$ref": "#/components/schemas/ViewWindow",
               "default": 30,
               "description": "The window, in UTC days ending today: 7, 30 or 90."
+            }
+          },
+          {
+            "description": "Whose views to count, in every number of the answer: `everyone`, `outside` (not a member of the workspace) or `members`. A public site cannot tell a signed-out member from anybody else, so those views are `outside`.",
+            "in": "query",
+            "name": "who",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ViewsWho",
+              "default": "everyone",
+              "description": "Whose views to count, in every number of the answer: `everyone`, `outside` (not a member of the workspace) or `members`. A public site cannot tell a signed-out member from anybody else, so those views are `outside`."
             }
           },
           {
@@ -21435,6 +22435,268 @@
         ]
       }
     },
+    "/v1/cli-login/decision": {
+      "post": {
+        "description": "What `/cli-login` sends when the signed-in person presses Allow or Cancel. Sessions only.\n\nAllow stores a one-use code: 60 seconds, bound to the PKCE challenge, the person, the workspace and this session. The key it is swapped for ends 90 days later and holds `artifacts:read`, `artifacts:write` and `shares:write`; no request chooses that. A link can be allowed once: a second time is `CONFLICT`.\n\n`mode: loopback` answers with a form for `http://127.0.0.1:<port>/`, on a cancel too (`error=access_denied`). `mode: paste` answers with the code to show.",
+        "operationId": "decide_v1_cli_login_decision_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CliLoginDecisionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CliLoginDecisionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Allow or cancel a program's sign-in",
+        "tags": [
+          "cli-login"
+        ]
+      }
+    },
+    "/v1/cli-login/token": {
+      "post": {
+        "description": "The program's half of `pl4m login`. No credential: the code and the PKCE verifier are it. A code that is unknown, used, late or presented with the wrong verifier is one refusal, and a wrong verifier uses the code up.\n\nThe approval is not trusted from a minute ago: the session, the membership and its role, the workspace and any suspension are checked again here.",
+        "operationId": "swap_v1_cli_login_token_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CliLoginTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CliLoginTokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Swap a sign-in code for an API key",
+        "tags": [
+          "cli-login"
+        ]
+      }
+    },
     "/v1/comments/{comment_id}": {
       "delete": {
         "description": "Authors delete their own; `comment_moderate` (the owning account's admins) deletes any. A root takes its replies with it. HARD delete: the audit row keeps who and when, never the body.",
@@ -22155,7 +23417,7 @@
     },
     "/v1/config": {
       "get": {
-        "description": "`private_drafts`: whether team members may create drafts (`PL4M_PRIVATE_DRAFTS`). While false, asking for one is `PRIVATE_DRAFTS_DISABLED`; drafts that already exist stay private to their creator whatever it says. `settings_v2`: whether the dashboard shows the Account / Team / Workspace settings (`PL4M_SETTINGS_V2`, org v2 S4); it also decides which settings URLs this service writes into emails and payment return URLs.",
+        "description": "`private_drafts`: whether team members may create drafts (`PL4M_PRIVATE_DRAFTS`). While false, asking for one is `PRIVATE_DRAFTS_DISABLED`; drafts that already exist stay private to their creator whatever it says. `settings_v2`: whether the dashboard shows the Account / Team / Workspace settings (`PL4M_SETTINGS_V2`, org v2 S4); it also decides which settings URLs this service writes into emails and payment return URLs. `cli_login_url`: the page `pl4m login` opens.",
         "operationId": "get_config_v1_config_get",
         "responses": {
           "200": {
@@ -25285,7 +26547,7 @@
     },
     "/v1/me/notifications": {
       "get": {
-        "description": "`share_emails`: whether pl4m emails your confirmed address when somebody shares an artifact or a folder with it. `locked` says why it cannot be changed here: `undeliverable` (the address bounced or reported pl4m mail as spam) or `no_verified_address`. Comment-reply and usage emails have their own unsubscribe links and are not affected.\n\n**Sessions only**: an API token or connector is `FORBIDDEN`.",
+        "description": "`share_emails`: whether pl4m emails your confirmed address when somebody shares an artifact or a folder with it, or invites it to a team. `locked` says why it cannot be changed here: `undeliverable` (the address bounced or reported pl4m mail as spam) or `no_verified_address`. Usage emails have their own unsubscribe link and are not affected.\n\n**Sessions only**: an API token or connector is `FORBIDDEN`.",
         "operationId": "get_notifications_v1_me_notifications_get",
         "parameters": [
           {
@@ -25545,7 +26807,7 @@
             "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
           }
         },
-        "summary": "Turn share emails on or off",
+        "summary": "Turn share and team-invite emails on or off",
         "tags": [
           "owners"
         ]
@@ -25665,7 +26927,7 @@
     },
     "/v1/notifications/unsubscribe": {
       "post": {
-        "description": "Takes the signed token from a share email's footer, in `t`. Works with no credential, because the person reading the email may have no account.\n\n**POST and never GET**: link scanners fetch every URL in a message, and a suppression cannot be undone here (only the signed-in account holder can turn share emails back on, in `PUT /v1/me/notifications`). The same URL is RFC 8058's `List-Unsubscribe` one-click target, so a mail client's automatic POST and a person pressing a button on `app.pl4m.com/unsubscribe` are the same call.\n\nScoped to the ONE kind of message the token names: `share_notify` (share notifications), `usage_alerts` (the 80% / 100% usage emails, U6) or `comment_notify` (comment-reply emails, comments v1 slice 2). Sign-in email is never affected.",
+        "description": "Takes the signed token from an email's footer, in `t`. Works with no credential, because the person reading the email may have no account.\n\n**POST and never GET**: link scanners fetch every URL in a message, and a suppression cannot be undone here (only the signed-in account holder can turn those emails back on, in `PUT /v1/me/notifications`). The same URL is RFC 8058's `List-Unsubscribe` one-click target, so a mail client's automatic POST and a person pressing a button on `app.pl4m.com/unsubscribe` are the same call.\n\nScoped to the ONE kind of message the token names: `share_notify` (share and team-invite emails), `usage_alerts` (the 80% / 100% usage emails, U6) or `comment_notify` (comment-reply emails, comments v1 slice 2). Sign-in email is never affected.",
         "operationId": "unsubscribe_v1_notifications_unsubscribe_post",
         "parameters": [
           {
@@ -28689,6 +29951,156 @@
         ]
       }
     },
+    "/v1/owners/{owner_id}/invites/{invite_id}/resend": {
+      "post": {
+        "description": "Sends the invite's email again, or for the first time if none went. Needs what making the same invite needs. The invite itself does not change: not its role, and not when it expires.\n\n**The answer is 200 whether or not an email went**, and `email_delivery` says which. A second call within 60 seconds of the last attempt sends nothing and answers with the state as it is. An invite that is not there, is another team's, or was revoked, accepted or expired is `NOT_FOUND`.",
+        "operationId": "resend_invite_v1_owners__owner_id__invites__invite_id__resend_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "owner_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Owner Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "invite_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Invite Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerInviteResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Email a pending invite again",
+        "tags": [
+          "owners"
+        ]
+      }
+    },
     "/v1/owners/{owner_id}/members": {
       "get": {
         "operationId": "list_members_v1_owners__owner_id__members_get",
@@ -28828,7 +30240,7 @@
         ]
       },
       "post": {
-        "description": "Add a member by user id, or invite an address.\n\n**By email always creates an invite**, whether or not the address has an\naccount, and the response is the same shape either way. That is\ndeliberate: a response that differed would let anyone who can create an\norg test which addresses have pl4m accounts, and adding somebody to an\norg without their agreement is not a neutral act -- the org's members\ncan then see their address, and a `member` can publish under the org's\nname.\n\nBy user id adds directly. The caller already knows who that is, so there\nis nothing to enumerate.",
+        "description": "Invite an address to a team, or add somebody from the team to a workspace.\n\n**By email always creates an invite**, whether or not the address has an\naccount, and the response is the same shape either way. That is\ndeliberate: a response that differed would let anyone who can create an\norg test which addresses have pl4m accounts, and adding somebody to an\norg without their agreement is not a neutral act -- the org's members\ncan then see their address, and a `member` can publish under the org's\nname.\n\n**By user id adds directly, and only somebody who is already in the\nteam**: to one of its workspaces. An account id is not consent and not a\nsecret (every comment carries its author's), and a member's address is\nshown to the whole team, so an id that is on no roster here is refused:\n`INVALID_STATE`, the same for an account and for an id that is nobody's.\nInvite those people by email.",
         "operationId": "invite_member_v1_owners__owner_id__members_post",
         "parameters": [
           {
@@ -29920,6 +31332,17 @@
             }
           },
           {
+            "description": "Whose views to count, in every number of the answer: `everyone`, `outside` (not a member of the workspace) or `members`. A public site cannot tell a signed-out member from anybody else, so those views are `outside`.",
+            "in": "query",
+            "name": "who",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ViewsWho",
+              "default": "everyone",
+              "description": "Whose views to count, in every number of the answer: `everyone`, `outside` (not a member of the workspace) or `members`. A public site cannot tell a signed-out member from anybody else, so those views are `outside`."
+            }
+          },
+          {
             "in": "header",
             "name": "authorization",
             "required": false,
@@ -30044,9 +31467,204 @@
         ]
       }
     },
+    "/v1/owners/{owner_id}/views.csv": {
+      "get": {
+        "description": "One row per live page in scope, most viewed first: `Page, Link, Custom domain, Site, Direct link, All places, Previous period`. **Every page**, where `/views/pages` lists the first 200; the numbers are its own for the same `days`, `who` and `folder_id`. `Previous period` is empty when there is nothing fair to compare with. UTF-8 with a byte-order mark.\n\nWhen there were too many views to read at once, the last row says that some are missing. Requires `analytics.detail` (Pro, Team); `QUOTA_EXCEEDED` otherwise. When the numbers cannot be read the answer is a 503 and no file.",
+        "operationId": "export_owner_views_v1_owners__owner_id__views_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "owner_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Owner Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The window, in UTC days ending today: 7, 30 or 90.",
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ViewWindow",
+              "default": 30,
+              "description": "The window, in UTC days ending today: 7, 30 or 90."
+            }
+          },
+          {
+            "description": "One folder of this owner (direct children), `root` for the pages in no folder, or omitted for every page in the workspace.",
+            "in": "query",
+            "name": "folder_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "const": "root",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "One folder of this owner (direct children), `root` for the pages in no folder, or omitted for every page in the workspace.",
+              "title": "Folder Id"
+            }
+          },
+          {
+            "description": "Whose views to count, in every number of the answer: `everyone`, `outside` (not a member of the workspace) or `members`. A public site cannot tell a signed-out member from anybody else, so those views are `outside`.",
+            "in": "query",
+            "name": "who",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ViewsWho",
+              "default": "everyone",
+              "description": "Whose views to count, in every number of the answer: `everyone`, `outside` (not a member of the workspace) or `members`. A public site cannot tell a signed-out member from anybody else, so those views are `outside`."
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The file."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "The numbers cannot be read; there is no file."
+          }
+        },
+        "summary": "Per-page views for a folder, or the whole workspace, as a CSV file",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
     "/v1/owners/{owner_id}/views/pages": {
       "get": {
-        "description": "One row per live page in scope -- a folder's direct children (`folder_id`), the unfiled pages (`folder_id=root`), or every page in the workspace (omitted) -- each with its total, source split and, where the plan carries `analytics.detail`, a zero-filled daily series for the sparkline. Pages with no views are listed too: the table shows the folder, not the hits.\n\n**One query each way**: one Postgres read lists the pages and one analytics read answers every number, however many pages there are. Readable by any member, same as the workspace total; a non-member gets `NOT_FOUND`.",
+        "description": "One row per live page in scope -- a folder's direct children (`folder_id`), the unfiled pages (`folder_id=root`), or every page in the workspace (omitted) -- each with its total, source split and, where the plan carries `analytics.detail`, a zero-filled daily series for the sparkline. Pages with no views are listed too: the table shows the folder, not the hits.\n\n**`totals` covers every page in scope**, with a daily series per place where the plan carries `analytics.detail`: with no `folder_id` it is the whole workspace's overview.\n\nOne Postgres read lists the pages and one analytics read answers every number of the window, however many pages there are; a second, smaller one answers `previous`, for 7 and 30 days only, and its failure leaves the rest standing. Readable by any member, same as the workspace total; anybody else is refused.",
         "operationId": "get_owner_pages_views_v1_owners__owner_id__views_pages_get",
         "parameters": [
           {
@@ -30091,6 +31709,17 @@
               ],
               "description": "One folder of this owner (direct children), `root` for the pages in no folder, or omitted for every page in the workspace.",
               "title": "Folder Id"
+            }
+          },
+          {
+            "description": "Whose views to count, in every number of the answer: `everyone`, `outside` (not a member of the workspace) or `members`. A public site cannot tell a signed-out member from anybody else, so those views are `outside`.",
+            "in": "query",
+            "name": "who",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ViewsWho",
+              "default": "everyone",
+              "description": "Whose views to count, in every number of the answer: `everyone`, `outside` (not a member of the workspace) or `members`. A public site cannot tell a signed-out member from anybody else, so those views are `outside`."
             }
           },
           {
@@ -30242,6 +31871,17 @@
               "$ref": "#/components/schemas/ViewWindow",
               "default": 30,
               "description": "The window, in UTC days ending today: 7, 30 or 90."
+            }
+          },
+          {
+            "description": "Whose views to count, in every number of the answer: `everyone`, `outside` (not a member of the workspace) or `members`. A public site cannot tell a signed-out member from anybody else, so those views are `outside`.",
+            "in": "query",
+            "name": "who",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ViewsWho",
+              "default": "everyone",
+              "description": "Whose views to count, in every number of the answer: `everyone`, `outside` (not a member of the workspace) or `members`. A public site cannot tell a signed-out member from anybody else, so those views are `outside`."
             }
           },
           {

@@ -8,10 +8,10 @@ regenerated itself from a moving contract would change without a commit.
 | | |
 |---|---|
 | Source file | `contracts/openapi.json` (private repo) |
-| Source commit | `79e8c5526424c083df45f54fe33a880475f24e5b` (`pl4m-app` tag `v1.2.2`, tagged 2026-12-29) |
-| Commit that last changed the contract | `0f01aed701118c47d402e5142f291c894a0129b0`, 2026-12-29 (#303) |
-| Snapshot `sha256` | `b364be4e41fbea2fe59b38782f04eda989277bf79893809db1002c8886a3d3f4` |
-| Taken | 2026-12-29, from the `v1.2.2` tag |
+| Source commit | `41d964e65964d8be36880c265d57de8d3143174a` (`pl4m-app` tag `v1.2.3`, tagged 2026-12-30) |
+| Commit that last changed the contract | `aa10059debf09dea38a1d8e99683cf914bd8a2d7`, 2026-12-30 (#333) |
+| Snapshot `sha256` | `566a5276dd4b9359800fde59006d8123782dcfbd0b949cb32053621fe3f7d1a3` |
+| Taken | 2026-12-30, from the `v1.2.3` tag |
 | OpenAPI version | 3.1.0 |
 
 This snapshot is byte-identical to the source file. The hand edits the

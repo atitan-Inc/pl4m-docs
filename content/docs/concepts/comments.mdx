@@ -1,11 +1,11 @@
 ---
 title: Comments
-description: Comment on a page, on a piece of text or on one element. Reply, resolve, and who can do what.
+description: Comment on a page, on a piece of text or on one or several elements. Reply, resolve, and who can do what.
 ---
 
 People you give comment access to can leave comments on a page. A comment can be
-about the whole page, a piece of text, or one element such as a button or a
-chart.
+about the whole page, a piece of text, or one or several elements (up to 10)
+such as a button or a chart.
 
 Comments show only when you open the page in Platform (pl4m.com), at `app.pl4m.com/a/<code>`.
 **They never show on your [site](/concepts/sites) or custom domain.**
@@ -17,8 +17,12 @@ Comments show only when you open the page in Platform (pl4m.com), at `app.pl4m.c
 2. Choose what the comment is about:
    - **Some text:** select it in the page, then choose the **Comment** button
      that appears beside it.
-   - **One element:** choose **Pick element** above the page, then click the
-     element.
+   - **One element, or several:** choose **Pick element** above the page, then
+     click the element. To add more, hold Shift and click each one (shift+click
+     on one that is picked removes it), or choose **Add another**, click or tap
+     each one, then choose **Done**. Shift+click needs a version published since
+     1.2.3. On older ones, use **Add another**. One comment can cover up to 10
+     elements.
    - **The whole page:** choose **Comment on the whole page** in the panel.
 3. Write it and choose **Comment**.
 
@@ -34,6 +38,7 @@ turn them on.
 
 - **Reply** under any open thread. A resolved thread has no reply box in the
   dashboard: reopen it first. A reply from an agent or the API opens it again.
+- **Replies do not send an email.** Open the page to see them.
 - **Resolve** a thread when it is done. Resolved threads are hidden until you
   turn on **Show resolved**. You can reopen one.
 - **Edit** or **delete** your own comments. A workspace's owners and admins can
@@ -72,19 +77,18 @@ In the page's **Share** dialog:
   the link** and then **Can comment**. This is on every plan, but [off by default
   on a team](/concepts/sharing-and-links#on-a-team).
 
-## Emails
-
-You get an email when someone replies in a thread you are part of, or replies on
-a page you made. There is no email for a new thread. Several quick replies in
-one thread send one email, not one each. Each email has an unsubscribe link.
-
-While a page's link has a [password](/concepts/sharing-and-links#ask-for-a-password-or-for-sign-in),
-people whose only way in is the link get no reply emails. They still see replies
-when they open the page.
-
 ## From an agent or a script
 
 Your agent can read and answer comments: ask it to "list the open comments on
 that page". The [MCP tools](/connect#comments) are `list_comments`,
 `create_comment`, `reply_comment`, `resolve_comment` and `reopen_comment`. The
 [API](/api/comments) has the same actions, plus edit and delete.
+
+A comment sent through a connected app, an API key or the CLI shows as, for
+example, **Maya's agent**: the person's display name, then "'s agent". It shows
+that way in the comments panel. The person is still its author: they can edit or
+delete it, and their role decides what it may do. Comments from before 1.2.3
+keep the person's name, and so does anything written by hand in the dashboard.
+
+Editing a comment through the API marks it as the agent's, even if you first
+wrote it by hand. Editing it by hand later does not take that off.
