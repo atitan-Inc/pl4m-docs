@@ -1396,6 +1396,8 @@
           "member.add",
           "member.remove",
           "member.leave",
+          "member.deactivate",
+          "member.reactivate",
           "member.role_change",
           "member.invite",
           "member.invite.revoke",
@@ -1468,7 +1470,17 @@
         "description": "One audit row.",
         "properties": {
           "action": {
-            "$ref": "#/components/schemas/AuditAction"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuditAction"
+              },
+              {
+                "const": "unknown",
+                "type": "string"
+              }
+            ],
+            "description": "What was done. `unknown` is a value this version doesn't know.",
+            "title": "Action"
           },
           "actor_credential": {
             "anyOf": [
@@ -1481,10 +1493,14 @@
                 "type": "string"
               },
               {
+                "const": "unknown",
+                "type": "string"
+              },
+              {
                 "type": "null"
               }
             ],
-            "description": "Which kind of credential the actor presented. Names the table `actor_token_id` points at. Null only on a row with no actor \u2014 the reaper's \u2014 or on one written before the column existed.",
+            "description": "Which kind of credential the actor presented. Names the table `actor_token_id` points at. Null only on a row with no actor \u2014 the reaper's \u2014 or on one written before the column existed. `unknown` is a value this version doesn't know.",
             "title": "Actor Credential"
           },
           "actor_token_id": {
@@ -1574,7 +1590,17 @@
             "title": "Target Id"
           },
           "target_type": {
-            "$ref": "#/components/schemas/AuditTargetType"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuditTargetType"
+              },
+              {
+                "const": "unknown",
+                "type": "string"
+              }
+            ],
+            "description": "What it was done to. `unknown` is a value this version doesn't know.",
+            "title": "Target Type"
           },
           "user_agent": {
             "anyOf": [
@@ -1928,7 +1954,7 @@
                 "type": "null"
               }
             ],
-            "description": "The newest Stripe subscription's status, verbatim, or null when there is none. Reported for a person to read and for support; nothing decides anything from it -- the mapping to a tier happens in SQL.",
+            "description": "The Stripe subscription's status, verbatim, or null when there is none. With more than one, the newest that is paying; if none is, one that is `past_due`, or else the newest. Every subscription field here is that one's. Reported for a person to read and for support; the mapping to a tier happens in SQL.",
             "title": "Status"
           },
           "storage": {
@@ -3959,6 +3985,63 @@
         "title": "DayViews",
         "type": "object"
       },
+      "DeactivatedMember": {
+        "additionalProperties": false,
+        "description": "Somebody the team deactivated. Only its owners and admins are shown one.",
+        "properties": {
+          "deactivated_at": {
+            "format": "date-time",
+            "title": "Deactivated At",
+            "type": "string"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What they are called, once you may be told. Null otherwise.",
+            "title": "Display Name"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The address the team knew them by when they were deactivated.",
+            "title": "Email"
+          },
+          "may_act": {
+            "description": "Whether you may reactivate or remove them. Only an owner of the team may, for somebody who was an Owner or Admin.",
+            "title": "May Act",
+            "type": "boolean"
+          },
+          "role": {
+            "$ref": "#/components/schemas/OwnerRole",
+            "description": "The team role they had, and come back with."
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "role",
+          "deactivated_at",
+          "may_act"
+        ],
+        "title": "DeactivatedMember",
+        "type": "object"
+      },
       "DeletedResponse": {
         "additionalProperties": false,
         "description": "A delete / revoke that succeeded.",
@@ -4240,6 +4323,30 @@
         "title": "DnsRecordStatus",
         "type": "string"
       },
+      "EndedMemberSharesResponse": {
+        "additionalProperties": false,
+        "description": "The shares that named this member and were ended, and those that were not.",
+        "properties": {
+          "ended": {
+            "minimum": 0.0,
+            "title": "Ended",
+            "type": "integer"
+          },
+          "left": {
+            "items": {
+              "$ref": "#/components/schemas/MemberShare"
+            },
+            "title": "Left",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ended",
+          "left"
+        ],
+        "title": "EndedMemberSharesResponse",
+        "type": "object"
+      },
       "ErrorCode": {
         "description": "Every code the write service and MCP server can emit.\n\nThe first block is verbatim from `artifact-build.md`. The second block is\nadded by M0: the doc calls its list \"initial codes\", and an API needs\ncodes for auth, lookup and state failures that are not publish-pipeline\nproblems. Nothing in the first block was renamed or dropped.",
         "enum": [
@@ -4293,7 +4400,8 @@
           "ROOT_DOMAIN_UNSUPPORTED",
           "ARCHIVED",
           "WORKSPACE_LIMIT_CONTACT",
-          "PUBLISHER_LIMIT"
+          "PUBLISHER_LIMIT",
+          "MEMBER_DEACTIVATED"
         ],
         "title": "ErrorCode",
         "type": "string"
@@ -4435,6 +4543,17 @@
               }
             ],
             "title": "Line"
+          },
+          "member": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeactivatedMember"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set on `MEMBER_DEACTIVATED`, for owners and admins of the team: who it is. Reactivate them, or remove them first if the address is somebody else's now."
           },
           "message": {
             "minLength": 1,
@@ -5082,7 +5201,7 @@
                 "type": "null"
               }
             ],
-            "description": "Display only: that member's name (or address), for the explorer.",
+            "description": "Display only: that member's name, once they have done something in the team, and until then their address, as the members list shows them. You always see your own. Somebody who has left is shown by their current name if they did something in the team after joining it, else this is null: never by their address.",
             "title": "Reserved For Name"
           },
           "share_count": {
@@ -5352,6 +5471,12 @@
             ],
             "title": "Grantee User Id"
           },
+          "held_back": {
+            "default": false,
+            "description": "True while this share gives nobody access, because whoever it is with is deactivated in the team this belongs to. It works again if they are reactivated. Only said to members of that team.",
+            "title": "Held Back",
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -5519,6 +5644,11 @@
             "description": "When this grant stops, or null for no expiry of its own.\\n\\n**The tier's window is separate and also applies.** An owner on a tier with `share.link_expiry_hours` is bounded by that too, measured from the artifact's first publish -- so a null here does not mean forever. `can_read_artifact`'s branch 5 checks both, which is why neither can be used to escape the other.",
             "title": "Expires At"
           },
+          "link_works": {
+            "description": "Whether the link opens the page now. False when `access` is `restricted`, and also when the link is on but something else keeps it shut: the workspace's own setting for links, its plan's limits, an end time that has passed, or a page or account that is not being served.\n\nA password or `require_sign_in` does not make it false: the link then opens the page for whoever has what it asks for. Nor does a page with nothing published yet, unless the plan limits how long links work: people with the link see the page once a version is live.",
+            "title": "Link Works",
+            "type": "boolean"
+          },
           "password_allowed": {
             "default": false,
             "description": "The same for setting or changing a password.",
@@ -5606,7 +5736,8 @@
           }
         },
         "required": [
-          "access"
+          "access",
+          "link_works"
         ],
         "title": "GeneralAccessResponse",
         "type": "object"
@@ -6464,6 +6595,21 @@
       "MemberListResponse": {
         "additionalProperties": false,
         "properties": {
+          "deactivated": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DeactivatedMember"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Members the team has deactivated, newest first. They are not in `members`. On a team, for its owners and admins; null for everybody else and everywhere else.",
+            "title": "Deactivated"
+          },
           "members": {
             "items": {
               "$ref": "#/components/schemas/MemberResponse"
@@ -6509,6 +6655,13 @@
             "title": "Id",
             "type": "string"
           },
+          "invites_revoked": {
+            "default": 0,
+            "description": "Open invites that removing somebody deactivated took back. Only what you can see.",
+            "minimum": 0.0,
+            "title": "Invites Revoked",
+            "type": "integer"
+          },
           "message": {
             "anyOf": [
               {
@@ -6526,6 +6679,14 @@
             "default": true,
             "title": "Ok",
             "type": "boolean"
+          },
+          "shares_left": {
+            "description": "Removing somebody who was deactivated ends what the team had shared with them. These it did not end, because other people have them too. Only what you can see. Empty on every other removal.",
+            "items": {
+              "$ref": "#/components/schemas/MemberShare"
+            },
+            "title": "Shares Left",
+            "type": "array"
           },
           "still_in_workspace_as": {
             "anyOf": [
@@ -6695,6 +6856,158 @@
           "team_role"
         ],
         "title": "MemberResponse",
+        "type": "object"
+      },
+      "MemberShare": {
+        "additionalProperties": false,
+        "description": "One page or folder of the team that somebody can open through a share.",
+        "properties": {
+          "artifact_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set for a page.",
+            "title": "Artifact Id"
+          },
+          "folder_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set for a folder.",
+            "title": "Folder Id"
+          },
+          "may_end": {
+            "description": "Whether you may end this share. A folder inside a member's reserved folder can only be unshared by that member.",
+            "title": "May End",
+            "type": "boolean"
+          },
+          "permission": {
+            "enum": [
+              "view",
+              "comment",
+              "edit"
+            ],
+            "title": "Permission",
+            "type": "string"
+          },
+          "reserved": {
+            "default": false,
+            "description": "True when that is why you may not: only the folder's member can.",
+            "title": "Reserved",
+            "type": "boolean"
+          },
+          "share_id": {
+            "format": "uuid",
+            "title": "Share Id",
+            "type": "string"
+          },
+          "shared_with": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The other team's name if you are in it, or the address the later account's share was made with. Null otherwise.",
+            "title": "Shared With"
+          },
+          "title": {
+            "description": "The page's title or the folder's name.",
+            "title": "Title",
+            "type": "string"
+          },
+          "why": {
+            "description": "`by_name`: shared with them. `other_team`: shared with another team they are in, which has other people too. `later_account`: shared with an account that got one of their addresses later, which may be somebody else.",
+            "enum": [
+              "by_name",
+              "other_team",
+              "later_account"
+            ],
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "share_id",
+          "title",
+          "permission",
+          "why",
+          "may_end"
+        ],
+        "title": "MemberShare",
+        "type": "object"
+      },
+      "MemberSharesEnds": {
+        "additionalProperties": false,
+        "description": "What removing somebody who was deactivated ends, as far as you can see it.",
+        "properties": {
+          "folders": {
+            "minimum": 0.0,
+            "title": "Folders",
+            "type": "integer"
+          },
+          "invites": {
+            "description": "Open invites it takes back.",
+            "minimum": 0.0,
+            "title": "Invites",
+            "type": "integer"
+          },
+          "pages": {
+            "minimum": 0.0,
+            "title": "Pages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pages",
+          "folders",
+          "invites"
+        ],
+        "title": "MemberSharesEnds",
+        "type": "object"
+      },
+      "MemberSharesResponse": {
+        "additionalProperties": false,
+        "description": "What somebody can open, or could again, through a share of this team.\n\nOnly pages and folders you can see are counted or listed, and nothing says\nwhether there are others.",
+        "properties": {
+          "deactivated": {
+            "description": "Which of the two this is about: somebody deactivated, or a member.",
+            "title": "Deactivated",
+            "type": "boolean"
+          },
+          "ends": {
+            "$ref": "#/components/schemas/MemberSharesEnds",
+            "description": "What removing them ends. All zero for somebody who is in the team. A page or folder that is in `items` too is not counted: it stays shared."
+          },
+          "items": {
+            "description": "What removing them leaves as it is, for you to decide.",
+            "items": {
+              "$ref": "#/components/schemas/MemberShare"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "deactivated",
+          "ends",
+          "items"
+        ],
+        "title": "MemberSharesResponse",
         "type": "object"
       },
       "MemberWorkspace": {
@@ -7812,7 +8125,7 @@
             "title": "Logo Url"
           },
           "may_claim_handle": {
-            "description": "`handle.claim`: whether this account may claim its username (once: a handle is permanent and can never be changed or released) (M19a -- usernames are Pro, and the email address must be confirmed). False here is why `PUT /v1/owners/{id}/handle` would answer `QUOTA_EXCEEDED` or `EMAIL_UNVERIFIED`, so a client can offer the right thing instead of provoking the refusal to find out.",
+            "description": "`handle.claim`: whether this account may claim its username (once: a handle is permanent and can never be changed or released). Usernames come with Standard, Pro or Team, and the email address must be confirmed. False here is why `PUT /v1/owners/{id}/handle` would answer `QUOTA_EXCEEDED` or `EMAIL_UNVERIFIED`, so a client can offer the right thing instead of provoking the refusal to find out.",
             "title": "May Claim Handle",
             "type": "boolean"
           },
@@ -8591,13 +8904,32 @@
         "additionalProperties": false,
         "description": "How much of a team's usage is drafts. **Aggregates only**: no ids, no\ntitles -- an admin sees the size of something they may never open.",
         "properties": {
+          "deactivated_bytes": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Deactivated Bytes",
+            "type": "integer"
+          },
+          "deactivated_items": {
+            "default": 0,
+            "description": "Drafts of deactivated members, kept until they come back or are removed.",
+            "minimum": 0.0,
+            "title": "Deactivated Items",
+            "type": "integer"
+          },
+          "deactivated_members": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Deactivated Members",
+            "type": "integer"
+          },
           "departed_bytes": {
             "minimum": 0.0,
             "title": "Departed Bytes",
             "type": "integer"
           },
           "departed_items": {
-            "description": "Drafts of members who left, deleted at the end of 30 days.",
+            "description": "Drafts of members who left, deleted 30 days after they left. Drafts of deactivated members are counted in `deactivated_items`.",
             "minimum": 0.0,
             "title": "Departed Items",
             "type": "integer"
@@ -9262,6 +9594,178 @@
           "metered"
         ],
         "title": "QuotaUsage",
+        "type": "object"
+      },
+      "ReactivateMemberRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "as_viewer": {
+            "default": false,
+            "description": "Bring them back as a Viewer instead, everywhere in the team. It works when all publisher places are filled.",
+            "title": "As Viewer",
+            "type": "boolean"
+          }
+        },
+        "title": "ReactivateMemberRequest",
+        "type": "object"
+      },
+      "ReactivatedMemberResponse": {
+        "additionalProperties": false,
+        "description": "The member who is back.",
+        "properties": {
+          "added_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who added or invited them. Null whenever `added_via` is.",
+            "title": "Added By"
+          },
+          "added_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What `added_by` is called, by the rule of `display_name`.",
+            "title": "Added By Name"
+          },
+          "added_via": {
+            "anyOf": [
+              {
+                "enum": [
+                  "added",
+                  "invited"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How they came in, for whoever may already look it up: `added` by user id (the audit log's readers), `invited` by address (the invite list's readers). Null for everybody else, and when it is not recorded.",
+            "title": "Added Via"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What this person is called, once you may be told: it is you, or they have done something in this team since they joined. Joining is not enough, because an invite is claimed without asking. Null otherwise, and when they have set no name. Never unique: show the address with it.",
+            "title": "Display Name"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The address the account signed up with, if any.",
+            "title": "Email"
+          },
+          "is_publisher": {
+            "default": false,
+            "description": "t_bd8f1541: does this person hold a publisher place of the team -- any role except viewer in ANY of its workspaces, or an org role? A team Viewer can still be one (they publish in some workspace), so demoting somebody to Viewer here does not always free a place. **On a Viewer's row only the team's ORG owners and admins get the real answer** (the Workspaces column's own rule): for everyone else -- a legacy workspace-only admin included -- it follows the visible role, because true-with-no-workspace-shown would reveal that a closed workspace exists. On a personal owner it is simply true of its one member.",
+            "title": "Is Publisher",
+            "type": "boolean"
+          },
+          "org_role": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OwnerRole"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Org v2 S4: the ORG role on the team (`owner` or `admin`), or null. Always null on a personal owner."
+          },
+          "owner_id": {
+            "format": "uuid",
+            "title": "Owner Id",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/OwnerRole",
+            "description": "The WORKSPACE role (`owner_members.role`). On a team this is the root workspace's role, which an org role's inheritance raises to admin; `team_role` is the one role to show."
+          },
+          "source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "org",
+                  "open",
+                  "added"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Org v2 S7, a workspace of a team: why this person is in it -- `org` (an owner or admin of the team, in every workspace), `open` (the workspace is open to the team), `added` (somebody added them). Null on a team or a personal account.",
+            "title": "Source"
+          },
+          "team_role": {
+            "$ref": "#/components/schemas/OwnerRole",
+            "description": "Org v2 S4: the single role -- the org role if there is one, else the workspace role. What `PUT .../members/{user_id}/role` sets."
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          },
+          "workspace_only": {
+            "default": false,
+            "description": "Org v2 S4: a team member whose `owner` or `admin` comes from the workspace alone, with no org role -- a legacy row, shown as \"Admin (workspace only)\" or \"Owner (workspace only)\". It holds the workspace's powers but none of the team's (billing, the org). Any change through the one role normalises it.",
+            "title": "Workspace Only",
+            "type": "boolean"
+          },
+          "workspaces": {
+            "description": "Org v2 S7, on a TEAM's list: the person's workspaces, only those YOU may see (all of them for an owner or admin of the team; otherwise the ones you are in). Empty elsewhere.",
+            "items": {
+              "$ref": "#/components/schemas/MemberWorkspace"
+            },
+            "title": "Workspaces",
+            "type": "array"
+          },
+          "workspaces_skipped": {
+            "description": "Archived workspaces where they did not get their role back.",
+            "items": {
+              "$ref": "#/components/schemas/SkippedWorkspace"
+            },
+            "title": "Workspaces Skipped",
+            "type": "array"
+          }
+        },
+        "required": [
+          "owner_id",
+          "user_id",
+          "role",
+          "created_at",
+          "team_role"
+        ],
+        "title": "ReactivatedMemberResponse",
         "type": "object"
       },
       "RedeemInviteRequest": {
@@ -10484,6 +10988,12 @@
               }
             ],
             "title": "Grantee User Id"
+          },
+          "held_back": {
+            "default": false,
+            "description": "True while this share gives nobody access, because whoever it is with is deactivated in the team this belongs to. It works again if they are reactivated. Only said to members of that team.",
+            "title": "Held Back",
+            "type": "boolean"
           },
           "id": {
             "format": "uuid",
@@ -12702,6 +13212,32 @@
         "title": "SiteWaitingPath",
         "type": "object"
       },
+      "SkippedWorkspace": {
+        "additionalProperties": false,
+        "description": "An archived workspace whose role was not given back. Only one you can see.",
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug"
+        ],
+        "title": "SkippedWorkspace",
+        "type": "object"
+      },
       "SortOrder": {
         "description": "Direction of a sort. Ties are broken by `id` in the SAME direction.",
         "enum": [
@@ -13266,7 +13802,7 @@
                 "type": "null"
               }
             ],
-            "description": "Total bytes the owner may have stored across EVERY version of every artifact, since each version is a full immutable copy. Free: 250 MiB. Standard: 10 GiB. Pro and Team: 100 GiB. Null means unlimited. Binary units: \"250 MB\" in copy is 250 MiB = 262,144,000 bytes. Checked when an upload starts, against the declared size, and again at finalize against the real bytes. Going past it refuses a publish only where `storage_hard_stop` is true; otherwise the publish succeeds. An owner already over a lowered cap keeps everything.",
+            "description": "Total bytes the owner may have stored across EVERY version of every artifact, since each version is a full immutable copy. Free: 250 MiB. Standard: 10 GiB. Pro: 100 GiB. Team: 200 GiB. Null means unlimited. Binary units: \"250 MB\" in copy is 250 MiB = 262,144,000 bytes. Checked when an upload starts, against the declared size, and again at finalize against the real bytes. Going past it refuses a publish only where `storage_hard_stop` is true; otherwise the publish succeeds. An owner already over a lowered cap keeps everything.",
             "title": "Max Stored Bytes"
           },
           "max_versions_kept": {
@@ -21479,7 +22015,7 @@
     },
     "/v1/billing/checkout": {
       "post": {
-        "description": "Returns a Stripe-hosted URL to navigate to at the top level. No card data and no Stripe.js touches pl4m (invariant 8).\n\nRefuses with 409 when the account already has an active subscription -- changing a plan is the Portal's job, and a second Checkout would be a second subscription on one customer.",
+        "description": "Returns a Stripe-hosted URL to navigate to at the top level. No card data and no Stripe.js touches pl4m (invariant 8).\n\nRefuses with 409 when the account already has an active subscription, by our record or by Stripe's -- changing a plan is the Portal's job, and a second Checkout would be a second subscription on one customer. Asking again for the same plan returns the Checkout already open; asking for another plan ends it.",
         "operationId": "start_checkout_v1_billing_checkout_post",
         "parameters": [
           {
@@ -29505,7 +30041,7 @@
         ]
       },
       "put": {
-        "description": "Claims the owner's handle -- its site address, `<handle>.<content domain>`. **A handle is permanent**: once claimed it can never be changed or released by the account. A `PUT` naming the handle the owner already has changes nothing and returns the state; any other handle is `HANDLE_IMMUTABLE` (409). A name somebody else holds or that is reserved is `CONFLICT`. Owner/admin only (`SITE_MANAGE`; a credential needs `sites:manage`, which no default connection has); usernames need `handle.claim` (Pro, confirmed email).",
+        "description": "Claims the owner's handle -- its site address, `<handle>.<content domain>`. **A handle is permanent**: once claimed it can never be changed or released by the account. A `PUT` naming the handle the owner already has changes nothing and returns the state; any other handle is `HANDLE_IMMUTABLE` (409). A name somebody else holds or that is reserved is `CONFLICT`. Owner/admin only (`SITE_MANAGE`; a credential needs `sites:manage`, which no default connection has); usernames need `handle.claim` (Standard, Pro or Team, and a confirmed email).",
         "operationId": "claim_handle_v1_owners__owner_id__handle_put",
         "parameters": [
           {
@@ -30398,7 +30934,7 @@
     },
     "/v1/owners/{owner_id}/members/{user_id}": {
       "delete": {
-        "description": "Remove someone, or leave if it is yourself.\n\nLeaving needs no role: a member who could not leave would be stuck in an\norg they never agreed to join \u2014 and claiming an invite is how most of\nthem got there. Removing someone ELSE is `MEMBER_MANAGE`.",
+        "description": "Remove someone, or leave if it is yourself.\n\nLeaving needs no role: a member who could not leave would be stuck in an\norg they never agreed to join \u2014 and claiming an invite is how most of\nthem got there. Removing someone ELSE is `MEMBER_MANAGE`.\n\nRemoving somebody who was deactivated ends what the team had shared with\nthem and takes back their open invites. They can't be reactivated then.",
         "operationId": "remove_member_v1_owners__owner_id__members__user_id__delete",
         "parameters": [
           {
@@ -30419,6 +30955,18 @@
               "format": "uuid",
               "title": "User Id",
               "type": "string"
+            }
+          },
+          {
+            "description": "True to remove somebody who is deactivated, for good. Without it they are refused with `MEMBER_DEACTIVATED`; with it, somebody who is back in the team is refused with `INVALID_STATE`.",
+            "in": "query",
+            "name": "deactivated",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "True to remove somebody who is deactivated, for good. Without it they are refused with `MEMBER_DEACTIVATED`; with it, somebody who is back in the team is refused with `INVALID_STATE`.",
+              "title": "Deactivated",
+              "type": "boolean"
             }
           },
           {
@@ -30705,6 +31253,316 @@
         ]
       }
     },
+    "/v1/owners/{owner_id}/members/{user_id}/deactivate": {
+      "post": {
+        "description": "Takes somebody out of the team at once and keeps what they had, so that `POST .../reactivate` can bring them back: their role, the roles workspaces gave them, their pages and their drafts.\n\nWhat does not come back: their keys and connected apps, their own part of the team's site, ownership of a workspace (an owner of the team gets it), and links and shares of their drafts, which stop now. Nothing of the team that is shared with them opens for them while they are deactivated. They are told by email, at most once a day.\n\nAn owner of the team may do this to anybody but themselves, an admin to a Member or Viewer. An API key needs `members:write`, and `tokens:write` as well if they are an Owner or Admin of the team or of one of its workspaces. Somebody already deactivated is `MEMBER_DEACTIVATED`; a personal account or a workspace is `INVALID_STATE`.",
+        "operationId": "deactivate_member_v1_owners__owner_id__members__user_id__deactivate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "owner_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Owner Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeactivatedMember"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Deactivate a team member",
+        "tags": [
+          "owners"
+        ]
+      }
+    },
+    "/v1/owners/{owner_id}/members/{user_id}/reactivate": {
+      "post": {
+        "description": "Gives back the team role they had, the roles workspaces had given them, and their drafts. A workspace archived meanwhile is left out and named in `workspaces_skipped`, as far as you can see it. Their keys and connected apps have to be made again.\n\nIf all publisher places are filled this is `PUBLISHER_LIMIT` and nothing changes; `as_viewer: true` brings them back as a Viewer.\n\nWho may is as for deactivating, by the role they had. Somebody who is not deactivated is `INVALID_STATE`.",
+        "operationId": "reactivate_member_v1_owners__owner_id__members__user_id__reactivate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "owner_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Owner Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReactivateMemberRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReactivatedMemberResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Bring a deactivated member back",
+        "tags": [
+          "owners"
+        ]
+      }
+    },
     "/v1/owners/{owner_id}/members/{user_id}/role": {
       "put": {
         "description": "Org v2 S4 (`org-model-v2.md` \u00a74.2): ONE role per person in a team, written into both role systems in one transaction by `pl4m_team_set_member_role`.\n\n* `owner` / `admin`: that ORG role, which makes the person an admin of every workspace of the team, and the root workspace's owner / admin with it.\n* `member` / `viewer`: no org role, and that workspace role. A legacy workspace-only admin or owner (`workspace_only`) is normalised by any change.\n\nWho may: only an **org owner** grants, changes or removes Owner or Admin -- anybody may step down from their own. Moving people between Member and Viewer is whoever manages members today (a workspace owner or admin; an admin may not change an owner). Decided in SQL under the team's row lock, never from this request: `FORBIDDEN`. The last Owner cannot be demoted, themselves included: `INVALID_STATE`. Somebody not in the team: `NOT_FOUND`. A personal account or a child workspace: `INVALID_STATE`.\n\nAudited as the underlying changes: `org.role_set`, `org.role_remove`, `member.role_change`.",
@@ -30860,6 +31718,304 @@
           }
         },
         "summary": "Set a team member's role: Owner, Admin, Member or Viewer",
+        "tags": [
+          "owners"
+        ]
+      }
+    },
+    "/v1/owners/{owner_id}/members/{user_id}/shares": {
+      "delete": {
+        "description": "Unshares every page and folder of the team that is shared with this member by name, as far as you can see it and may unshare it. `left` is what you can see and may not. They stay in the team and keep what they have through it.\n\nFor somebody deactivated this is `MEMBER_DEACTIVATED`: removing them ends those shares. An API key needs `members:write` and `shares:write`.",
+        "operationId": "end_member_shares_v1_owners__owner_id__members__user_id__shares_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "owner_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Owner Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndedMemberSharesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "End everything shared with a member by name",
+        "tags": [
+          "owners"
+        ]
+      },
+      "get": {
+        "description": "For the owners and admins of a team, before they remove somebody.\n\nFor a member: the pages and folders of the team shared with them by name, which removing them leaves shared. For somebody deactivated: how much removing them ends, and what it leaves because other people have it too.\n\n**Only what you can see** is counted or listed. An API key needs `members:write` and `shares:write`.",
+        "operationId": "list_member_shares_v1_owners__owner_id__members__user_id__shares_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "owner_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Owner Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberSharesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "What a member can open through a share",
         "tags": [
           "owners"
         ]

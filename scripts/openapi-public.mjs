@@ -1,7 +1,7 @@
 /**
  * Derive the public OpenAPI document from the snapshot.
  *
- * `openapi/pl4m.json` is a verbatim copy of the write service's contract and
+ * `openapi/pl4m.json` is a snapshot of the write service's contract and
  * is never edited here (see `openapi/SOURCE.md`). This script is the only
  * thing between it and the generated reference, so every difference between
  * what the service exposes and what the docs publish is one reviewable

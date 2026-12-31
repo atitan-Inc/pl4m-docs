@@ -699,6 +699,10 @@ export const descriptions = {
     "The person's team role, `owner` or `admin`, or null. Always null on a personal owner.",
   "/components/schemas/MemberResponse/properties/team_role/description":
     "The person's one role: the team role if there is one, else the workspace role. `PUT /v1/owners/{owner_id}/members/{user_id}/role` sets it.",
+  "/components/schemas/ReactivatedMemberResponse/properties/org_role/description":
+    "The person's team role, `owner` or `admin`, or null.",
+  "/components/schemas/ReactivatedMemberResponse/properties/team_role/description":
+    "The person's one role: the team role if there is one, else the workspace role. `viewer` if you sent `as_viewer`.",
   "/components/schemas/OwnerInviteResponse/properties/org_role/description":
     "`admin` for an invite as a team admin.",
   "/components/schemas/OwnerInviteResponse/properties/claimed_role/description":
@@ -764,7 +768,7 @@ export const descriptions = {
     "May a share on this artifact grant `edit`? The `share.editor_role` entitlement of the owning account, answered here so a client does not have to provoke a 402 to find out. Pro and Team: a free account has no editor role at all. What an editor may then do is `capabilities`, not this field.\n\nA grantee sees it for the same reason they see `editors_may_share`: an editor sharing onwards needs to know which permissions the dialog may offer. It says nothing else about the owner's account.",
 
   "/components/schemas/BillingState/properties/status/description":
-    "The newest Stripe subscription's status, verbatim, or null when there is none. Reported for a person to read and for support; nothing decides anything from it.",
+    "The Stripe subscription's status, verbatim, or null when there is none. With more than one, the newest that is paying; if none is, one that is `past_due`, or else the newest. Every subscription field here is that one's. Reported for a person to read and for support; nothing decides anything from it.",
 
   "/components/schemas/Capabilities/properties/set_live/description":
     "May move the live pointer: release and rollback. A member always may. An editor may when the owning account allows editors to set the live version, which is off on every plan for now.",

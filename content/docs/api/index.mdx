@@ -77,6 +77,11 @@ and retry rather than parse a message:
 `code` is the field to branch on. `ErrorCode` in any operation's error response
 lists every value.
 
+`MEMBER_DEACTIVATED` (HTTP 409) means the person you named in an invite, a share
+or a member call is [deactivated](/concepts/deactivating-a-member) in that team.
+For the team's owners and admins, `member` in the error says who it is and
+whether you may bring them back.
+
 ## Scopes
 
 A token does only what its scopes allow, and never more than your role in the
@@ -93,7 +98,7 @@ token's scopes do not cover the action.
 | `sites:write` | mount, move and unmount pages; the index |
 | `sites:manage` | claim the username (permanent), change custom domains, and choose whether the site is public |
 | `members:read` | list members, and, for owners and admins, invitations |
-| `members:write` | invite and remove people and change their roles, but never make someone an owner or admin, or change or remove one, or anybody with an open invitation to become one |
+| `members:write` | invite, remove, [deactivate and reactivate](/concepts/deactivating-a-member#who-may-do-it) people and change their roles, but never make someone an owner or admin, or change, deactivate or remove one, or anybody with an open invitation to become one |
 | `tokens:write` | list and revoke tokens; members, owners and admins included; workspace settings and billing; deleting the workspace |
 | `shares:read`, `tokens:read` | nothing on their own |
 
@@ -109,12 +114,15 @@ over MCP.
 
 **To manage members, prefer `members:write` to `tokens:write`.** A token that
 already has `tokens:write` can still do everything it could. Your role applies
-too: only owners and admins can invite, change or remove people.
+too: only owners and admins can invite, change, deactivate or remove people. To
+see or end what is shared with a member, add `shares:write`. To remove somebody
+who is already deactivated, send `?deactivated=true` with the
+[remove call](/api/owners#remove-a-member).
 
 ## What this reference leaves out
 
 It is generated from a **snapshot** of the service's own contract, with a
-documented list of exclusions: 101 operations are published and 59 are withheld.
+documented list of exclusions: 106 operations are published and 63 are withheld.
 The withheld ones fall into these groups:
 
 | | Why |
