@@ -58,7 +58,7 @@ Every merge to `main` deploys the site; see [RELEASING.md](RELEASING.md).
 | | |
 |---|---|
 | `content/docs/` | every page, as MDX; each folder's `meta.json` sets the sidebar order |
-| `openapi/pl4m.json` | the API contract the reference is generated from; a snapshot, so don't edit it by hand |
+| `openapi/pl4m.json` | the API contract the reference is generated from; a snapshot of the service's contract with the operations that are not available yet removed. Change it only by [refreshing it](openapi/SOURCE.md) |
 | `openapi/public.config.mjs` | what the public reference leaves out, and why; also its contact address |
 | `openapi/descriptions.config.mjs` | replacement text for API descriptions |
 | `scripts/` | the reference generator and the checks |
