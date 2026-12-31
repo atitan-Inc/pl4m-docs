@@ -139,6 +139,11 @@ can also publish without the dry run, so say so if you want to see the list firs
     slug or live version, or is `keep_private`, counts as added later once that
     changes.
   - `false`: only the pages there now go up. Later ones stay off.
+- **What a page replaces:** a page that lands on a path with a redirect replaces
+  the redirect for good. Taking the folder down does not bring it back. The dry
+  run names the redirects you can see (up to 20, with a count of them all) if the
+  agent has `sites:read`. A page that lands on the path of the built-in index
+  hides the index until no page has that path.
 - **Never included:** drafts, and pages set to `keep_private`.
 
 `unmount_folder` takes the folder off the site again. The agent needs
