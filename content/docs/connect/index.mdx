@@ -372,7 +372,8 @@ something you wanted was.
 
 ## Revoking access does not recall a URL already minted
 
-Revoking a token, deleting a personal token, or removing the member whose
+Revoking a token, deleting a personal token, or removing or
+[deactivating](/concepts/deactivating-a-member) the member whose
 consent a connector hangs off all take effect on the **next call**: every
 credential is looked up on every request, so there is no cached grant to wait
 out.
