@@ -43,6 +43,7 @@ audience on its line. For another workspace's section, run
 
 [`plan_mount`](#before-you-mount-dry-runs) answers for one page at one path:
 `exposure.makes_public` says whether the mount would make it public.
+`plan_mount_folder` answers for a whole folder, with an `audience` for each page.
 
 <Callout type="warn">
   **Mounting is the one step that makes something readable on a site.**
@@ -179,17 +180,23 @@ domain is serving.
 
 ## Before you mount: dry runs
 
-Two calls answer "what would this do" and **change nothing on the site**:
+Three calls answer "what would this do" and **change nothing on the site**:
 
 | | Dry run of | What it reports |
 |---|---|---|
 | `plan_mount` | `mount_artifact` | whether the mount would succeed and, if not, the exact refusal; conflicts (the path is taken or reserved, it takes part of another route's tree, it replaces a redirect or the index); the route table afterwards; whether it makes the artifact **public**; whether the page's own link asks for a password or sign-in, which does not apply on the site (`link_protected`); and the links in the site's pages that work now and would break |
+| `plan_mount_folder` | `mount_folder` | whether publishing the folder would succeed and, if not, the exact refusal; each page with its path, its address, who could read it there (`audience`) and whether its own link asks for a password or sign-in, which does not apply on the site (`link_protected`); the pages it would skip, and why; and what happens to pages added to the folder later |
 | `plan_move_route` | `move_route` | the route changes, the 301s it leaves and repoints, any conflict at the new path, and every link that would stop working |
 
 They run the same checks as the real call, so a path the mount would refuse
-comes back as a conflict rather than an error. The broken-link half counts
-against the [hourly link checks](#checking-links); when those are used up, a dry
-run still answers, without its broken-link list, and says so. Over the API they
+comes back in the answer rather than as an error. One check waits for the real
+call: `mount_folder` also skips pages whose HTML loads files from absolute paths,
+or is too large to check, and the dry run can't list those.
+
+`plan_mount` and `plan_move_route` also look for broken links, which counts
+against the [hourly link checks](#checking-links); when those are used up, they
+still answer, without the broken-link list, and say so. `plan_mount_folder` doesn't
+look for broken links and uses none of that allowance. Over the API the first two
 are `POST /v1/sites/routes/plan` and `POST /v1/sites/routes/{route_id}/move/plan`.
 
 ## The whole site in one call
@@ -227,8 +234,8 @@ A check reads at most 500 pages and 32 MiB, within 15 seconds, and lists at most
 500 findings. A check that hits a bound says it is incomplete rather than
 failing.
 
-**Link checks are metered per workspace, per hour**, and dry runs share the
-same allowance:
+**Link checks are metered per workspace, per hour**, and the dry runs that look for
+broken links share the same allowance:
 
 | | Standard | Pro | Team |
 |---|---|---|---|

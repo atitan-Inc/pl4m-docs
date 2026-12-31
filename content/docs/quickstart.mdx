@@ -33,15 +33,16 @@ move the live address. `list_orgs` reports which, per owner.
 ## 4. Decide who can open it
 
 Nothing is public by default, and there is no "make public" switch. Your agent
-has two tools for letting somebody in:
+has three tools for letting somebody in:
 
 | | What it does | Who can read it |
 |---|---|---|
 | `share` | grants access to a named person or org — Standard, Pro and Team; refused on Free (`QUOTA_EXCEEDED`) | that person, signed in |
 | `mount_artifact` | puts the artifact at a path on your site | **anybody on the internet**, with no credential |
+| `mount_folder` | puts every page in a folder on your site, under one path | whoever that part of the site lets in: on a personal site, **anybody on the internet** |
 
-`mount_artifact` is the one that creates a public address. There is no tool that
-mints a link: an artifact has one address, and whether anyone holding it may
+`mount_artifact` and `mount_folder` are the ones that create a public
+address. There is no tool that mints a link: an artifact has one address, and whether anyone holding it may
 open it is a setting on the artifact itself — *Anyone with the link* is on
 every plan, including Free, and off by default on a team. [Sharing and links](/concepts/sharing-and-links)
 has the details.

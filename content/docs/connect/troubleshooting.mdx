@@ -74,9 +74,10 @@ working.
 - **Personal token:** create one with the scopes you need in the dashboard under
   Settings → **Agents & API keys**, on the **API keys** tab
   ([app.pl4m.com/settings/agents?tab=keys](https://app.pl4m.com/settings/agents?tab=keys)).
-- **Site tools:** `unmount` and `move_route` need both `sites:read` and
-  `sites:write`; `mount_artifact` needs only `sites:write`, and
-  `plan_move_route` needs `sites:read`.
+- **Site tools:** `unmount`, `unmount_folder` and `move_route` need both
+  `sites:read` and `sites:write`; `mount_artifact`, `mount_folder` and
+  `plan_mount_folder` need only `sites:write`, and `plan_move_route` needs
+  `sites:read`.
 
 - **Username, custom domain, or making a site public:** these need
   `sites:manage`, which [no app gets by default](/connect#what-an-app-can-do).

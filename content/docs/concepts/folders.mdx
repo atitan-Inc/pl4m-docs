@@ -115,9 +115,35 @@ in one step: one route per artifact, at
 - **One address per folder, and one folder per address.** The dialog refuses an
   address another folder uses, and names that folder if it can.
 
-The same rules as any mount apply: the plan must include a site, and on a team
-site a member can publish only under `/u/<their handle>/`. Unpublishing is
-never blocked by the plan.
+The same rules as any mount apply: the plan must include a site. On a team's
+site only an owner or admin can publish a folder, and never under `/u/`, where
+members put up single pages. Unpublishing is never blocked by the plan.
+
+### Ask your agent to publish a folder
+
+> Show me what publishing my docs folder at /docs/ would do. Don't publish it yet.
+
+Ask for the list first. `plan_mount_folder` is a dry run: it lists each page, its
+address and who could read it there, and the pages it would skip and why. When the
+list looks right, tell the agent to go ahead, and it calls `mount_folder`. An agent
+can also publish without the dry run, so say so if you want to see the list first.
+
+- **Who can read the pages:** on a personal site, anyone on the internet. On a
+  team's site the part of the site decides: public, or members-only. A page's own
+  password or sign-in doesn't count on a site.
+- **Later pages:** the agent has to choose `include_new`, which is **Publish new
+  items added to this folder** in the dialog, so tell it what you want.
+  - `true`: a page added later goes up by itself when whoever adds it, and the app
+    they use, may publish there. Otherwise it [waits for an
+    admin](#pages-that-wait-for-an-admin). A page skipped now because it has no
+    slug or live version, or is `keep_private`, counts as added later once that
+    changes.
+  - `false`: only the pages there now go up. Later ones stay off.
+- **Never included:** drafts, and pages set to `keep_private`.
+
+`unmount_folder` takes the folder off the site again. The agent needs
+`sites:write` to publish a folder, and `sites:read` too to take it off. There is no
+CLI command for this. [The site tools](/connect#sites) has all three.
 
 ### Moving a published folder
 
