@@ -290,6 +290,13 @@ export const exclude = [
 
   // --- signed-in only, or not available yet ------------------------------
   {
+    path: "/v1/tokens/*",
+    // The DELETE on this path is kept: revoking a token is a public call.
+    methods: ["patch"],
+    reason:
+      "A signed-in person only: an API token or a connected app is refused, so there is no call here to document. It also belongs to a feature that is switched off.",
+  },
+  {
     path: "/v1/me",
     methods: ["patch"],
     reason:
@@ -365,6 +372,27 @@ export const exclude = [
     reason: "As above.",
   },
 ];
+
+/**
+ * Names the contract carries for a feature that is switched off.
+ *
+ * `exclude` works on operations, so it cannot take one field out of an answer
+ * that is otherwise public. `fields` are removed from every `properties` and
+ * `required`, and `enumValues` from every `enum`, wherever they are.
+ *
+ * The build fails if a rule removes nothing, or if any of these names is still
+ * in the public document afterwards, in a description or an example too. When
+ * the feature is switched on, delete its entries here and its `exclude` rule.
+ *
+ * @type {{ fields: string[], enumValues: string[], neverPublish: string[] }}
+ */
+export const withheldNames = {
+  fields: ["opens_links_without_asking"],
+  // The audit entry the withheld `PATCH /v1/tokens/{token_id}` writes.
+  enumValues: ["api_token.update"],
+  // Only checked for, never removed: a server setting that descriptions name.
+  neverPublish: ["PL4M_ACTION_APPROVALS"],
+};
 
 /**
  * Operations filed under a different group than the contract gives them.

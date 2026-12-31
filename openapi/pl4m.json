@@ -261,6 +261,11 @@
             "title": "Older Site Access",
             "type": "boolean"
           },
+          "opens_links_without_asking": {
+            "description": "What is recorded on the key. False on a key `pl4m login` made in the browser. It can be taken away and not given back. No check reads it yet, so it doesn't change what the key can do.",
+            "title": "Opens Links Without Asking",
+            "type": "boolean"
+          },
           "owner_id": {
             "format": "uuid",
             "title": "Owner Id",
@@ -303,6 +308,7 @@
           "name",
           "prefix",
           "scopes",
+          "opens_links_without_asking",
           "created_at",
           "active"
         ],
@@ -1387,6 +1393,7 @@
           "link_token.create",
           "link_token.revoke",
           "api_token.create",
+          "api_token.update",
           "api_token.revoke",
           "viewer_token.mint",
           "owner.create",
@@ -1468,7 +1475,17 @@
         "description": "One audit row.",
         "properties": {
           "action": {
-            "$ref": "#/components/schemas/AuditAction"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuditAction"
+              },
+              {
+                "const": "unknown",
+                "type": "string"
+              }
+            ],
+            "description": "What was done. `unknown` is a value this version doesn't know.",
+            "title": "Action"
           },
           "actor_credential": {
             "anyOf": [
@@ -1481,10 +1498,14 @@
                 "type": "string"
               },
               {
+                "const": "unknown",
+                "type": "string"
+              },
+              {
                 "type": "null"
               }
             ],
-            "description": "Which kind of credential the actor presented. Names the table `actor_token_id` points at. Null only on a row with no actor \u2014 the reaper's \u2014 or on one written before the column existed.",
+            "description": "Which kind of credential the actor presented. Names the table `actor_token_id` points at. Null only on a row with no actor \u2014 the reaper's \u2014 or on one written before the column existed. `unknown` is a value this version doesn't know.",
             "title": "Actor Credential"
           },
           "actor_token_id": {
@@ -1574,7 +1595,17 @@
             "title": "Target Id"
           },
           "target_type": {
-            "$ref": "#/components/schemas/AuditTargetType"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuditTargetType"
+              },
+              {
+                "const": "unknown",
+                "type": "string"
+              }
+            ],
+            "description": "What it was done to. `unknown` is a value this version doesn't know.",
+            "title": "Target Type"
           },
           "user_agent": {
             "anyOf": [
@@ -1928,7 +1959,7 @@
                 "type": "null"
               }
             ],
-            "description": "The newest Stripe subscription's status, verbatim, or null when there is none. Reported for a person to read and for support; nothing decides anything from it -- the mapping to a tier happens in SQL.",
+            "description": "The Stripe subscription's status, verbatim, or null when there is none. With more than one, the newest that is paying; if none is, one that is `past_due`, or else the newest. Every subscription field here is that one's. Reported for a person to read and for support; the mapping to a tier happens in SQL.",
             "title": "Status"
           },
           "storage": {
@@ -3079,6 +3110,18 @@
             "title": "Name",
             "type": "string"
           },
+          "opens_links_without_asking": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Recorded on the key. No check reads it yet, so it doesn't change what the key can do. Left out or null, it is recorded as true, or as false on a server with `PL4M_ACTION_APPROVALS` on.",
+            "title": "Opens Links Without Asking"
+          },
           "owner_id": {
             "anyOf": [
               {
@@ -3865,6 +3908,18 @@
             "title": "Kind",
             "type": "string"
           },
+          "opens_links_without_asking": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For an API key: true while this server's `PL4M_ACTION_APPROVALS` is off, else what is recorded on the key. No check reads it yet: what a key may do is in `scopes`. Null for a session and a connector, which record nothing.",
+            "title": "Opens Links Without Asking"
+          },
           "owner_id": {
             "anyOf": [
               {
@@ -3898,7 +3953,8 @@
           "kind",
           "scopes",
           "expires_at",
-          "owner_id"
+          "owner_id",
+          "opens_links_without_asking"
         ],
         "title": "CredentialInfo",
         "type": "object"
@@ -5082,7 +5138,7 @@
                 "type": "null"
               }
             ],
-            "description": "Display only: that member's name (or address), for the explorer.",
+            "description": "Display only: that member's name, or while they are a member of the workspace and have set none, their address. Somebody who has left is shown by their current name if they have one, else this is null: never by their address.",
             "title": "Reserved For Name"
           },
           "share_count": {
@@ -5519,6 +5575,11 @@
             "description": "When this grant stops, or null for no expiry of its own.\\n\\n**The tier's window is separate and also applies.** An owner on a tier with `share.link_expiry_hours` is bounded by that too, measured from the artifact's first publish -- so a null here does not mean forever. `can_read_artifact`'s branch 5 checks both, which is why neither can be used to escape the other.",
             "title": "Expires At"
           },
+          "link_works": {
+            "description": "Whether the link opens the page now. False when `access` is `restricted`, and also when the link is on but something else keeps it shut: the workspace's own setting for links, its plan's limits, an end time that has passed, or a page or account that is not being served.\n\nA password or `require_sign_in` does not make it false: the link then opens the page for whoever has what it asks for. Nor does a page with nothing published yet, unless the plan limits how long links work: people with the link see the page once a version is live.",
+            "title": "Link Works",
+            "type": "boolean"
+          },
           "password_allowed": {
             "default": false,
             "description": "The same for setting or changing a password.",
@@ -5606,7 +5667,8 @@
           }
         },
         "required": [
-          "access"
+          "access",
+          "link_works"
         ],
         "title": "GeneralAccessResponse",
         "type": "object"
@@ -7812,7 +7874,7 @@
             "title": "Logo Url"
           },
           "may_claim_handle": {
-            "description": "`handle.claim`: whether this account may claim its username (once: a handle is permanent and can never be changed or released) (M19a -- usernames are Pro, and the email address must be confirmed). False here is why `PUT /v1/owners/{id}/handle` would answer `QUOTA_EXCEEDED` or `EMAIL_UNVERIFIED`, so a client can offer the right thing instead of provoking the refusal to find out.",
+            "description": "`handle.claim`: whether this account may claim its username (once: a handle is permanent and can never be changed or released). Usernames come with Standard, Pro or Team, and the email address must be confirmed. False here is why `PUT /v1/owners/{id}/handle` would answer `QUOTA_EXCEEDED` or `EMAIL_UNVERIFIED`, so a client can offer the right thing instead of provoking the refusal to find out.",
             "title": "May Claim Handle",
             "type": "boolean"
           },
@@ -13266,7 +13328,7 @@
                 "type": "null"
               }
             ],
-            "description": "Total bytes the owner may have stored across EVERY version of every artifact, since each version is a full immutable copy. Free: 250 MiB. Standard: 10 GiB. Pro and Team: 100 GiB. Null means unlimited. Binary units: \"250 MB\" in copy is 250 MiB = 262,144,000 bytes. Checked when an upload starts, against the declared size, and again at finalize against the real bytes. Going past it refuses a publish only where `storage_hard_stop` is true; otherwise the publish succeeds. An owner already over a lowered cap keeps everything.",
+            "description": "Total bytes the owner may have stored across EVERY version of every artifact, since each version is a full immutable copy. Free: 250 MiB. Standard: 10 GiB. Pro: 100 GiB. Team: 200 GiB. Null means unlimited. Binary units: \"250 MB\" in copy is 250 MiB = 262,144,000 bytes. Checked when an upload starts, against the declared size, and again at finalize against the real bytes. Going past it refuses a publish only where `storage_hard_stop` is true; otherwise the publish succeeds. An owner already over a lowered cap keeps everything.",
             "title": "Max Stored Bytes"
           },
           "max_versions_kept": {
@@ -13683,6 +13745,23 @@
           "already"
         ],
         "title": "UnsubscribeResponse",
+        "type": "object"
+      },
+      "UpdateApiTokenRequest": {
+        "additionalProperties": false,
+        "description": "The one change a key allows. `false` is the only value, so no request\ncan give the permission back.",
+        "properties": {
+          "opens_links_without_asking": {
+            "const": false,
+            "description": "Only `false`. To get it back, make a new key.",
+            "title": "Opens Links Without Asking",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "opens_links_without_asking"
+        ],
+        "title": "UpdateApiTokenRequest",
         "type": "object"
       },
       "UpdateArtifactRequest": {
@@ -21479,7 +21558,7 @@
     },
     "/v1/billing/checkout": {
       "post": {
-        "description": "Returns a Stripe-hosted URL to navigate to at the top level. No card data and no Stripe.js touches pl4m (invariant 8).\n\nRefuses with 409 when the account already has an active subscription -- changing a plan is the Portal's job, and a second Checkout would be a second subscription on one customer.",
+        "description": "Returns a Stripe-hosted URL to navigate to at the top level. No card data and no Stripe.js touches pl4m (invariant 8).\n\nRefuses with 409 when the account already has an active subscription, by our record or by Stripe's -- changing a plan is the Portal's job, and a second Checkout would be a second subscription on one customer. Asking again for the same plan returns the Checkout already open; asking for another plan ends it.",
         "operationId": "start_checkout_v1_billing_checkout_post",
         "parameters": [
           {
@@ -29505,7 +29584,7 @@
         ]
       },
       "put": {
-        "description": "Claims the owner's handle -- its site address, `<handle>.<content domain>`. **A handle is permanent**: once claimed it can never be changed or released by the account. A `PUT` naming the handle the owner already has changes nothing and returns the state; any other handle is `HANDLE_IMMUTABLE` (409). A name somebody else holds or that is reserved is `CONFLICT`. Owner/admin only (`SITE_MANAGE`; a credential needs `sites:manage`, which no default connection has); usernames need `handle.claim` (Pro, confirmed email).",
+        "description": "Claims the owner's handle -- its site address, `<handle>.<content domain>`. **A handle is permanent**: once claimed it can never be changed or released by the account. A `PUT` naming the handle the owner already has changes nothing and returns the state; any other handle is `HANDLE_IMMUTABLE` (409). A name somebody else holds or that is reserved is `CONFLICT`. Owner/admin only (`SITE_MANAGE`; a credential needs `sites:manage`, which no default connection has); usernames need `handle.claim` (Standard, Pro or Team, and a confirmed email).",
         "operationId": "claim_handle_v1_owners__owner_id__handle_put",
         "parameters": [
           {
@@ -39003,6 +39082,171 @@
           }
         },
         "summary": "Revoke a token",
+        "tags": [
+          "api-tokens"
+        ]
+      },
+      "patch": {
+        "description": "Records that one of your own tokens may no longer open pages to anyone without asking. The body is `{\"opens_links_without_asking\": false}` and nothing else; it can't be given back. No check reads it yet, so it doesn't change what the token can do: revoke a token to stop it.\n\nDoing it again changes nothing. A token that isn't yours, doesn't exist or is revoked is `NOT_FOUND`, as on `DELETE`. `owner_id` is the token's workspace, when it isn't your default one.\n\n**Sessions only**: an API token or connector is `FORBIDDEN`.",
+        "operationId": "update_api_token_v1_tokens__token_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Token Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "owner_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Owner Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateApiTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiTokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid credential (`UNAUTHORIZED`)."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`QUOTA_EXCEEDED`."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Credential lacks the role or scope, or names another tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "No such artifact, version, share or token for this owner."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "State conflict, e.g. releasing a version that is not `ready`."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`TOO_LARGE`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`VALIDATION_ERROR`, or a publish-pipeline error."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`RATE_LIMITED`, e.g. 30 publishes per minute per credential and per account. A team and all its workspaces are one account."
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "`NOT_IMPLEMENTED` \u2014 declared now, implemented later."
+          }
+        },
+        "summary": "Take a permission away from a token",
         "tags": [
           "api-tokens"
         ]

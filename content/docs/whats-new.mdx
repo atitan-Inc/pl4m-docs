@@ -3,6 +3,24 @@ title: What's new in 1.2
 description: What changed in Platform (pl4m.com) 1.2, and the page that covers each change.
 ---
 
+## New in 1.2.4
+
+- **Member folders are no longer named after anybody's address.** Yours has your
+  name, or "Member" if you haven't set one. Folders that had part of an address
+  as their name were renamed.
+  [Your own folder](/concepts/workspaces-and-roles#your-own-folder).
+- **No second subscription by accident.** If you start a checkout again for the
+  same plan, you get the one already open. Choosing another plan ends it, and an
+  account that already has a subscription can't buy a second one.
+- **For API callers: `link_works`** in a page's general access says whether its
+  link opens the page now. It is `false` when the link is Restricted, and when
+  the link is on but something else keeps it shut, such as the workspace's
+  setting for links or an end time that has passed. A password or sign-in does
+  not make it `false`. [Shares](/api/shares).
+- **For API callers: the audit log can answer `unknown`** for an entry's
+  `action`, `target_type` or `actor_credential`, when it is a value this version
+  doesn't know. [Quota and audit](/api/audit).
+
 ## New in 1.2.3
 
 - **Team invites are emailed,** with **Resend** on the Members page.
