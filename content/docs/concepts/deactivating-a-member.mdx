@@ -17,6 +17,7 @@ a team's owners and admins ([who may do it](#who-may-do-it)).
 | Access to the team and its workspaces | ends at their next request | ends at their next request |
 | Pages they made for the team | stay | stay |
 | Their [drafts](/concepts/workspaces-and-roles#drafts-in-a-team) | kept until they come back or are removed | deleted after 30 days, unless they rejoin |
+| Links and shares of their drafts | stop now, and do not come back | keep working until the drafts are deleted, after 30 days |
 | Team pages shared with them by name | held back: the share stays, but does not let them in | **stay shared**, unless you end them |
 | Their API keys and connected apps | stop, and do not come back | stop, and do not come back |
 | Their own part of the team's site, `/u/<their handle>/` | goes offline | goes offline |
@@ -27,6 +28,13 @@ a team's owners and admins ([who may do it](#who-may-do-it)).
 **Remove** suits somebody who is leaving but should keep a page or two you
 shared with them. **Deactivate** shuts them out of everything the team shared
 with them, and can be undone.
+
+**To close the links to their drafts, deactivate them first.** Nobody else in the
+team can open a draft that was not shared with them, not even an owner, so they
+can't close its link either. If you remove a member straight away, a link they
+sent out keeps working until the draft is deleted, after 30 days. Deactivating
+ends those links and shares now. You can still
+[remove them](#somebody-who-is-deactivated) after it.
 
 ## Deactivate somebody
 
@@ -56,8 +64,8 @@ minutes.
 
 - **Their keys and agents.** Every API key and connected app they had for the
   team stops.
-- **Links and shares of their drafts.** Nobody else can see a draft, so nobody
-  else could close its link while they are away.
+- **Links and shares of their drafts** stop now. Nobody else in the team can open
+  those drafts, so nobody else could close a link while they are away.
 - **Their pages under `/u/<their handle>/`** on the team's site go offline.
 - **Workspaces they own** pass to an owner of the team.
 - **Open invites** to their address, in the team and its workspaces, are
@@ -126,7 +134,8 @@ they can't be reactivated after it.
 - **Shares with them end.** So do shares with their personal workspace. The
   dialog says how many pages and folders stop being shared with them.
 - **Their open invites are taken back.** The dialog says how many.
-- **Their drafts are deleted after 30 days.**
+- **Their drafts are deleted after 30 days.** Links and shares of them stopped
+  when you deactivated the person.
 - **The pages they made for the team stay.**
 
 Some shares stay, because they are not only theirs. The dialog lists them under
@@ -143,6 +152,10 @@ Removing a member does not end what is shared with them by name. The **Remove**
 dialog says how many pages and folders that is, and **End these shares** ends
 them. You can do that with or without removing the person.
 
+It does not end what they shared from their own drafts either. Those links and
+shares keep working until the drafts are deleted, after 30 days. To end them
+sooner, [deactivate the person first](#deactivate-or-remove).
+
 You can't end a share inside [another member's own
 folder](/concepts/workspaces-and-roles#your-own-folder). Only that member can.
 
@@ -154,13 +167,17 @@ folder](/concepts/workspaces-and-roles#your-own-folder). Only that member can.
 ## If you invite their address
 
 If you invite an address that belongs to somebody deactivated, no invite is
-made. The form says who it is, for example "This is Sam Lee, deactivated on Mar
-3, 2027", and asks what you meant:
+made. The form says who it is, with their address, for example "This is Sam Lee
+(sam@example.com), deactivated on Mar 3, 2027." If you may act on them, it asks
+what you meant:
 
 - **Reactivate** brings them back.
 - **Somebody else** is for when the address belongs to another person now. It
   removes the deactivated person for good, then invites the address. You see
   what the removal ends before you choose **Remove and invite**.
+
+**If you are an admin and they were an owner or admin,** you get neither button.
+The form says "Only an Owner can bring them back or remove them."
 
 If the removal works and the invite is then refused, the removal stands, and the
 page says so.
