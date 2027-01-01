@@ -3,7 +3,7 @@ title: App permissions
 description: How a connected app asks Platform (pl4m.com) for more access, and how you allow it, refuse it or take it away.
 ---
 
-An app you connect holds the permissions you approved and nothing else.
+An app you connect holds the permissions you **left ticked** and nothing else.
 [What an app can do](/connect#what-an-app-can-do) lists them. This page is about
 changing them later.
 
@@ -23,7 +23,8 @@ It never reaches a workspace you aren't in.
 If an app calls a tool it has no permission for, Platform refuses the call and
 tells the app which permission is missing. What you see depends on the app:
 
-- it may open Platform's approval page again by itself, or
+- it may open the page you connected it on again by itself, where you
+  [choose what is new](#when-an-app-connects-again), or
 - it may show you a link to a page on `app.pl4m.com`.
 
 Nothing changes until you decide. The link works for thirty minutes, and only
@@ -32,10 +33,10 @@ request isn't available.
 
 ## What the page shows
 
-Check these before you allow anything:
+This is the page behind the link. Check these before you allow anything:
 
 - **The name the app gave itself.** It is not a verified identity.
-- **Where its sign-in code went.** If you don't recognise the address, don't
+- **Where its sign-in code went.** If you don't recognize the address, don't
   allow it. If Platform doesn't know which address was used, it lists every
   address the app registered.
 - **What the app was trying to do**, when, and in which workspace. That can be
@@ -59,10 +60,14 @@ the permission another way in the meantime, the page says it already has it.
 
 ## When an app connects again
 
-Connecting an app you have already connected makes a new connection. If it asks
-for less than before, the new one doesn't get the rest, but **the earlier one
-keeps it**: you may be using the app on another device. To take a permission
-away everywhere, use **Remove** or **Disconnect** below.
+Connecting an app you have already connected makes a new connection. The page
+shows what is new, what the app already has, and what the new connection won't
+have. You can untick what is new. That counts as a "no",
+[as below](#if-you-say-no).
+
+If the app asks for less than before, the new connection doesn't get the rest,
+but **the earlier one keeps it**: you may be using the app on another device. To
+take a permission away everywhere, use **Remove** or **Disconnect** below.
 
 ## If you say no
 
@@ -72,6 +77,9 @@ Any other link it already showed you for the same permission stops working too.
 
 You can change your mind sooner: choose **Let it ask again** under Connected
 apps. That grants nothing. The app can ask, and you decide then.
+
+Leaving something out the first time you connect an app to a workspace isn't
+remembered as a "no": the app can ask as soon as it needs it.
 
 ## Connected apps
 

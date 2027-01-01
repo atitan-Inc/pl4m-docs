@@ -64,26 +64,28 @@ Two details worth knowing:
 
 ### What an app can do
 
-The approval page lists what the app is asking for, in plain sentences, and
-names the workspace it will act in. Read both before you approve. Approving
-publishes nothing by itself.
+The page you approve it on lists what the app is asking for, in plain words, and
+names the workspace it will work in. Everything starts ticked. **Untick what you
+don't want it to do**, then choose **Connect**. If the app needs something you
+left out, it can [ask you later](/connect/app-permissions#when-an-app-needs-more).
+Connecting publishes nothing by itself.
 
-An app that asks for nothing special gets these five permissions:
+An app that doesn't name the permissions it wants asks for these five:
 
 | Permission | Lets the app |
 |---|---|
-| `artifacts:read` | list and read your artifacts, folders, tags and comments, download files, and see view counts, usage and the activity log |
-| `artifacts:write` | publish, release, roll back, rename, tag, file and delete artifacts, manage folders, and post comments |
-| `shares:write` | share artifacts and folders with people, see who has access, change who can open an artifact, and take access back |
+| `artifacts:read` | list and read your artifacts, folders, tags and comments, and download files |
+| `artifacts:write` | publish, release, roll back, rename, tag and file artifacts, show your drafts to your team, manage and delete folders, and post comments |
+| `shares:write` | share artifacts and folders with people, change the password or sign-in on an artifact's link, and take access back |
 | `sites:read` | see what is on your site and who can read it |
 | `sites:write` | put pages on your site, move and remove them, and change its index |
 
-**No app gets `sites:manage` unless it asks and you approve it.** That is the
-permission to:
+**No app gets `sites:manage` unless it asks and you approve it.** If it is on the
+page when you connect an app, it starts ticked like the rest, so untick it if you
+don't want the app to have it. `sites:manage` is the permission to:
 
 - claim your username, which is permanent
-- add, change or remove a custom domain
-- make your site public or members-only
+- add, check or remove a custom domain
 
 Five tools need it: `check_username`, `claim_username`, `add_domain`,
 `check_domain` and `remove_domain`. Every other tool on this page works without
@@ -183,13 +185,13 @@ includes 25 folders; sharing one needs Standard, Pro or Team.
 
 ### Tags
 
-[Tags](/concepts/tags) organise; they never change who can read anything.
+[Tags](/concepts/tags) organize; they never change who can read anything.
 
 | Tool | What it does |
 |---|---|
 | `list_tags` | the workspace's tags, with how many artifacts carry each |
-| `create_tag` | create a tag, with an optional colour |
-| `update_tag` | rename or recolour a tag; every artifact carrying it carries the new name |
+| `create_tag` | create a tag, with an optional color |
+| `update_tag` | rename or recolor a tag; every artifact carrying it carries the new name |
 | `delete_tag` | delete a tag. It comes off every artifact; the artifacts stay |
 | `tag_artifact` | add, remove or replace an artifact's tags, by name |
 
@@ -334,7 +336,7 @@ it does not take, with `VALIDATION_ERROR`, and then reads and writes nothing.
 
 Some of what a tool result carries was written by a person: an artifact title, a
 file name from inside an uploaded archive, a name a connector chose for itself.
-Every string is sanitised on the way out — control characters, and the invisible
+Every string is sanitized on the way out — control characters, and the invisible
 and bidirectional formatting characters that make text display differently from
 what it contains, are removed, and long strings are clamped with the truncation
 marked. On the way in they are refused rather than stripped, because a title is
@@ -365,7 +367,7 @@ quietly:
    pathological directory is refused rather than uploaded.
 5. **Not `$HOME`, `/`, or a filesystem root.** "Publish my home directory" is
    not a request a person makes; it is what an instruction smuggled into content
-   an agent was summarising looks like.
+   an agent was summarizing looks like.
 
 You have to be able to see that your `.env` was left out — and to notice when
 something you wanted was.
