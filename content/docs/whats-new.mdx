@@ -41,7 +41,8 @@ description: What changed in Platform (pl4m.com) 1.2, and the page that covers e
   ```
 
   Here version 8 isn't live. To publish over both, bring your copy up to date and
-  send version 7 as `base_version_id` and version 8 as `newest_version_id`.
+  send version 7's `id` as `base_version_id` and version 8's `id` as
+  `newest_version_id`, not their numbers.
   `newest` is left out if you may not see that version. Without
   `base_version_id`, nothing is checked.
 - **For API callers: a new reason for `429 RATE_LIMITED`.** If something else is

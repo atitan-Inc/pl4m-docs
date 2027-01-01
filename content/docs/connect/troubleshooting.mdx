@@ -122,7 +122,9 @@ retrying will not help.
 
 ## `RATE_LIMITED`
 
-You hit a metered limit. Over MCP the result carries no `Retry-After` value
+You hit a metered limit, or the message is "something else is being saved here
+right now": nothing was saved, so wait a few seconds and send the same call again.
+Over MCP the result carries no `Retry-After` value
 (the REST API sends that header). The link
 check (`check_site_links`) is [metered per hour](/concepts/sites#checking-links).
 `plan_mount` and `plan_move_route` spend the same hourly budget but are never
