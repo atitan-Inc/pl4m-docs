@@ -12,7 +12,7 @@ If your client can add a remote MCP server, this is the whole of what it needs.
 | URL | `https://app.pl4m.com/mcp` |
 | Transport | Streamable HTTP (`POST`) |
 | Protocol revision | negotiated at `initialize` |
-| Tools | discovered with `tools/list`: 48 of them |
+| Tools | discovered with `tools/list`: 51 of them |
 
 ## Credentials
 
@@ -62,10 +62,16 @@ only one should still find the authorization server.
   ignored when matching, as RFC 8252 requires, because a native client is given
   an ephemeral port by the operating system and cannot have registered it.
 
+## What a person can leave out
+
+- **Fewer permissions than you asked for.** A person can leave some out. Read
+  `scope` in the token response. On a refresh, leave `scope` out, or name only
+  what you hold: naming more is `invalid_scope`.
+
 ## Known gaps
 
 - **Client ID Metadata Documents are not implemented.** The current revision
-  deprecates dynamic client registration in favour of them; registration is
+  deprecates dynamic client registration in favor of them; registration is
   what is built here, and the specification keeps it for exactly this case.
 - **The `scope` parameter is absent from the `401` challenge.** Scope is
   enforced per tool, so the transport requires none to reach `tools/list`. A call

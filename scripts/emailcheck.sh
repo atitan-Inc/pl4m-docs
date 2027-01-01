@@ -8,9 +8,9 @@
 # https://pl4m.com are fine: only an @ before the domain matches, or %40, which
 # is how a URL can spell it.
 #
-# One file is exempt: openapi/pl4m.json, a verbatim snapshot of the service
-# contract that is never edited here and still carries an old address. Nothing
-# publishes it directly. scripts/openapi-public.mjs overrides the address in the
+# One file is exempt: openapi/pl4m.json, a snapshot of the service contract
+# (openapi/SOURCE.md says what is in it), which still carries an old address.
+# Nothing publishes it directly. scripts/openapi-public.mjs overrides the address in the
 # public document and fails if that document still contains an old one.
 # Every other tracked file is checked, this one included, so it avoids writing
 # such an address too.

@@ -1,6 +1,6 @@
 ---
 title: The MCP server
-description: Two transports, two kinds of credential, and 48 tools.
+description: Two transports, two kinds of credential, and 51 tools.
 ---
 
 The MCP server of Platform (pl4m.com) is **the primary way content gets into Platform**. A person says
@@ -64,26 +64,28 @@ Two details worth knowing:
 
 ### What an app can do
 
-The approval page lists what the app is asking for, in plain sentences, and
-names the workspace it will act in. Read both before you approve. Approving
-publishes nothing by itself.
+The page you approve it on lists what the app is asking for, in plain words, and
+names the workspace it will work in. Everything starts ticked. **Untick what you
+don't want it to do**, then choose **Connect**. If the app needs something you
+left out, it can [ask you later](/connect/app-permissions#when-an-app-needs-more).
+Connecting publishes nothing by itself.
 
-An app that asks for nothing special gets these five permissions:
+An app that doesn't name the permissions it wants asks for these five:
 
 | Permission | Lets the app |
 |---|---|
-| `artifacts:read` | list and read your artifacts, folders, tags and comments, download files, and see view counts, usage and the activity log |
-| `artifacts:write` | publish, release, roll back, rename, tag, file and delete artifacts, manage folders, and post comments |
-| `shares:write` | share artifacts and folders with people, see who has access, change who can open an artifact, and take access back |
+| `artifacts:read` | list and read your artifacts, folders, tags and comments, and download files |
+| `artifacts:write` | publish, release, roll back, rename, tag and file artifacts, show your drafts to your team, manage and delete folders, and post comments |
+| `shares:write` | share artifacts and folders with people, change the password or sign-in on an artifact's link, and take access back |
 | `sites:read` | see what is on your site and who can read it |
 | `sites:write` | put pages on your site, move and remove them, and change its index |
 
-**No app gets `sites:manage` unless it asks and you approve it.** That is the
-permission to:
+**No app gets `sites:manage` unless it asks and you approve it.** If it is on the
+page when you connect an app, it starts ticked like the rest, so untick it if you
+don't want the app to have it. `sites:manage` is the permission to:
 
 - claim your username, which is permanent
-- add, change or remove a custom domain
-- make your site public or members-only
+- add, check or remove a custom domain
 
 Five tools need it: `check_username`, `claim_username`, `add_domain`,
 `check_domain` and `remove_domain`. Every other tool on this page works without
@@ -128,7 +130,7 @@ CI](/deploy-from-ci).
 
 ## The tools
 
-There are 48 of them. `tools/list` is the authority (the schemas and
+There are 51 of them. `tools/list` is the authority (the schemas and
 descriptions there are written for an agent rather than for this table), but
 this is the shape of the surface. For prompts that use them, see [worked
 examples](/connect/examples); if something goes wrong, see
@@ -183,13 +185,13 @@ includes 25 folders; sharing one needs Standard, Pro or Team.
 
 ### Tags
 
-[Tags](/concepts/tags) organise; they never change who can read anything.
+[Tags](/concepts/tags) organize; they never change who can read anything.
 
 | Tool | What it does |
 |---|---|
 | `list_tags` | the workspace's tags, with how many artifacts carry each |
-| `create_tag` | create a tag, with an optional colour |
-| `update_tag` | rename or recolour a tag; every artifact carrying it carries the new name |
+| `create_tag` | create a tag, with an optional color |
+| `update_tag` | rename or recolor a tag; every artifact carrying it carries the new name |
 | `delete_tag` | delete a tag. It comes off every artifact; the artifacts stay |
 | `tag_artifact` | add, remove or replace an artifact's tags, by name |
 
@@ -212,13 +214,14 @@ Comments need comment access on the artifact; without it the answer is
 
 ### Sites
 
-These ten manage a site directly, and `mount_artifact` is the one whose job is
-to make a page readable there. They are not the only way a page reaches a
-site: filing it in a folder that is published to the site, or releasing a new
-version of a page that is already mounted, can too (see [what each tool can
+These thirteen manage a site directly. `mount_artifact` and `mount_folder` are
+the two whose job is to make pages readable there: one page, or [a whole
+folder](/concepts/folders#ask-your-agent-to-publish-a-folder). They are not the
+only way a page reaches a site: filing it in a folder that is published to the
+site, or releasing a new version of a page that is already mounted, can too (see [what each tool can
 change](#what-each-tool-can-change)). A site needs Standard, Pro or Team.
-`list_site`, `get_site_manifest` and `check_site_links` only read; `plan_mount`
-and `plan_move_route` are [dry
+`list_site`, `get_site_manifest` and `check_site_links` only read; `plan_mount`,
+`plan_mount_folder` and `plan_move_route` are [dry
 runs](/concepts/sites#before-you-mount-dry-runs). `plan_mount`,
 `plan_move_route` and `check_site_links` each spend one of the account's hourly
 link checks.
@@ -228,6 +231,9 @@ link checks.
 | `plan_mount` | what `mount_artifact` would do — conflicts, exposure, broken links — with nothing written |
 | `mount_artifact` | put an artifact at a path on the site — **this makes it readable by the audience of that part of the site** |
 | `unmount` | take it off again |
+| `plan_mount_folder` | what `mount_folder` would do: each page's path and who could read it there, the pages it would skip and why, and what happens to pages added later. Nothing is published |
+| `mount_folder` | put every page in a folder, subfolders included, on the site under one path. **This makes them readable by the audience of that part of the site.** `include_new` is required and decides about pages added later; `previewed_artifact_ids` limits it to pages the dry run listed |
+| `unmount_folder` | take a published folder off the site. Pages mounted one at a time stay up, and so do pages that another published folder, above or inside it, put there |
 | `plan_move_route` | what `move_route` would do — route changes, the 301s it leaves and repoints, conflicts, broken links — with nothing moved |
 | `move_route` | move a path, leaving a 301 behind unless `leave_redirect` is false |
 | `list_site` | everything routed on the site, where, and who can read it |
@@ -236,8 +242,9 @@ link checks.
 | `configure_index` | move the built-in index, change what it lists, or switch it off |
 | `create_site_sign_in_url` | a five-minute sign-in URL for a members-only site; for a public site, its address, with nothing created. The address to give people is `address`, and `site.address` from `list_site` |
 
-`unmount` and `move_route` need both `sites:read` and `sites:write`, because each
-resolves a path into a route before changing it. `mount_artifact` needs only the
+`unmount`, `unmount_folder` and `move_route` need both `sites:read` and
+`sites:write`, because each looks up what is on the site before changing it.
+`mount_artifact`, `mount_folder` and `plan_mount_folder` need only the
 write — so a credential with write alone can mount and cannot unmount, and the
 refusal says exactly that. `plan_move_route` needs `sites:read`.
 
@@ -267,8 +274,9 @@ replaced: see
 
 - **Read only:** `list_artifacts`, `get_artifact`, `list_versions`,
   `download_version`, `list_orgs`, `list_workspaces`, `list_tags`,
-  `list_folders`, `list_comments`, `plan_mount`, `plan_move_route`, `list_site`,
-  `get_site_manifest`, `check_site_links`, `check_username` and `list_domains`.
+  `list_folders`, `list_comments`, `plan_mount`, `plan_mount_folder`,
+  `plan_move_route`, `list_site`, `get_site_manifest`, `check_site_links`,
+  `check_username` and `list_domains`.
 - **Mint a URL, and change nothing else:** `get_preview_url` mints a
   60-second URL for one version, and `create_site_sign_in_url` mints a
   five-minute sign-in URL for a members-only site (for a public site it
@@ -278,8 +286,8 @@ replaced: see
   `reply_comment`, `resolve_comment` and `reopen_comment`.
 - **Changes your site's setup, and puts nothing live:** `add_domain`.
 - **Take access away:** `revoke_share`, `revoke_folder_share`, `unmount`,
-  `remove_domain`, which stops a live domain and every link to it, and
-  `delete_folder`, which ends access through the deleted folders' shares and
+  `unmount_folder`, `remove_domain`, which stops a live domain and every link to
+  it, and `delete_folder`, which ends access through the deleted folders' shares and
   takes their pages off any site they were published to.
 - **Can make something readable by other people:**
   - `share` (it emails the person), `share_folder` and `share_with_team`;
@@ -290,7 +298,7 @@ replaced: see
   - `update_artifact` (a new slug can add a path on a published folder);
   - `release_version` and `rollback`, which change the version a site, a
     shared reader or a link holder sees;
-  - `mount_artifact`, `move_route` and `configure_index`;
+  - `mount_artifact`, `mount_folder`, `move_route` and `configure_index`;
   - `claim_username`, because pages already on a public site can be opened at the
     new address at once, and `check_domain`, which can put a domain live;
   - `delete_folder` with `recursive`, because moving its artifacts out
@@ -334,7 +342,7 @@ it does not take, with `VALIDATION_ERROR`, and then reads and writes nothing.
 
 Some of what a tool result carries was written by a person: an artifact title, a
 file name from inside an uploaded archive, a name a connector chose for itself.
-Every string is sanitised on the way out — control characters, and the invisible
+Every string is sanitized on the way out — control characters, and the invisible
 and bidirectional formatting characters that make text display differently from
 what it contains, are removed, and long strings are clamped with the truncation
 marked. On the way in they are refused rather than stripped, because a title is
@@ -365,14 +373,15 @@ quietly:
    pathological directory is refused rather than uploaded.
 5. **Not `$HOME`, `/`, or a filesystem root.** "Publish my home directory" is
    not a request a person makes; it is what an instruction smuggled into content
-   an agent was summarising looks like.
+   an agent was summarizing looks like.
 
 You have to be able to see that your `.env` was left out — and to notice when
 something you wanted was.
 
 ## Revoking access does not recall a URL already minted
 
-Revoking a token, deleting a personal token, or removing the member whose
+Revoking a token, deleting a personal token, or removing or
+[deactivating](/concepts/deactivating-a-member) the member whose
 consent a connector hangs off all take effect on the **next call**: every
 credential is looked up on every request, so there is no cached grant to wait
 out.

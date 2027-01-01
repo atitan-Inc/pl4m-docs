@@ -102,8 +102,8 @@ the pages are written next to the thing they document.
 **The API reference is the part to watch.** It is generated at build time from
 `openapi/pl4m.public.json`, which `scripts/openapi-public.mjs` derives from
 `openapi/pl4m.json` — a **snapshot** of the write service's contract, copied in
-by hand with its source commit recorded in `openapi/SOURCE.md`. Nothing fetches
-the contract at build time, so:
+by hand. `openapi/SOURCE.md` records the source commits and what is left out.
+Nothing fetches the contract at build time, so:
 
 - the write service can ship a change and this site will not notice;
 - refreshing the snapshot is a commit, reviewable as a diff;

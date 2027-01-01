@@ -1,6 +1,6 @@
 ---
 title: Worked examples
-description: Six prompts for the MCP server of Platform (pl4m.com), the tool each one uses, and what comes back.
+description: Seven prompts for the MCP server of Platform (pl4m.com), the tools each one uses, and what comes back.
 ---
 
 These work in any client that has [connected](/connect). Your agent picks the
@@ -94,6 +94,26 @@ doesn't have it. Then the DNS records to add at your provider. Adding the domain
 never makes it live; a check can, once the records are found and the certificate
 is ready. [Custom domains](/concepts/custom-domains#ask-your-agent) has the steps,
 and what happens when you remove one.
+
+## 7. Publish a folder to your site
+
+> Publish my docs folder at /docs/. Show me the list first.
+
+**Tools:** `list_folders` to find the folder, `plan_mount_folder` for the list, then
+`mount_folder` once you say yes. A site needs Standard, Pro or Team; on a team's
+site you need to be an owner or admin.
+
+**You get:** first, each page with the address it would have and who could read it
+there, and the pages that would be skipped, with the reason. Nothing is published
+yet. On a personal site every page is public to anyone on the internet; on a team's
+site that part of the site decides, and it may be members-only. A page's own
+password or sign-in doesn't count there.
+
+Say what should happen to pages you add to the folder later. With `include_new` on
+they go up by themselves when whoever adds them may publish there, and otherwise
+wait for an admin; with it off they stay off the site. After `mount_folder` you get
+the pages that are on the site now. `unmount_folder` takes the folder off again.
+See [folders](/concepts/folders#ask-your-agent-to-publish-a-folder).
 
 If a call fails, [troubleshooting](/connect/troubleshooting) has the causes and
 fixes.

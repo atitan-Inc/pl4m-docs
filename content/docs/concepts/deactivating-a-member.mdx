@@ -1,0 +1,249 @@
+---
+title: Deactivate a team member
+description: Take somebody out of a team and keep what they had, bring them back later, or remove them for good.
+---
+
+Somebody is on leave, between contracts, or leaving and you are not sure what
+they still own. **Deactivate** takes away their access to the team and keeps
+what they had, so you can bring them back.
+
+Everything here is in the team's settings, under **Members & roles**. It is for
+a team's owners and admins ([who may do it](#who-may-do-it)).
+
+## Deactivate or Remove
+
+| | Deactivate | Remove |
+|---|---|---|
+| Access to the team and its workspaces | ends at their next request | ends at their next request |
+| Pages they made for the team | stay | stay |
+| Their [drafts](/concepts/workspaces-and-roles#drafts-in-a-team) | kept until they come back or are removed | deleted after 30 days, unless they rejoin |
+| Links and shares of their drafts | stop now, and do not come back | keep working until the drafts are deleted, after 30 days |
+| Team pages shared with them by name | held back: the share stays, but does not let them in | **stay shared**, unless you end them |
+| Their API keys and connected apps | stop, and do not come back | stop, and do not come back |
+| Open invites to their address | canceled if they had confirmed the address, otherwise held back | canceled, confirmed or not |
+| Their own part of the team's site, `/u/<their handle>/` | goes offline | goes offline |
+| Their role, and the roles workspaces gave them | remembered | gone |
+| Their [publisher place](/concepts/teams#publishers-and-viewers) | free for somebody else | free for somebody else |
+| To bring them back | **Reactivate** | invite them again |
+
+**Remove** suits somebody who is leaving but should keep a page or two you
+shared with them. **Deactivate** shuts them out of everything the team shared
+with them, and can be undone.
+
+**Removing a member also cancels any open invites to their address,** to the team
+and to all its workspaces, so an old invite can't let them back in. A new invite
+you send afterwards works. The same goes for somebody who is already deactivated
+when you remove them.
+
+**To close the links to their drafts, deactivate them first.** Nobody else in the
+team can open a draft that was not shared with them, not even an owner, so they
+can't close its link either. If you remove a member straight away, a link they
+sent out keeps working until the draft is deleted, after 30 days. Deactivating
+ends those links and shares now. You can still
+[remove them](#somebody-who-is-deactivated) after it.
+
+## Deactivate somebody
+
+1. Open the team's settings and choose **Members & roles**.
+2. Choose **Deactivate** beside the person.
+3. Read what stays and what does not come back, then choose **Deactivate**.
+
+They move to a **Deactivated** group on the same page.
+
+## What happens when you deactivate
+
+**Their access** ends at their next request, in the team and all its
+workspaces. A page they already have open can keep working for up to 5 more
+minutes.
+
+**What stays:**
+
+- **Their pages** stay where they are, and the team goes on using them.
+- **Their drafts** wait, with no time limit. Nobody else can open them. They
+  still count towards the team's storage.
+- **Their own folder** stays, marked as a former member's, as when
+  [somebody leaves](/concepts/workspaces-and-roles#your-own-folder).
+- **Pages shared with them** stay shared, but the shares are held back. That
+  includes a page shared through a folder, or with their personal workspace.
+
+**What ends, and does not come back:**
+
+- **Their keys and agents.** Every API key and connected app they had for the
+  team stops.
+- **Links and shares of their drafts** stop now. Nobody else in the team can open
+  those drafts, so nobody else could close a link while they are away.
+- **Their pages under `/u/<their handle>/`** on the team's site go offline.
+- **Workspaces they own** pass to an owner of the team.
+- **Open invites** to their address, in the team and its workspaces, are
+  revoked. One to an address they haven't confirmed yet stays open, but doesn't
+  let them in while they are deactivated. Removing them cancels it.
+
+<Callout type="warn">
+  **"Anyone with the link" still opens for them,** as it does for any stranger.
+  If a page should be closed to them, change its [general
+  access](/concepts/sharing-and-links) too.
+</Callout>
+
+## The email they get
+
+They get one short email. The subject is "Your access to Acme has ended", with
+your team's name. It says that their pages and drafts there are kept, and that
+an owner or admin of the team can restore their access. It does not say who did
+it or why, and it names no pages.
+
+- **At most one a day** for each person in each team, however often you switch
+  them off and on.
+- **None when they come back.** Tell them yourself.
+- **It is sent once.** If it does not arrive, it is not sent again.
+
+While somebody is deactivated, they get no new emails about team pages they
+can't open. One that was already on its way can still arrive.
+
+## Reactivate somebody
+
+1. On **Members & roles**, find them under **Deactivated**.
+2. Choose **Reactivate**, then **Reactivate** again to confirm.
+
+| Comes back | Does not come back |
+|---|---|
+| their role in the team | API keys and connected apps: they set them up again |
+| the roles workspaces had given them | a role in a workspace that is archived by now. The page tells you which |
+| their drafts, however long it has been | links and shares of their drafts |
+| the shares that were held back | their pages under `/u/<their handle>/` on the site |
+| their own folder, unless it was given to somebody else or made an ordinary folder | owning a workspace: they return as its admin |
+
+### If the team is full
+
+A team has up to [10 publishers](/concepts/teams#publishers-and-viewers), and
+somebody deactivated does not hold a place. If all the places are filled when
+you reactivate somebody who could publish, it is refused and nothing changes.
+You can:
+
+- free a place, then choose **Try again**; or
+- choose **Reactivate as a Viewer**.
+
+<Callout type="warn">
+  **As a Viewer, their old roles are not kept.** They come back as a viewer in
+  the team and in all their workspaces. Somebody has to give them each role
+  again.
+</Callout>
+
+This can also happen to somebody who was a viewer of the team, if they could
+publish in one of its workspaces.
+
+## Remove somebody for good
+
+### Somebody who is deactivated
+
+Choose **Remove** beside them under **Deactivated**. **This cannot be undone**:
+they can't be reactivated after it.
+
+- **Shares with them end.** So do shares with their personal workspace. The
+  dialog says how many pages and folders stop being shared with them.
+- **Their open invites are canceled,** to the team and its workspaces, also one
+  to an address they haven't confirmed. The dialog says how many you can see.
+- **Their drafts are deleted after 30 days.** Links and shares of them stopped
+  when you deactivated the person.
+- **The pages they made for the team stay.**
+
+Some shares stay, because they are not only theirs. The dialog lists them under
+**These stay shared, and can open for them again**, each with **End that share**
+if you may end it:
+
+- a page shared with **another team they are in**, which has other people too
+- a page shared with **an account that got one of their addresses later**, which
+  may be somebody else
+
+### Somebody who is still a member
+
+**Their open invites are canceled too,** to the team and all its workspaces, even
+if they haven't confirmed the address. The dialog says how many you can see. An
+admin can't remove somebody who has an open invite as an owner or admin: ask an
+owner, or have that invite revoked first.
+
+Removing a member does not end what is shared with them by name. The **Remove**
+dialog says how many pages and folders that is, and **End these shares** ends
+them. You can do that with or without removing the person.
+
+It does not end what they shared from their own drafts either. Those links and
+shares keep working until the drafts are deleted, after 30 days. To end them
+sooner, [deactivate the person first](#deactivate-or-remove).
+
+You can't end a share inside [another member's own
+folder](/concepts/workspaces-and-roles#your-own-folder). Only that member can.
+
+<Callout>
+  **You only see what you can open.** Both dialogs leave out pages and folders
+  that are not visible to you, and say "Only what you can see is shown."
+</Callout>
+
+## If you invite their address
+
+If you invite an address that belongs to somebody deactivated, no invite is
+made. The form says who it is, with their address, for example "This is Sam Lee
+(sam@example.com), deactivated on Mar 3, 2027." If you may act on them, it asks
+what you meant:
+
+- **Reactivate** brings them back.
+- **Somebody else** is for when the address belongs to another person now. It
+  removes the deactivated person for good, then invites the address. You see
+  what the removal ends before you choose **Remove and invite**.
+
+**If you are an admin and they were an owner or admin,** you get neither button.
+The form says "Only an Owner can bring them back or remove them."
+
+If the removal works and the invite is then refused, the removal stands, and the
+page says so.
+
+## Who may do it
+
+| | Deactivate, reactivate, or remove once deactivated |
+|---|---|
+| **Owner of the team** | anybody except themselves |
+| **Admin of the team** | members and viewers |
+| **Member or viewer** | nobody |
+
+- **Only an owner can act on an owner or admin.** An admin sees them under
+  **Deactivated**, with no buttons.
+- **Nobody can deactivate themselves.** You can leave the team instead.
+- **Deactivating is for a team,** not for one of its workspaces. To take
+  somebody out of one workspace, remove them there.
+- **"Admin (workspace only)"** is an older role that some teams still have. An
+  admin of the team can remove somebody with that role, but only an owner can
+  deactivate them.
+
+**With an API key,** you need `members:write` for a member or viewer, and
+`tokens:write` as well for an owner or admin of the team or of one of its
+workspaces. Your own role applies too. A connected app can't do any of this. See
+[the API](/api/owners#deactivate-a-team-member).
+
+## What other people see
+
+| Who | What they are told |
+|---|---|
+| **The team's owners and admins** | who is deactivated and since when |
+| **Other people in the team** | "This person can't open this team's pages right now", and only if they share with the person or address the member list showed them |
+| **Everybody else**, such as an editor from outside the team | nothing. A share they make is held back |
+
+- **In Share,** a share that is held back is marked **no access**: "Deactivated
+  in this team. This share doesn't let them in." It says what they can do again
+  if they come back. Owners and admins see the mark on every such share. Other
+  people in the team see it only where the share names the person as the member
+  list did.
+- **A new share with them is refused** for everybody who is told. Owners and
+  admins also get a link to the Members page.
+- **Under Usage & storage,** **Drafts of deactivated members** shows owners and
+  admins how many items there are, their size, and from how many people. It
+  names nobody.
+- **The Audit log** says, for example, "Deactivated Sam Lee", "Reactivated Sam
+  Lee as a Member" and "Removed Sam Lee, who was deactivated". What ended with it
+  has the reason beside it: "Stopped sharing a page by link, because its
+  author was deactivated".
+
+## Related
+
+- [Workspaces and roles](/concepts/workspaces-and-roles): inviting people, and
+  what each role can do.
+- [Teams](/concepts/teams#publishers-and-viewers): publishers, viewers and the
+  limit of 10.
+- [Sharing and links](/concepts/sharing-and-links): sharing by name and by link.

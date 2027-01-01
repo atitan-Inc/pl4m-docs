@@ -3,6 +3,55 @@ title: What's new in 1.2
 description: What changed in Platform (pl4m.com) 1.2, and the page that covers each change.
 ---
 
+## New in 1.2.5
+
+- **Choose what an app may do when you connect it.** Everything it asks for
+  starts ticked. Untick what you don't want, then choose **Connect**.
+  [What an app can do](/connect#what-an-app-can-do).
+- **Deactivate a team member, and bring them back.** They lose access to the team,
+  and their pages, drafts and roles are kept. The Remove dialog now also says
+  what stays shared with somebody, and can end it.
+  [Deactivate a team member](/concepts/deactivating-a-member).
+- **Removing a member also cancels open invites to them,** so an old invite can't
+  let them back in.
+  [Deactivate or Remove](/concepts/deactivating-a-member#deactivate-or-remove).
+- **Publish a whole folder by asking your agent.** Ask for the list first: it
+  shows each page, its address and who could read it.
+  [Ask your agent to publish a folder](/concepts/folders#ask-your-agent-to-publish-a-folder).
+- **Agents use the CLI for files you already have.** An agent connected over HTTP
+  is now told to publish an existing file or folder with `npx @pl4m/cli publish`
+  if it can run commands, instead of retyping it. You sign in to the CLI once.
+  [The CLI](/cli#publishing).
+- **For API callers: publish only if nobody else has.** When you publish to a page
+  that exists, `POST /v1/publish` also takes `base_version_id`: the version that
+  was live when you took your copy, or the newest finished one if nothing was
+  live. If another version is live by now, or a newer one was added, you get
+  `409 CONFLICT` and nothing is published. `details` names the versions the page
+  has:
+
+  ```json
+  {
+    "code": "CONFLICT",
+    "message": "this page has changed since the version your copy is based on",
+    "details": {
+      "live": { "id": "…", "seq": 7 },
+      "newest": { "id": "…", "seq": 8 }
+    }
+  }
+  ```
+
+  Here version 8 isn't live. To publish over both, bring your copy up to date and
+  send version 7's `id` as `base_version_id` and version 8's `id` as
+  `newest_version_id`, not their numbers.
+  `newest` is left out if you may not see that version. Without
+  `base_version_id`, nothing is checked.
+- **For API callers: a new reason for `429 RATE_LIMITED`.** If something else is
+  being saved in the same place and isn't done within about 15 seconds, the
+  message is "something else is being saved here right now", with
+  `Retry-After: 5`. Nothing was saved: wait, then send the same request again. If
+  part of a request was already saved, you get another error, and its `hint` says
+  what to do.
+
 ## New in 1.2.4
 
 - **Member folders are no longer named after anybody's address.** Yours has your
