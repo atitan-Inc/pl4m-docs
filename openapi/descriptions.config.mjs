@@ -701,6 +701,12 @@ export const descriptions = {
     "The person's team role, `owner` or `admin`, or null. Always null on a personal owner.",
   "/components/schemas/MemberResponse/properties/team_role/description":
     "The person's one role: the team role if there is one, else the workspace role. `PUT /v1/owners/{owner_id}/members/{user_id}/role` sets it.",
+  "/components/schemas/ReactivatedMemberResponse/properties/open_invites/description":
+    "How many open invites removing this person would cancel, of those you may read. Null when you may not read invites here.",
+  "/components/schemas/ReactivatedMemberResponse/properties/org_role/description":
+    "The person's team role, `owner` or `admin`, or null.",
+  "/components/schemas/ReactivatedMemberResponse/properties/team_role/description":
+    "The person's one role: the team role if there is one, else the workspace role. `viewer` if you sent `as_viewer`.",
   "/components/schemas/OwnerInviteResponse/properties/org_role/description":
     "`admin` for an invite as a team admin.",
   "/components/schemas/OwnerInviteResponse/properties/claimed_role/description":
