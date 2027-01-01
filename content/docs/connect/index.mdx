@@ -1,6 +1,6 @@
 ---
 title: The MCP server
-description: Two transports, two kinds of credential, and 48 tools.
+description: Two transports, two kinds of credential, and 51 tools.
 ---
 
 The MCP server of Platform (pl4m.com) is **the primary way content gets into Platform**. A person says
@@ -130,7 +130,7 @@ CI](/deploy-from-ci).
 
 ## The tools
 
-There are 48 of them. `tools/list` is the authority (the schemas and
+There are 51 of them. `tools/list` is the authority (the schemas and
 descriptions there are written for an agent rather than for this table), but
 this is the shape of the surface. For prompts that use them, see [worked
 examples](/connect/examples); if something goes wrong, see
@@ -214,13 +214,14 @@ Comments need comment access on the artifact; without it the answer is
 
 ### Sites
 
-These ten manage a site directly, and `mount_artifact` is the one whose job is
-to make a page readable there. They are not the only way a page reaches a
-site: filing it in a folder that is published to the site, or releasing a new
-version of a page that is already mounted, can too (see [what each tool can
+These thirteen manage a site directly. `mount_artifact` and `mount_folder` are
+the two whose job is to make pages readable there: one page, or [a whole
+folder](/concepts/folders#ask-your-agent-to-publish-a-folder). They are not the
+only way a page reaches a site: filing it in a folder that is published to the
+site, or releasing a new version of a page that is already mounted, can too (see [what each tool can
 change](#what-each-tool-can-change)). A site needs Standard, Pro or Team.
-`list_site`, `get_site_manifest` and `check_site_links` only read; `plan_mount`
-and `plan_move_route` are [dry
+`list_site`, `get_site_manifest` and `check_site_links` only read; `plan_mount`,
+`plan_mount_folder` and `plan_move_route` are [dry
 runs](/concepts/sites#before-you-mount-dry-runs). `plan_mount`,
 `plan_move_route` and `check_site_links` each spend one of the account's hourly
 link checks.
@@ -230,6 +231,9 @@ link checks.
 | `plan_mount` | what `mount_artifact` would do — conflicts, exposure, broken links — with nothing written |
 | `mount_artifact` | put an artifact at a path on the site — **this makes it readable by the audience of that part of the site** |
 | `unmount` | take it off again |
+| `plan_mount_folder` | what `mount_folder` would do: each page's path and who could read it there, the pages it would skip and why, and what happens to pages added later. Nothing is published |
+| `mount_folder` | put every page in a folder, subfolders included, on the site under one path. **This makes them readable by the audience of that part of the site.** `include_new` is required and decides about pages added later; `previewed_artifact_ids` limits it to pages the dry run listed |
+| `unmount_folder` | take a published folder off the site. Pages mounted one at a time stay up, and so do pages that another published folder, above or inside it, put there |
 | `plan_move_route` | what `move_route` would do — route changes, the 301s it leaves and repoints, conflicts, broken links — with nothing moved |
 | `move_route` | move a path, leaving a 301 behind unless `leave_redirect` is false |
 | `list_site` | everything routed on the site, where, and who can read it |
@@ -238,8 +242,9 @@ link checks.
 | `configure_index` | move the built-in index, change what it lists, or switch it off |
 | `create_site_sign_in_url` | a five-minute sign-in URL for a members-only site; for a public site, its address, with nothing created. The address to give people is `address`, and `site.address` from `list_site` |
 
-`unmount` and `move_route` need both `sites:read` and `sites:write`, because each
-resolves a path into a route before changing it. `mount_artifact` needs only the
+`unmount`, `unmount_folder` and `move_route` need both `sites:read` and
+`sites:write`, because each looks up what is on the site before changing it.
+`mount_artifact`, `mount_folder` and `plan_mount_folder` need only the
 write — so a credential with write alone can mount and cannot unmount, and the
 refusal says exactly that. `plan_move_route` needs `sites:read`.
 
@@ -269,8 +274,9 @@ replaced: see
 
 - **Read only:** `list_artifacts`, `get_artifact`, `list_versions`,
   `download_version`, `list_orgs`, `list_workspaces`, `list_tags`,
-  `list_folders`, `list_comments`, `plan_mount`, `plan_move_route`, `list_site`,
-  `get_site_manifest`, `check_site_links`, `check_username` and `list_domains`.
+  `list_folders`, `list_comments`, `plan_mount`, `plan_mount_folder`,
+  `plan_move_route`, `list_site`, `get_site_manifest`, `check_site_links`,
+  `check_username` and `list_domains`.
 - **Mint a URL, and change nothing else:** `get_preview_url` mints a
   60-second URL for one version, and `create_site_sign_in_url` mints a
   five-minute sign-in URL for a members-only site (for a public site it
@@ -280,8 +286,8 @@ replaced: see
   `reply_comment`, `resolve_comment` and `reopen_comment`.
 - **Changes your site's setup, and puts nothing live:** `add_domain`.
 - **Take access away:** `revoke_share`, `revoke_folder_share`, `unmount`,
-  `remove_domain`, which stops a live domain and every link to it, and
-  `delete_folder`, which ends access through the deleted folders' shares and
+  `unmount_folder`, `remove_domain`, which stops a live domain and every link to
+  it, and `delete_folder`, which ends access through the deleted folders' shares and
   takes their pages off any site they were published to.
 - **Can make something readable by other people:**
   - `share` (it emails the person), `share_folder` and `share_with_team`;
@@ -292,7 +298,7 @@ replaced: see
   - `update_artifact` (a new slug can add a path on a published folder);
   - `release_version` and `rollback`, which change the version a site, a
     shared reader or a link holder sees;
-  - `mount_artifact`, `move_route` and `configure_index`;
+  - `mount_artifact`, `mount_folder`, `move_route` and `configure_index`;
   - `claim_username`, because pages already on a public site can be opened at the
     new address at once, and `check_domain`, which can put a domain live;
   - `delete_folder` with `recursive`, because moving its artifacts out
