@@ -129,7 +129,7 @@ change its slug or its folder's, or [publish the folder at another
 path](/concepts/folders#publishing-a-folder-to-the-site). You can still unmount
 it, and the folder leaves it out from then on.
 
-Both ends of a move are authorised against the person moving it: the new path
+Both ends of a move are authorized against the person moving it: the new path
 because that is where the content lands, and the old path because moving
 something out of a section is a change to that section.
 
@@ -160,7 +160,7 @@ agent:
 
 - **it opens nothing else.** It carries the site's username and the caller, and
   has nowhere to put an artifact or a version — so it opens no artifact and no
-  other site. The separation is inside the signature, so it cannot be relabelled
+  other site. The separation is inside the signature, so it cannot be relabeled
   into a different kind of token.
 - **300 seconds, not configurable.** It bounds how long a holder can go without
   a handshake, not how long access lasts: membership is re-read on every
@@ -189,8 +189,9 @@ Two calls answer "what would this do" and **change nothing on the site**:
 They run the same checks as the real call, so a path the mount would refuse
 comes back as a conflict rather than an error. The broken-link half counts
 against the [hourly link checks](#checking-links); when those are used up, a dry
-run still answers, without its broken-link list, and says so. Over the API they
-are `POST /v1/sites/routes/plan` and `POST /v1/sites/routes/{route_id}/move/plan`.
+run still answers, without its broken-link list, and says so. Over the API,
+`plan_mount` and `plan_move_route` are `POST /v1/sites/routes/plan` and
+`POST /v1/sites/routes/{route_id}/move/plan`.
 
 ## The whole site in one call
 
