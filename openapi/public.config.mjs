@@ -416,7 +416,7 @@ export const regroup = [
  * The public document's `info.contact.email`.
  *
  * An override, not an addition: the service contract still carries the old
- * contact address, and the snapshot is a verbatim copy, so the right address
+ * contact address, and the snapshot keeps it, so the right address
  * is set when the public document is derived. A contract refresh therefore
  * cannot bring the old one back.
  */

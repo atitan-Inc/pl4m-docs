@@ -61,7 +61,8 @@ The workspace's owners and admins can add people who are already on the team.
 
 Somebody who is not on the team yet has to be [invited to the
 team](#how-people-get-in) first. Leaving the team removes a person from every
-workspace in it.
+workspace in it, and so does [deactivating
+them](/concepts/deactivating-a-member).
 
 ### Rename it
 
@@ -119,6 +120,12 @@ invites are behind **Show past invites**. Only owners and admins see invites.
 - A workspace's **owners and admins** can invite people, change roles and
   remove people. An admin cannot change or remove an owner, nor an admin of the
   team.
+- **Removing somebody also cancels open invites to their address.** Out of the
+  team, that is every invite to it and its workspaces. Out of one workspace, it is
+  the invites to that workspace.
+- **To take somebody out and be able to bring them back,** a team's owners and
+  admins can **Deactivate** them instead of removing them.
+  [Deactivate or Remove](/concepts/deactivating-a-member#deactivate-or-remove).
 - **A team owner makes somebody an owner or admin** of the team with the role
   beside them in the same list. The invite form also offers a team owner
   **Admin**, but never Owner.
@@ -191,6 +198,7 @@ dashboard.
 | mount on the site | anywhere | anywhere | only under `/u/<their handle>/` | no |
 | the site's index, redirects, handle and publicity | yes | yes | no | no |
 | invite and remove members, change roles | yes | yes, but not owners | no | no |
+| [deactivate and reactivate](/concepts/deactivating-a-member#who-may-do-it) members of the team (the team's own roles) | yes | members and viewers only | no | no |
 | read the audit log | yes | yes | no | no |
 | rename the workspace | yes | yes, but not General | no | no |
 
@@ -243,7 +251,8 @@ name.
   role still applies on top, so a viewer cannot write in their own.
 - **The folder itself** — renaming, moving or deleting it, or giving it to
   somebody else — is for the team's owners and admins.
-- **When a member leaves, the folder stays**, readable by the workspace and
+- **When a member leaves or is [deactivated](/concepts/deactivating-a-member),
+  the folder stays**, readable by the workspace and
   marked as a former member's. Nobody can change what is in it until a team
   owner or admin gives it to a current member or turns it into an ordinary
   folder.
