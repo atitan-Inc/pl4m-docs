@@ -13,11 +13,13 @@
  *   3. set the contact address, because the contract still carries an old one;
  *   4. move the operations whose group name collides with a route on this site;
  *   5. prune the schemas no published operation reaches;
- *   6. replace or drop the descriptions `openapi/descriptions.config.mjs` and
+ *   6. remove the fields and enum values of a switched-off feature, which
+ *      `withheldNames` in the config lists, from every schema;
+ *   7. replace or drop the descriptions `openapi/descriptions.config.mjs` and
  *      its guards name.
  *
  * It then refuses to write a document that still contains an email address at
- * a retired domain. The output is gitignored, so `scripts/emailcheck.sh`, which
+ * a retired domain, or any of the names step 6 withholds. The output is gitignored, so `scripts/emailcheck.sh`, which
  * reads tracked files, never sees it: this is the check that covers it.
  *
  * It prints what it kept and what it dropped. That output is the point: a
@@ -37,6 +39,7 @@ import {
   securitySchemes,
   servers,
   tags,
+  withheldNames,
 } from "../openapi/public.config.mjs";
 import { descriptions, guards } from "../openapi/descriptions.config.mjs";
 
@@ -151,6 +154,47 @@ document.components = {
 // credential, and the two that resolve differently (a session JWT instead of a
 // personal token) still need this header.
 document.security = [{ bearerAuth: [] }];
+
+// --- the names of a switched-off feature ---------------------------------
+//
+// After the pruning, so a rule that only matched a withheld operation's own
+// schema counts as matching nothing.
+const removedNames = new Map(
+  [...withheldNames.fields, ...withheldNames.enumValues].map((name) => [name, 0]),
+);
+
+function without(list, names) {
+  return list.filter((entry) => {
+    if (!names.includes(entry)) return true;
+    removedNames.set(entry, removedNames.get(entry) + 1);
+    return false;
+  });
+}
+
+(function strip(node) {
+  if (Array.isArray(node)) return node.forEach(strip);
+  if (node === null || typeof node !== "object") return;
+  if (node.properties !== null && typeof node.properties === "object") {
+    for (const name of withheldNames.fields) {
+      if (!Object.hasOwn(node.properties, name)) continue;
+      delete node.properties[name];
+      removedNames.set(name, removedNames.get(name) + 1);
+    }
+  }
+  if (Array.isArray(node.required)) node.required = without(node.required, withheldNames.fields);
+  if (Array.isArray(node.enum)) node.enum = without(node.enum, withheldNames.enumValues);
+  Object.values(node).forEach(strip);
+})(document);
+
+for (const [name, times] of removedNames) {
+  if (times === 0) {
+    console.error(`\nopenapi: the withheld name ${name} is not in the public document.`);
+    console.error(`Remove it from withheldNames in openapi/public.config.mjs.`);
+    process.exit(1);
+  }
+  console.log(`openapi: ${name} removed in ${times} place(s)`);
+}
+
 // --- the prose pass ------------------------------------------------------
 //
 // Walked after the structural edits, so a description belonging to a withheld
@@ -234,6 +278,17 @@ if (retired.length > 0) {
   console.error(`\nopenapi: the public document contains an email address at a retired domain:`);
   for (const line of retired) console.error(`  ${line.trim().slice(0, 200)}`);
   console.error(`Fix it in openapi/public.config.mjs or openapi/descriptions.config.mjs.`);
+  process.exit(1);
+}
+
+// The whole document again, because a refresh can bring one of these names back
+// in a place the rule above does not reach, such as a description.
+const leaked = Object.values(withheldNames)
+  .flat()
+  .filter((name) => output.includes(name));
+if (leaked.length > 0) {
+  console.error(`\nopenapi: the public document still contains: ${leaked.join(", ")}`);
+  console.error(`See withheldNames in openapi/public.config.mjs.`);
   process.exit(1);
 }
 

@@ -8,14 +8,15 @@ regenerated itself from a moving contract would change without a commit.
 | | |
 |---|---|
 | Source file | `contracts/openapi.json` (private repo) |
-| Source commit | `41d964e65964d8be36880c265d57de8d3143174a` (`pl4m-app` tag `v1.2.3`, tagged 2026-12-30) |
-| Commit that last changed the contract | `aa10059debf09dea38a1d8e99683cf914bd8a2d7`, 2026-12-30 (#333) |
-| Snapshot `sha256` | `566a5276dd4b9359800fde59006d8123782dcfbd0b949cb32053621fe3f7d1a3` |
-| Taken | 2026-12-30, from the `v1.2.3` tag |
+| Source commit | `95c9285292316fe20aef4a5e6d06a033be0e13c3` (`pl4m-app` tag `v1.2.4`, committed 2026-12-30) |
+| Commit that last changed the contract | `a8d9868c3aaa994f45301db9dcad7e23dca5e811`, 2026-12-30 (#350) |
+| Snapshot `sha256` | `fcf1a26cd3fd283e28364e4e349ab7248e18eb94e225539a1f907bcfba99105e` |
+| Taken | 2026-12-31, from the `v1.2.4` tag |
 | OpenAPI version | 3.1.0 |
 
-This snapshot is byte-identical to the source file. The hand edits the
-2026-12-19 snapshot needed ahead of the rename are gone.
+This snapshot is byte-identical to the source file at that tag. The hand edits
+the 2026-12-19 snapshot needed ahead of the rename are gone, and the diff from
+the `v1.2.3` snapshot brings none of the old names back.
 
 ## Refreshing it
 
@@ -36,6 +37,7 @@ script prints what it kept and what it dropped.
 `scripts/openapi-public.mjs` derives `openapi/pl4m.public.json` from it, and
 the reference is generated from *that*. The two-file split is the point: this
 one stays a verbatim copy that can be diffed against its source, and every
-edit a docs build needs — dropping internal endpoints, naming the public
+edit a docs build needs — dropping internal endpoints, removing the names of a
+switched-off feature (`withheldNames` in `public.config.mjs`), naming the public
 server, declaring the bearer scheme, overriding the contact address — is a
 reviewable transform rather than a hand edit to a generated document.
