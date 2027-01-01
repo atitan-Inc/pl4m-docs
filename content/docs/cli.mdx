@@ -30,12 +30,38 @@ profile.
 ## Signing in
 
 ```sh
-pl4m login --token                  # paste the token, then Enter and Ctrl-D
-echo "$TOKEN" | pl4m login --token  # or pipe it in
-pl4m logout                         # forget it
+pl4m login                          # opens your browser; check the account, press Allow
+pl4m login --paste                  # no browser on this computer: open the link anywhere, paste the code
+pl4m login --no-open                # print the link, open nothing
+pl4m login --token                  # a key you made yourself, from stdin
+pl4m logout                         # forget it here
 ```
 
-The CLI needs a **personal API token** (`pl4m_pat_…`). Create one in the
+`pl4m login` makes an API key that can publish and share as you. It lasts 90
+days. It is listed in Settings → **Agents & API keys**, on the **API keys** tab,
+where you can revoke it. `pl4m logout` only forgets the key on this computer; it
+does not revoke it.
+
+With `--paste`, the code works for 60 seconds. **Never give it to anybody:**
+whoever has it can publish and share as you.
+
+A person has to press **Allow**, so an agent with nobody beside it can't sign in
+this way. Give it [your own key](#your-own-key) instead.
+
+### Your own key
+
+```sh
+pl4m login --token                  # paste the token, then Enter and Ctrl-D
+echo "$TOKEN" | pl4m login --token  # or pipe it in
+```
+
+Use a key you made yourself for anything `pl4m login`'s key can't do. That key
+has `artifacts:read`, `artifacts:write` and `shares:write` only. Commands that
+read or change your site need `sites:read` or `sites:write`, and claiming a
+username or changing domains needs `sites:manage`. [Scopes](/api#scopes) lists
+what each one covers.
+
+Your own key is a **personal API token** (`pl4m_pat_…`). Create one in the
 dashboard under Settings → **Agents & API keys**, on the **API keys** tab, at
 [app.pl4m.com/settings/agents?tab=keys](https://app.pl4m.com/settings/agents?tab=keys). A
 token is pinned to the workspace it was created in, carries the scopes you
@@ -47,7 +73,9 @@ that must not carry a value, and `--token=<value>` is refused rather than
 quietly accepted — an argument is in your shell history, in `ps` output for the
 life of the process, and in whatever command log an agent harness keeps.
 
-It is stored at `~/.config/pl4m/config.json`, mode `0600`, in a directory at
+### Where the key is stored
+
+Either kind is stored at `~/.config/pl4m/config.json`, mode `0600`, in a directory at
 mode `0700`. `$PL4M_CONFIG_HOME` or `$XDG_CONFIG_HOME` move the directory.
 
 `--api` must be `https`, or `http` on a loopback address. Anything else needs
@@ -168,7 +196,7 @@ nothing else, so `cd "$(pl4m pull <id>)"` works.
 ```sh
 pl4m share <id> --to <email|user-id> [--message TEXT]   # a person
 pl4m share <id> --to <owner-id> --org                   # an org
-pl4m link <id> [--require-sign-in on|off] [--set-password | --remove-password]
+pl4m link <id> [--anyone view|comment|off] [--require-sign-in on|off] [--set-password | --remove-password]
 pl4m share-with-team <id> [--folder ID] [--inherit | --keep-private]
 pl4m release <id> [version-id]
 pl4m rollback <id> [--to version-id]
@@ -183,23 +211,28 @@ email is sent, for example when the person has unsubscribed from share emails
 (which also stops team invite emails); the output says whether an email went
 out.
 
-**`pl4m link` is not in CLI 0.4.1.** It comes with the release after that; until
-you have it, use the page's Share dialog. `pl4m --version` prints yours.
-
 `pl4m link` says what "Anyone with the link" also asks for on a page, and changes
-it: a signed-in account (`--require-sign-in on`), a password, or both. A password
-needs Standard, Pro or Team. **The password is never an argument**, because it
-would be in your shell history: at a terminal `--set-password` asks for it twice
-without showing it, and otherwise it reads the first line of stdin.
+it: a signed-in account (`--require-sign-in on`), a password, or both. It also
+turns the link on or off. A password needs Standard, Pro or Team. **The password
+is never an argument**, because it would be in your shell history: at a terminal
+`--set-password` asks for it twice without showing it, and otherwise it reads the
+first line of stdin.
 
 ```sh
 pl4m link <id>                                   # what the link asks for now
+pl4m link <id> --anyone comment                  # anyone with the link can open it and comment
 pl4m link <id> --set-password                    # asks you
 printf '%s\n' "$PAGE_PASSWORD" | pl4m link <id> --set-password
 ```
 
-It never opens or closes the link itself; do that in the Share dialog. If the page
-is also on a site, it warns you who can open it there without either. See
+`--anyone view` or `--anyone comment` opens the page to anyone with the link
+**straight away**, and `--anyone off` turns the link off. `--anyone` can't go in
+the same run as `--require-sign-in` or a password flag: set those first, then
+turn the link on. On a team the link is off by default, and turning it on is
+refused until [the team allows it](/concepts/sharing-and-links#on-a-team).
+
+If the page is also on a site and its link asks for a password or sign-in, the
+CLI warns you who can open it there without either. See
 [Ask for a password, or for sign-in](/concepts/sharing-and-links#ask-for-a-password-or-for-sign-in).
 
 `pl4m share-with-team` makes one of your Drafts visible to everyone in the team.
@@ -212,7 +245,7 @@ artifact, not a credential the CLI mints. See [Sharing and
 links](/concepts/sharing-and-links). `pl4m release <id>` with no version releases the **newest ready**
 version, which is the usual follow-up to a Pro publish.
 
-## Comments and custom domains
+## Comments, custom domains and your username [#comments-and-custom-domains]
 
 ```sh
 pl4m comments <id>                              # the open threads
@@ -222,7 +255,12 @@ pl4m comments <id> add --body TEXT --quote Q    # on some text
 pl4m comments <id> add --body TEXT --selector CSS   # on one element
 pl4m comments reply <comment-id> --body TEXT
 pl4m comments resolve|reopen <comment-id>
-pl4m site domains [--owner ID]                  # your domain, and the records it needs
+pl4m site domains [--owner ID]                  # your domains, and the records each needs
+pl4m site domains add <hostname> [--allow-root] # add one, and get its DNS records
+pl4m site domains check <hostname>              # look at its DNS and certificate now
+pl4m site domains remove <hostname>             # asks for the name, or --confirm NAME
+pl4m username check <name>                      # is it free?
+pl4m username claim <name>                      # for good; asks for the name, or --confirm NAME
 ```
 
 `add` takes four more options:
@@ -232,12 +270,30 @@ pl4m site domains [--owner ID]                  # your domain, and the records i
 - `--path /about` names the page the comment is on, when the artifact has several.
 - `--version` takes the id of the version the comment is about.
 
+A comment an agent sent shows the person's name and "'s agent", for example
+`Maya's agent`. See [Comments](/concepts/comments#from-an-agent-or-a-script).
+
 When there are more threads than one page holds, `ls` prints the `--cursor` for
 the next one.
 
-In CLI 0.4.1, `pl4m site domains` only reads. Add and remove a domain in the
-[dashboard](/concepts/custom-domains#set-it-up), or [ask your
-agent](/concepts/custom-domains#ask-your-agent).
+**Changing domains and claiming a username need a key with `sites:manage`**, and
+the domain commands need `sites:read` too. Signing in through the browser gives
+neither, so use [`pl4m login --token`](#your-own-key) with a key that has them.
+
+- **Adding a domain never makes it live. A check can**, once both records are
+  found and the certificate is ready. Custom domains need Pro or Team.
+- **A root domain**, such as `example.com`, needs `--allow-root` unless Platform
+  can tell that your DNS provider supports one.
+- **Removing a live domain** stops it and every link to it at once. Its DNS
+  records stay at your provider, so delete them there.
+- **Claiming a username is for good.** It [can't be changed or given
+  up](/concepts/sites#handles). It needs Standard, Pro or Team.
+
+`remove` and `claim` ask you to type the name. In a script, pass it with
+`--confirm NAME`; without it they exit 2 and change nothing.
+
+You can also set up a domain in the [dashboard](/concepts/custom-domains#set-it-up),
+or [ask your agent](/concepts/custom-domains#ask-your-agent).
 
 ## Your site
 
@@ -287,7 +343,7 @@ it, check its links before anything goes live.
 
 ```sh
 pl4m pull --site [--owner ID] [--out DIR] [--force]
-pl4m preview [--dir DIR] [--port 4321] [--runtime-origin URL]
+pl4m preview [<file.html>|<folder>] [--dir DIR] [--port 4321] [--runtime-origin URL]
 pl4m check [--owner ID]
 pl4m check <dir> --path /docs/ [--owner ID]
 ```
@@ -314,14 +370,32 @@ is not a pulled site is refused unless you pass `--force`.
 
 ### `pl4m preview`
 
-Serves the pulled folder on `http://127.0.0.1:4321/` with the site's own
-routing, so what you see is what the site would serve once published. It is
-**not the site**: it answers only on `127.0.0.1`, nothing in it is published
-or mounted, and edits show on reload. If the port is taken it says so and
-stops. Ctrl-C stops it.
+```sh
+pl4m preview report.html    # one page, before you publish it
+pl4m preview dist           # a folder with an index.html
+pl4m preview                # the site you pulled, in ./pl4m-site/ or --dir
+```
 
-- The pages are framed by a bar like the app's. The pages themselves are served
-  on the next port up (4322 by default).
+Shows a page on `http://127.0.0.1:4321/` before you publish it, and loads it
+again on every edit. It answers only on your computer, and previewing publishes
+nothing. If the port is taken it says so and stops. Ctrl-C stops it.
+
+- It serves what `pl4m publish` would send, and says what it leaves out, such as
+  dotfiles and keys. One file is only that file, without the images or scripts
+  beside it.
+- A `.jsx` or `.tsx` file has to be published before it can be shown.
+- The page is framed by a bar like the app's. The page itself is on the next port
+  up, at `http://<random>.localhost:4322/`, a new name on every run, so it can't
+  read your other local apps' cookies.
+- **Chrome, Edge and Firefox open that address. Safari may not** (Safari 18.6 on
+  macOS 15 doesn't). The bar then says so: open the preview's address in Chrome,
+  Edge or Firefox.
+- A built React page loads React from Platform. `--runtime-origin` names another
+  place.
+
+A pulled site is served with the site's own routing, so what you see is what the
+site would serve once published:
+
 - To preview a page that is not on the site yet, add its path to
   `pl4m.site.json` by hand — `"/contact/": { "folder": "contact" }` — and it is
   served too.
@@ -332,7 +406,6 @@ stops. Ctrl-C stops it.
   All three go through a local proxy that adds your `pl4m login` token; **the
   token never reaches the browser.** Signed out, the pages still preview, and
   those three are unavailable.
-- JSX pages need `--runtime-origin` for their runtime to load.
 
 ### `pl4m check`
 
@@ -392,7 +465,7 @@ hour's checks are used.
 | `4` | a bad or expired token, a missing scope, or a role that isn't allowed |
 | `5` | refused by the plan or a quota, including a rate limit |
 | `6` | network or server |
-| `7` | published, but waiting for an admin to put it on the site. Only `pl4m publish` on the [deploy path](/deploy-from-ci#name-the-page) returns it |
+| `7` | published, but waiting for a person, such as an admin to put the page on the site. Only `pl4m publish` on the [deploy path](/deploy-from-ci#name-the-page) returns it |
 
 The codes mean the same for every command, and they follow the `code` in the
 error envelope that `--json` prints. [Deploy from CI](/deploy-from-ci#exit-codes)
