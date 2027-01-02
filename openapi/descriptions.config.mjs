@@ -168,7 +168,7 @@ export const descriptions = {
   "/paths//v1/publish/post/description":
     "What `publish_artifact` and `pl4m publish` call. One request creates the " +
     "artifact if it does not exist, uploads the bytes, builds them if they need " +
-    "building, and, on a Free or Standard owner or with `release: true`, makes " +
+    "building, and, on a Free owner or with `release: true`, makes " +
     "the new version live. On Pro and Team a publish is a draft until it is " +
     "released. Returns `{ok, artifact_id, version, url, warnings}`.",
 
@@ -330,7 +330,7 @@ export const descriptions = {
     "address. Named people only: a folder is never \"Anyone with the link\". " +
     "It reaches every artifact that follows the folder's sharing, except those " +
     "that opted out.\n\n" +
-    "Creating a folder share needs Standard, Pro or Team, and is refused on " +
+    "Creating a folder share needs Pro or Team, and is refused on " +
     "Free with `QUOTA_EXCEEDED`. Folder shares made earlier keep working after " +
     "a move to Free, and can still be removed.",
 
@@ -509,7 +509,7 @@ export const descriptions = {
 
   "/components/schemas/CreateShareRequest/description":
     "Grant read access to exactly one target. Sharing with specific people " +
-    "needs Standard, Pro or Team: on Free a new share is refused with " +
+    "needs Pro or Team: on Free a new share is refused with " +
     "`QUOTA_EXCEEDED` (HTTP 402), while " +
     "existing shares keep working and can still be removed. By email is the " +
     "usual call: an " +
@@ -841,14 +841,14 @@ export const descriptions = {
     "Owner-only draft host `<version_uuid>--draft`. Always authenticated, never publicly cached. Absent while the version is `pending`.",
 
   "/components/schemas/PublishRequest/properties/release/description":
-    "Free and Standard owners always release. Pro and Team owners default to a draft.",
+    "Free owners always release. Pro and Team owners default to a draft.",
 
   "/components/schemas/QuotaDetails/description":
     "Which cap a `QUOTA_EXCEEDED` hit, as data rather than prose.\n\nA message an agent has to parse to find out which limit it ran into is a message that gets parsed wrong. `limit` is the entitlement key, so a caller can look the same key up in `GET /v1/quota`'s `entitlements` and never has to know which tier anybody is on.",
 
   "/components/schemas/TierLimits/properties/max_bandwidth_bytes_per_month/description":
-    "Bytes served per calendar month. Free: 10 GiB. Standard: 100 GiB. Pro: 1 TiB. Team: 1 TiB. Binary units. Measured and reported, never enforced: nothing is refused against this number.",
+    "Bytes served per calendar month. Free: 10 GiB. Pro: 1 TiB. Team: 1 TiB. Binary units. Measured and reported, never enforced: nothing is refused against this number.",
 
   "/components/schemas/TierLimits/properties/max_objects/description":
-    "Stored files across every version of every artifact: the sum of each version's `file_count`. Free: 2,000. Standard: 20,000. Pro and Team: 200,000. Checked when an upload starts and again at finalize against the files actually written. Where `storage_hard_stop` is true a refusal is `QUOTA_EXCEEDED` with `details.limit = \"objects.max\"`; otherwise the publish succeeds.",
+    "Stored files across every version of every artifact: the sum of each version's `file_count`. Free: 2,000. Pro and Team: 200,000. Checked when an upload starts and again at finalize against the files actually written. Where `storage_hard_stop` is true a refusal is `QUOTA_EXCEEDED` with `details.limit = \"objects.max\"`; otherwise the publish succeeds.",
 };
