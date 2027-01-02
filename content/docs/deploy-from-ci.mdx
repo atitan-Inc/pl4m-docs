@@ -191,7 +191,7 @@ jobs:
     steps:
       - uses: actions/checkout@<full-sha>   # pin to a SHA
       - run: npm ci && npm run build
-      - run: npm install --no-save --ignore-scripts @pl4m/cli@0.4.0
+      - run: npm install --no-save --ignore-scripts @pl4m/cli@0.4.2
       - run: npx pl4m publish dist --json   # add --release on Pro and Team
         env:
           PL4M_TOKEN: ${{ secrets.PL4M_TOKEN }}   # this step only
@@ -237,7 +237,7 @@ publish:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
-    - npm install --no-save --ignore-scripts @pl4m/cli@0.4.0
+    - npm install --no-save --ignore-scripts @pl4m/cli@0.4.2
     - npx pl4m publish dist --json > pl4m.json.out   # add --release on Pro and Team
   variables:
     # PL4M_TOKEN and PL4M_ARTIFACT_ID are masked, protected CI/CD variables;
@@ -303,7 +303,7 @@ The same for every command, classified on the API's error `code`:
 | `4` | auth: a bad or expired token, a missing scope, or a role that isn't allowed (`UNAUTHORIZED`, `FORBIDDEN`) | mint a token with the scope it names, or ask someone whose role allows it |
 | `5` | refused by the plan or a quota: `QUOTA_EXCEEDED`, `TOO_LARGE`, `TOO_MANY_FILES`, `EMAIL_UNVERIFIED`, `ACCOUNT_REQUIRED`, a team's workspace or publisher limit, or `RATE_LIMITED` once any retries are spent; `--no-release` on Free or Standard; a site path on Free, which has no site | see [plans and limits](/concepts/plans-and-limits) |
 | `6` | network or server: a network failure, a 5xx, `INTERNAL_ERROR`, an upload refused by storage (an expired upload grant included) | run again. After a lost create, check for an empty page first |
-| `7` | published, but waiting for an admin to put it on the site (`site_waiting`). Only the publish described on this page returns it | an admin puts it on the site. A token with `sites:write`, held by a role that may route there, would not have waited |
+| `7` | published, but waiting for a person, such as an admin to put the page on the site (`site_waiting`). Only the publish described on this page returns it | an admin puts it on the site. A token with `sites:write`, held by a role that may route there, would not have waited |
 
 ## `--json`
 

@@ -240,9 +240,12 @@ directory, which a remote server cannot read from your disk — goes through the
 CLI:
 
 ```sh
-npx @pl4m/cli login --token     # paste a personal API token on stdin
+npx @pl4m/cli login             # a person presses Allow in the browser
 npx @pl4m/cli publish dist/
 ```
+
+An agent that has a key and nobody beside it uses `npx @pl4m/cli login --token`,
+which reads the key from stdin.
 
 [The CLI page](/cli) has the rest of the surface, including how to mint
 a token.
