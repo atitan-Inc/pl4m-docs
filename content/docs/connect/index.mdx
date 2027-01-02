@@ -160,7 +160,7 @@ everyone in the workspace.
 
 | Tool | What it does |
 |---|---|
-| `share` | grant read access to a named person or org. Standard, Pro and Team; refused on Free (`QUOTA_EXCEEDED`), where you share by link instead: "Anyone with the link" is set in the app's Share dialog, and no tool turns it on. Shares made earlier keep working |
+| `share` | grant read access to a named person or org. Pro and Team; refused on Free (`QUOTA_EXCEEDED`), where you share by link instead: "Anyone with the link" is set in the app's Share dialog, and no tool turns it on. Shares made earlier keep working |
 | `revoke_share` | revoke a share, by the `share_id` that `share` returned. The person's next request is refused |
 | `set_link_protection` | on one artifact, turn Require sign-in on or off, or set or remove the password that "Anyone with the link" asks for. It never opens or closes the link. A password you pass stays in the conversation's history |
 | `share_with_team` | move one of your drafts out of your Drafts so every member of the team can open it. |
@@ -170,8 +170,8 @@ everyone in the workspace.
 
 ### Folders
 
-[Folders](/concepts/folders) group artifacts, and a folder can be shared. Free
-includes 25 folders; sharing one needs Standard, Pro or Team.
+[Folders](/concepts/folders) group artifacts, and a folder can be shared. Folders
+are unlimited on every plan; sharing one needs Pro or Team.
 
 | Tool | What it does |
 |---|---|
@@ -219,7 +219,7 @@ the two whose job is to make pages readable there: one page, or [a whole
 folder](/concepts/folders#ask-your-agent-to-publish-a-folder). They are not the
 only way a page reaches a site: filing it in a folder that is published to the
 site, or releasing a new version of a page that is already mounted, can too (see [what each tool can
-change](#what-each-tool-can-change)). A site needs Standard, Pro or Team.
+change](#what-each-tool-can-change)). A site needs Pro or Team.
 `list_site`, `get_site_manifest` and `check_site_links` only read; `plan_mount`,
 `plan_mount_folder` and `plan_move_route` are [dry
 runs](/concepts/sites#before-you-mount-dry-runs). `plan_mount`,

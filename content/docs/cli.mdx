@@ -112,7 +112,7 @@ Passing an artifact id as the second argument publishes a new version of that
 artifact instead of creating one.
 
 `--release` puts the new version live. `--no-release` leaves it unreleased on
-Pro and Team; on Free and Standard, where every publish goes live, it exits 5.
+Pro and Team; on Free, where every publish goes live, it exits 5.
 With neither flag the run follows the plan's default, so on Pro and Team add
 `--release` to go live.
 
@@ -202,7 +202,7 @@ pl4m release <id> [version-id]
 pl4m rollback <id> [--to version-id]
 ```
 
-`pl4m share` shares with specific people, so it needs Standard, Pro or Team;
+`pl4m share` shares with specific people, so it needs Pro or Team;
 on Free it is refused with `QUOTA_EXCEEDED` (HTTP 402). See [Sharing and
 links](/concepts/sharing-and-links#sharing-with-a-person).
 
@@ -213,7 +213,7 @@ out.
 
 `pl4m link` says what "Anyone with the link" also asks for on a page, and changes
 it: a signed-in account (`--require-sign-in on`), a password, or both. It also
-turns the link on or off. A password needs Standard, Pro or Team. **The password
+turns the link on or off. A password needs Pro or Team. **The password
 is never an argument**, because it would be in your shell history: at a terminal
 `--set-password` asks for it twice without showing it, and otherwise it reads the
 first line of stdin.
@@ -287,7 +287,7 @@ neither, so use [`pl4m login --token`](#your-own-key) with a key that has them.
 - **Removing a live domain** stops it and every link to it at once. Its DNS
   records stay at your provider, so delete them there.
 - **Claiming a username is for good.** It [can't be changed or given
-  up](/concepts/sites#handles). It needs Standard, Pro or Team.
+  up](/concepts/sites#handles). It needs Pro or Team.
 
 `remove` and `claim` ask you to type the name. In a script, pass it with
 `--confirm NAME`; without it they exit 2 and change nothing.

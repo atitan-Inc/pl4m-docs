@@ -38,7 +38,7 @@ anything.
 **You get:** a new version behind the same URL. Whether it is live at once
 depends on the workspace: `list_orgs` reports `releases_on_publish`.
 
-- **If it is true** (on Free and Standard), the new version is live. `rollback`
+- **If it is true** (on Free), the new version is live. `rollback`
   moves the live pointer back one version, to the one you had before, or to a
   version you name.
 - **If it is false** (on Pro and Team), the new version is a draft and viewers
@@ -54,7 +54,7 @@ Nothing is deleted by a rollback, so you can release the newer version again.
 > What would happen if I mounted that page at /about on my site?
 
 **Tool:** `plan_mount`, with the same arguments `mount_artifact` takes. A site
-needs Standard, Pro or Team; Free has none.
+needs Pro or Team; Free has none.
 
 **You get:** whether it would succeed, any conflicts at that path, the route
 changes, whether it would make the page **public**, and any links elsewhere on
@@ -100,7 +100,7 @@ and what happens when you remove one.
 > Publish my docs folder at /docs/. Show me the list first.
 
 **Tools:** `list_folders` to find the folder, `plan_mount_folder` for the list, then
-`mount_folder` once you say yes. A site needs Standard, Pro or Team; on a team's
+`mount_folder` once you say yes. A site needs Pro or Team; on a team's
 site you need to be an owner or admin.
 
 **You get:** first, each page with the address it would have and who could read it
