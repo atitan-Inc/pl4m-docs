@@ -166,7 +166,23 @@ export const descriptions = {
     "When the workspace was archived, which makes it read-only. Null when it is live.",
 
   "/components/schemas/OwnerResponse/properties/may_claim_handle/description":
-    "`handle.claim`: whether this account may claim its username (once: a handle is permanent and can never be changed or released). Usernames come with Pro and Team, and the email address must be confirmed. False here is why `PUT /v1/owners/{id}/handle` would answer `QUOTA_EXCEEDED` or `EMAIL_UNVERIFIED`, so a client can offer the right thing instead of provoking the refusal to find out.",
+    "`handle.claim`: whether this account may choose its whole username. That comes with Pro and Team, and the email address must be confirmed. False here is why `PUT /v1/owners/{id}/handle` would answer `QUOTA_EXCEEDED` or `EMAIL_UNVERIFIED`, so a client can offer the right thing instead of provoking the refusal to find out.",
+
+  "/components/schemas/OwnerResponse/properties/may_enable_site/description":
+    "Whether this account may mount pages, and whether its site serves. Every person with a confirmed email has a site. A team has one while it is on a paid plan, and keeps its handle after that, so paying again brings the site back at the same address.",
+
+  "/components/schemas/HandleResponse/properties/handle/description":
+    "Null until the owner claims one.",
+
+  "/components/schemas/ReservedHandleResponse/description":
+    "An old handle of this owner's, still reserved after a change.",
+
+  "/components/schemas/ReservedHandleResponse/properties/expires_at/description":
+    "When somebody else may claim it: 90 days after the change. It stops leading " +
+    "to this owner's current handle earlier, 30 days after the change.",
+
+  "/paths//v1/owners/{owner_id}/handle/put/summary":
+    "Claim an owner's handle",
 
   "/paths//v1/publish/post/description":
     "What `publish_artifact` and `pl4m publish` call. One request creates the " +
@@ -195,13 +211,13 @@ export const descriptions = {
 
   "/paths//v1/owners/{owner_id}/handle/put/description":
     "Claims the owner's handle -- its site address, " +
-    "`https://<handle>.pl4m.site/`. **A handle is permanent**: once claimed it " +
-    "can never be changed or released by the account. A `PUT` naming the handle " +
-    "the owner already has changes nothing and returns the state; any other " +
-    "handle is `HANDLE_IMMUTABLE` (409). A name somebody else holds or that is " +
-    "reserved is `CONFLICT`.\n\n" +
+    "`https://<handle>.pl4m.site/`. **This never changes a handle**: a `PUT` " +
+    "naming the handle the owner already has changes nothing and returns the " +
+    "state, and any other handle is `HANDLE_IMMUTABLE` (409). To change it, a " +
+    "person does so in Settings, once every 30 days. A name somebody else " +
+    "holds or that is reserved is `CONFLICT`.\n\n" +
     "Only an owner or admin may claim one, and a credential needs " +
-    "`sites:manage`, which no default connection has. Usernames need " +
+    "`sites:manage`, which no default connection has. A whole name needs " +
     "`handle.claim` (Pro or Team, and a confirmed email).",
 
   "/paths//v1/artifacts/{artifact_id}/link-tokens/{link_token_id}/delete/description":
@@ -365,7 +381,7 @@ export const descriptions = {
     "- a subscription has **not ended**, or the workspace has a billing record " +
     "at all;\n" +
     "- the site still has **custom domains**, in any state.\n\n" +
-    "The handle stays reserved forever: nobody can claim it again. Recorded in " +
+    "The handle it has when it is deleted is never given out again. Recorded in " +
     "the audit log, and that record outlives the workspace.",
 
   "/paths//v1/owners/{owner_id}/patch/description":
@@ -493,8 +509,7 @@ export const descriptions = {
     "session. `actor_credential` says which kind it was.",
 
   "/components/schemas/ClaimHandleRequest/description":
-    "Claim an owner's handle. A handle is permanent: once claimed it cannot be " +
-    "changed. Lowercase letters, digits and hyphens; at " +
+    "Claim an owner's handle. Lowercase letters, digits and hyphens; at " +
     "most 32 characters; never a reserved label; and never the shape of an " +
     "artifact code, because handles and codes share one namespace of hostnames. " +
     "A handle that breaks a rule is a `VALIDATION_ERROR` naming which.",
@@ -828,7 +843,7 @@ export const descriptions = {
     "An absolute `https://` URL for the workspace logo: printable ASCII (punycode hosts, percent-encoded paths), no `user:password@`. `javascript:`, `data:`, `http:` and relative URLs are refused. A reference only — Platform (pl4m.com) does not host the image.",
 
   "/components/schemas/QuotaResponse/properties/entitlements/description":
-    "Every entitlement key and its effective value for this owner: a boolean, a number, or null for unlimited. Overrides are already applied, so a client never has to know which tier anybody is on, and must not branch on one. `handle.claim` and `site.enabled` say whether a username or a site is available to this account.",
+    "Every entitlement key and its effective value for this owner: a boolean, a number, or null for unlimited. Overrides are already applied, so a client never has to know which tier anybody is on, and must not branch on one. `handle.claim` says whether this account may choose its whole username. To see whether it has a site, read `may_enable_site` on the owner.",
 
   "/components/schemas/QuotaResponse/properties/purchasable_addons/description":
     "Add-ons this owner can buy right now, as `{add-on key: the entitlement key it raises}`, for example `{\"storage_block\": \"storage.max_bytes\"}` on a paying Team. A client can offer \"add storage\" instead of \"contact sales\" without knowing which plan sells what. Buying one is `PUT /v1/billing/addons/{key}`, for the team's owners and admins.",

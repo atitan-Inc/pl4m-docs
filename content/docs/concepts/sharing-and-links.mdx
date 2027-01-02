@@ -13,7 +13,7 @@ can open it too, unless it is in your
 |---|---|---|---|
 | **Share** with a person or an org | that person, signed in | yes, immediately | Pro and Team |
 | **General access** ("Anyone with the link") | anybody holding the artifact's address | yes, set it back to Restricted | every plan, including Free. [Off by default on a team](#on-a-team) |
-| **Mount** on your site | the audience of that part of the site — where it is public, **anybody on the internet**, with no credential | yes — un-mounting | Pro and Team (the plans with a [site](/concepts/sites)) |
+| **Mount** on your site | the audience of that part of the site — where it is public, **anybody on the internet**, with no credential | yes — un-mounting | every plan, on your personal [site](/concepts/sites). A team's site needs a paid plan |
 
 **On Free, sharing means "Anyone with the link".** Sharing with specific
 people — by name, by email, or with an org — comes with Pro and Team.
@@ -120,8 +120,7 @@ After that, owners and admins can set it on each artifact. Sending `false` turns
 it off again, and links that were open stop working.
 
 **Search engines are told not to list an artifact's own address**, even when
-anyone with the link can open it. Pages on a public [site](/concepts/sites) can
-be listed.
+anyone with the link can open it.
 
 ## Sharing with a person
 
@@ -172,8 +171,10 @@ Shares you already made keep working:
 - **You can still remove them.** Removing a share always works, on every plan.
 - **An editor becomes a viewer.** Free has no editor role, so every `edit`
   share turns into `view`.
-- **Your [site](/concepts/sites) stops being served.** Free has no site, so
-  anyone who could only read a page there no longer can.
+- **Your personal [site](/concepts/sites) stays on**, at the same address, with
+  [Free's limits](/concepts/sites#the-address-on-free). You can't change its name
+  while you are on Free, and your own domain stops. A team that stops paying loses
+  its site, so anyone who could only read a page there no longer can.
 - **A pending invite can still be claimed** after the move.
 - **A page password stays on.** People still need it. You can remove it, but not
   change it or set a new one until you are on Pro or Team again.

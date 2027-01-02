@@ -84,7 +84,7 @@ An app that doesn't name the permissions it wants asks for these five:
 page when you connect an app, it starts ticked like the rest, so untick it if you
 don't want the app to have it. `sites:manage` is the permission to:
 
-- claim your username, which is permanent
+- claim your username
 - add, check or remove a custom domain
 
 Five tools need it: `check_username`, `claim_username`, `add_domain`,
@@ -219,7 +219,8 @@ the two whose job is to make pages readable there: one page, or [a whole
 folder](/concepts/folders#ask-your-agent-to-publish-a-folder). They are not the
 only way a page reaches a site: filing it in a folder that is published to the
 site, or releasing a new version of a page that is already mounted, can too (see [what each tool can
-change](#what-each-tool-can-change)). A site needs Pro or Team.
+change](#what-each-tool-can-change)). Every person has a site, on Free too; a
+team's site needs a paid plan.
 `list_site`, `get_site_manifest` and `check_site_links` only read; `plan_mount`,
 `plan_mount_folder` and `plan_move_route` are [dry
 runs](/concepts/sites#before-you-mount-dry-runs). `plan_mount`,
@@ -257,7 +258,7 @@ username](/concepts/sites#ask-your-agent-to-claim-one).
 | Tool | What it does |
 |---|---|
 | `check_username` | whether a username is free, and whether this account can claim one at all (`can_claim`). Changes nothing |
-| `claim_username` | claim the account's username, **for good**. Without `confirm` it claims nothing and says what would happen; `confirm` is the same username again |
+| `claim_username` | claim the account's username. A whole name needs Pro or Team. No tool changes a username later: the person does that [in Settings](/concepts/sites#change-your-sites-name). Without `confirm` it claims nothing and says what would happen; `confirm` is the same username again |
 | `list_domains` | the site's custom domains and where each one's setup is, as of the last check |
 | `add_domain` | add a custom domain and get the DNS records it needs. It never makes the domain live |
 | `check_domain` | look at a domain's DNS and certificate now. This is the call that can make a finished domain live |

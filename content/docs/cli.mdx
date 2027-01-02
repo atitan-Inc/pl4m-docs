@@ -260,7 +260,7 @@ pl4m site domains add <hostname> [--allow-root] # add one, and get its DNS recor
 pl4m site domains check <hostname>              # look at its DNS and certificate now
 pl4m site domains remove <hostname>             # asks for the name, or --confirm NAME
 pl4m username check <name>                      # is it free?
-pl4m username claim <name>                      # for good; asks for the name, or --confirm NAME
+pl4m username claim <name>                      # asks for the name, or --confirm NAME
 ```
 
 `add` takes four more options:
@@ -286,8 +286,9 @@ neither, so use [`pl4m login --token`](#your-own-key) with a key that has them.
   can tell that your DNS provider supports one.
 - **Removing a live domain** stops it and every link to it at once. Its DNS
   records stay at your provider, so delete them there.
-- **Claiming a username is for good.** It [can't be changed or given
-  up](/concepts/sites#handles). It needs Pro or Team.
+- **Claiming a username** gives your site its whole name. It needs Pro or Team.
+  No command changes it later: do that [in
+  Settings](/concepts/sites#change-your-sites-name), once every 30 days.
 
 `remove` and `claim` ask you to type the name. In a script, pass it with
 `--confirm NAME`; without it they exit 2 and change nothing.
