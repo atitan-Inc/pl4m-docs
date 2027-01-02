@@ -105,7 +105,7 @@ Save the `artifact_id` it prints as `PL4M_ARTIFACT_ID`, or as `"artifact"` in
 
 What to change depends on the plan:
 
-- **A site path needs Standard or higher.** On Free the run exits 5, because
+- **A site path needs Pro or Team.** On Free the run exits 5, because
   the plan has no site: leave out `--site-path`.
 - **On Pro and Team, keep `--release`.** A site path needs something live, so
   without it the first run exits 2.
@@ -144,7 +144,7 @@ names, so it never undoes a change somebody made in the app.
 | Who can open it | `--general-access restricted\|anyone_with_link` | `general_access` | `restricted` | unchanged |
 | Link permission | `--link-permission view\|comment` (only with `anyone_with_link`) | `link_permission` | `view` | an open link keeps its own |
 | Public address | `--site-path /docs/`, or `--site-path none` to take it off the site | `site_path` (a path, `null` or `"none"`) | not on a site | unchanged |
-| Go live | `--release` / `--no-release` (`--no-release` exits 5 on Free and Standard) | `release` | the plan's default | the plan's default |
+| Go live | `--release` / `--no-release` (`--no-release` exits 5 on Free) | `release` | the plan's default | the plan's default |
 | Title, slug | `--title`, `--slug` | `title`, `slug` | none | unchanged |
 | Page data | `--db-write-level owner\|editors\|viewers\|link` | `db_write_level` | `editors` | unchanged |
 | Kind | `--kind html\|jsx\|vite` | `kind` | [inferred](/cli#publishing) from what you publish | never changes |
@@ -270,12 +270,12 @@ esac
 
 `--release` puts the new version live. With neither flag, the run follows
 [the plan's default](/concepts/artifacts-and-versions#whether-a-publish-goes-live):
-on Free and Standard every publish goes live; on Pro and Team it is published
+on Free every publish goes live; on Pro and Team it is published
 but not released, which exits 0 with `status: not_released`, so add
 `--release` there to go live.
 
 `--no-release` leaves the new version unreleased on **Pro and Team** only. On
-Free and Standard, where every publish goes live, it exits 5.
+Free, where every publish goes live, it exits 5.
 
 For a pull request, a dry run prints what would change and changes nothing:
 
@@ -301,7 +301,7 @@ The same for every command, classified on the API's error `code`:
 | `2` | usage: the arguments are wrong or don't fit the page, or no token is set. Nothing was changed | fix the command or `pl4m.json`, or set `PL4M_TOKEN` |
 | `3` | this CLI is too old (`CLIENT_UPGRADE_REQUIRED`) | update it |
 | `4` | auth: a bad or expired token, a missing scope, or a role that isn't allowed (`UNAUTHORIZED`, `FORBIDDEN`) | mint a token with the scope it names, or ask someone whose role allows it |
-| `5` | refused by the plan or a quota: `QUOTA_EXCEEDED`, `TOO_LARGE`, `TOO_MANY_FILES`, `EMAIL_UNVERIFIED`, `ACCOUNT_REQUIRED`, a team's workspace or publisher limit, or `RATE_LIMITED` once any retries are spent; `--no-release` on Free or Standard; a site path on Free, which has no site | see [plans and limits](/concepts/plans-and-limits) |
+| `5` | refused by the plan or a quota: `QUOTA_EXCEEDED`, `TOO_LARGE`, `TOO_MANY_FILES`, `EMAIL_UNVERIFIED`, `ACCOUNT_REQUIRED`, a team's workspace or publisher limit, or `RATE_LIMITED` once any retries are spent; `--no-release` on Free; a site path on Free, which has no site | see [plans and limits](/concepts/plans-and-limits) |
 | `6` | network or server: a network failure, a 5xx, `INTERNAL_ERROR`, an upload refused by storage (an expired upload grant included) | run again. After a lost create, check for an empty page first |
 | `7` | published, but waiting for a person, such as an admin to put the page on the site (`site_waiting`). Only the publish described on this page returns it | an admin puts it on the site. A token with `sites:write`, held by a role that may route there, would not have waited |
 

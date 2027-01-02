@@ -9,29 +9,31 @@ caller meets.
 
 ## The plans
 
-| | Free | Standard | Pro | Team |
-|---|---|---|---|---|
-| Price | **$0** | **$3**/mo, or **$30**/yr | **$9**/mo, or **$72**/yr | **$20**/mo, or **$200**/yr, for the whole team |
-| Artifacts | 25 | unlimited\* | unlimited\* | unlimited\* |
-| Version history | live version plus 1 previous | full\* | full\* | full\* |
-| Username and personal site | — | yes | yes | yes |
-| Publishers | — | — | — | up to 10 |
-| Viewers | — | — | — | unlimited |
-| Org site | — | — | — | up to 25 workspaces, starting at `<team>.pl4m.site` |
-| [Custom domains](/concepts/custom-domains) | 0 | 0 | 1, for your personal site | 1, for the team's site |
-| Account storage | 250 MiB | 10 GiB | 100 GiB | 200 GiB, plus +100 GiB blocks |
-| Share with anyone by link | yes | yes | yes | yes |
-| [Require sign-in](/concepts/sharing-and-links#ask-for-a-password-or-for-sign-in) on a link | yes | yes | yes | yes |
-| [Password](/concepts/sharing-and-links#ask-for-a-password-or-for-sign-in) on a link | — | yes | yes | yes |
-| Share with specific people | — | yes | yes | yes |
-| [Analytics](/concepts/analytics) | views per page, where they came from, and the change | plus countries | plus referrers, a daily trend and CSV export | plus referrers, a daily trend and CSV export |
-| [Comments](/concepts/comments) | yes | yes | yes | yes |
-| Your own Google Tag Manager | — | — | yes | yes |
-| [Review drafts before they go live](/concepts/artifacts-and-versions#whether-a-publish-goes-live) (a publish is a draft until you release it) | — | — | yes | yes |
-| Invite people to edit (the editor role) | — | — | yes | yes |
-| Member sections, admin controls, audit log | — | — | — | yes |
-| SSO (SAML / OIDC) and SCIM | — | — | — | coming soon |
-| Live dashboards on your data sources | — | — | — | coming soon |
+| | Free | Pro | Team |
+|---|---|---|---|
+| Price | **$0** | **$9**/mo, or **$72**/yr | **$20**/mo, or **$200**/yr, for the whole team |
+| Artifacts | unlimited\* | unlimited\* | unlimited\* |
+| Account storage | 250 MiB | 100 GiB | 200 GiB, plus +100 GiB blocks |
+| Stored files, across every version | 2,000 | 200,000 | 200,000 |
+| [Folders](/concepts/folders) | unlimited | unlimited | unlimited |
+| Version history | live version plus 1 previous | full\* | full\* |
+| Username and personal site | — | yes | yes |
+| Publishers | — | — | up to 10 |
+| Viewers | — | — | unlimited |
+| Org site | — | — | up to 25 workspaces, starting at `<team>.pl4m.site` |
+| [Custom domains](/concepts/custom-domains) | 0 | up to 5, for your personal site | up to 20, for the team's site |
+| Share with anyone by link | yes | yes | yes |
+| [Require sign-in](/concepts/sharing-and-links#ask-for-a-password-or-for-sign-in) on a link | yes | yes | yes |
+| [Password](/concepts/sharing-and-links#ask-for-a-password-or-for-sign-in) on a link | — | yes | yes |
+| Share with specific people | — | yes | yes |
+| [Analytics](/concepts/analytics) | views per page, where they came from, and the change | plus countries, referrers, a daily trend and CSV export | plus countries, referrers, a daily trend and CSV export |
+| [Comments](/concepts/comments) | yes | yes | yes |
+| Your own Google Tag Manager | — | yes | yes |
+| [Review drafts before they go live](/concepts/artifacts-and-versions#whether-a-publish-goes-live) (a publish is a draft until you release it) | — | yes | yes |
+| Invite people to edit (the editor role) | — | yes | yes |
+| Member sections, admin controls, audit log | — | — | yes |
+| SSO (SAML / OIDC) and SCIM | — | — | coming soon |
+| Live dashboards on your data sources | — | — | coming soon |
 
 \* Unlimited for normal personal and professional use. Counts against your
 account storage and subject to our [fair use policy](https://pl4m.com/fair-use).
@@ -40,13 +42,13 @@ Every new artifact starts private to you, on every plan. In a Team workspace,
 its members can open it too, unless it is in your
 [Drafts](/concepts/workspaces-and-roles#drafts-in-a-team). **On Free, sharing means "Anyone with the
 link"**; sharing with specific people — by name, by email, or with an org —
-starts at Standard. If you move to Free, people you already shared with keep
+starts at Pro. If you move to Free, people you already shared with keep
 access (editors become viewers), you can't add new ones, and your site stops
 being served; you can still remove shares.
 [Sharing and links](/concepts/sharing-and-links#if-you-move-to-free) has the
 details.
 
-A **username and a personal site** start at Standard. On Free you can publish
+A **username and a personal site** start at Pro. On Free you can publish
 and share by link, but there is no handle to claim and nothing to
 [mount](/concepts/sites).
 
@@ -110,6 +112,6 @@ See [the API reference](/api/audit).
 
 | | |
 |---|---|
-| **Artifact allowance** (Free only) | a publish that would create the 26th artifact is `QUOTA_EXCEEDED`. Publishing a new *version* of an existing artifact is unaffected |
+| **Account storage and stored files** (Free) | a publish that would go past 250 MiB or 2,000 stored files is `QUOTA_EXCEEDED`. That includes a new *version* of an existing artifact, because every version you keep counts. What you already published stays. On Pro and Team, going past either does not stop a publish |
 | **Version retention** | older versions beyond what the plan keeps are removed. The live version and the number of previous ones the plan allows are kept |
 | **Publish rate** | `RATE_LIMITED`. Wait — nothing retries for you, deliberately, because a silent retry turns one rate-limited publish into several |

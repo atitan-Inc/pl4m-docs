@@ -6,7 +6,7 @@ icon: Rocket
 
 ## 1. Make an account
 
-<Callout>Sign in at [app.pl4m.com](https://app.pl4m.com). A free owner gets 25 artifacts.</Callout>
+<Callout>Sign in at [app.pl4m.com](https://app.pl4m.com). Free includes unlimited artifacts ([fair use](/concepts/plans-and-limits#the-plans)) and 250 MiB of account storage.</Callout>
 
 ## 2. Connect your agent
 
@@ -26,7 +26,7 @@ Ask your agent to publish to Platform (pl4m.com), in words:
 The agent calls `publish_artifact`. What comes back is the artifact's id, its
 version number, and a URL.
 
-**On a Free or Standard owner the publish is live immediately.** On Pro and Team it is a draft until
+**On a Free owner the publish is live immediately.** On Pro and Team it is a draft until
 you release it, so that publishing twice while you are still working does not
 move the live address. `list_orgs` reports which, per owner.
 
@@ -37,7 +37,7 @@ has three tools for letting somebody in:
 
 | | What it does | Who can read it |
 |---|---|---|
-| `share` | grants access to a named person or org — Standard, Pro and Team; refused on Free (`QUOTA_EXCEEDED`) | that person, signed in |
+| `share` | grants access to a named person or org — Pro and Team; refused on Free (`QUOTA_EXCEEDED`) | that person, signed in |
 | `mount_artifact` | puts the artifact at a path on your site | **anybody on the internet**, with no credential |
 | `mount_folder` | puts every page in a folder on your site, under one path | whoever that part of the site lets in: on a personal site, **anybody on the internet** |
 
@@ -56,7 +56,7 @@ public. [Sites](/concepts/sites) has the details.
 The next publish of the same artifact is version 2. `release_version` moves the
 live pointer forward and `rollback` moves it back; a viewer sees the change
 within about ten seconds. Every version you have kept is still there — Free
-keeps the live version plus one previous, and Standard, Pro and Team keep the full
+keeps the live version plus one previous, and Pro and Team keep the full
 history, which counts against your account storage
 ([Plans and limits](/concepts/plans-and-limits)).
 

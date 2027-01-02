@@ -238,9 +238,9 @@ failing.
 **Link checks are metered per workspace, per hour**, and the dry runs that look for
 broken links share the same allowance:
 
-| | Standard | Pro | Team |
-|---|---|---|---|
-| Link checks per hour | 30 | 120 | 120 |
+| | Pro | Team |
+|---|---|---|
+| Link checks per hour | 120 | 120 |
 
 Every response says how many are used. Over the limit is `RATE_LIMITED`, with
 the time to retry.
@@ -255,7 +255,7 @@ agent wrote runs somewhere it cannot reach your account.
 
 ## Custom domains
 
-Custom domains are available on **Pro and Team**: one for a personal site, one for
-a team's site. You can serve the site from the apex or a subdomain of a domain you
-own. Free and Standard do not include one. [Custom
+Custom domains are available on **Pro and Team**: up to 5 on Pro and up to
+20 on Team. You can serve the site from the apex or a subdomain of a domain you
+own. Free does not include any. [Custom
 domains](/concepts/custom-domains) covers the DNS setup, and [Plans and limits](/concepts/plans-and-limits) the plans.

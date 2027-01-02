@@ -348,7 +348,7 @@ export const exclude = [
 
   // --- custom domains: live, but not part of this reference --------------
   //
-  // Custom domains are on for Pro and Team (one per workspace). These routes
+  // Custom domains are on for Pro and Team (up to 5 and 20). These routes
   // stay withheld because the dashboard is the supported place to manage a
   // hostname, not because the feature is off. Whether they become part of the public
   // reference is a product decision, not a docs one.

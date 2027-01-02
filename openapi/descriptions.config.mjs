@@ -165,10 +165,13 @@ export const descriptions = {
   "/components/schemas/OwnerResponse/properties/archived_at/description":
     "When the workspace was archived, which makes it read-only. Null when it is live.",
 
+  "/components/schemas/OwnerResponse/properties/may_claim_handle/description":
+    "`handle.claim`: whether this account may claim its username (once: a handle is permanent and can never be changed or released). Usernames come with Pro and Team, and the email address must be confirmed. False here is why `PUT /v1/owners/{id}/handle` would answer `QUOTA_EXCEEDED` or `EMAIL_UNVERIFIED`, so a client can offer the right thing instead of provoking the refusal to find out.",
+
   "/paths//v1/publish/post/description":
     "What `publish_artifact` and `pl4m publish` call. One request creates the " +
     "artifact if it does not exist, uploads the bytes, builds them if they need " +
-    "building, and, on a Free or Standard owner or with `release: true`, makes " +
+    "building, and, on a Free owner or with `release: true`, makes " +
     "the new version live. On Pro and Team a publish is a draft until it is " +
     "released. Returns `{ok, artifact_id, version, url, warnings}`.",
 
@@ -183,6 +186,23 @@ export const descriptions = {
     "another artifact, is refused. Viewers see the change within about ten " +
     "seconds. Available on both plans: the plan decides whether a *publish* " +
     "creates a draft, not who may move the live pointer.",
+
+  "/paths//v1/artifacts/{artifact_id}/rollback/post/description":
+    "With no `to_version_id`, rolls back one step: the newest `ready` version " +
+    "below the current live one. Free owners keep the live version plus one " +
+    "previous, so exactly one step is available to them; Pro and Team keep full " +
+    "history. Every kept version counts against the account's storage.",
+
+  "/paths//v1/owners/{owner_id}/handle/put/description":
+    "Claims the owner's handle -- its site address, " +
+    "`https://<handle>.pl4m.site/`. **A handle is permanent**: once claimed it " +
+    "can never be changed or released by the account. A `PUT` naming the handle " +
+    "the owner already has changes nothing and returns the state; any other " +
+    "handle is `HANDLE_IMMUTABLE` (409). A name somebody else holds or that is " +
+    "reserved is `CONFLICT`.\n\n" +
+    "Only an owner or admin may claim one, and a credential needs " +
+    "`sites:manage`, which no default connection has. Usernames need " +
+    "`handle.claim` (Pro or Team, and a confirmed email).",
 
   "/paths//v1/artifacts/{artifact_id}/link-tokens/{link_token_id}/delete/description":
     "Marks a pre-retirement link token revoked. This no longer controls access: " +
@@ -330,7 +350,7 @@ export const descriptions = {
     "address. Named people only: a folder is never \"Anyone with the link\". " +
     "It reaches every artifact that follows the folder's sharing, except those " +
     "that opted out.\n\n" +
-    "Creating a folder share needs Standard, Pro or Team, and is refused on " +
+    "Creating a folder share needs Pro or Team, and is refused on " +
     "Free with `QUOTA_EXCEEDED`. Folder shares made earlier keep working after " +
     "a move to Free, and can still be removed.",
 
@@ -509,7 +529,7 @@ export const descriptions = {
 
   "/components/schemas/CreateShareRequest/description":
     "Grant read access to exactly one target. Sharing with specific people " +
-    "needs Standard, Pro or Team: on Free a new share is refused with " +
+    "needs Pro or Team: on Free a new share is refused with " +
     "`QUOTA_EXCEEDED` (HTTP 402), while " +
     "existing shares keep working and can still be removed. By email is the " +
     "usual call: an " +
@@ -841,14 +861,20 @@ export const descriptions = {
     "Owner-only draft host `<version_uuid>--draft`. Always authenticated, never publicly cached. Absent while the version is `pending`.",
 
   "/components/schemas/PublishRequest/properties/release/description":
-    "Free and Standard owners always release. Pro and Team owners default to a draft.",
+    "Free owners always release. Pro and Team owners default to a draft.",
 
   "/components/schemas/QuotaDetails/description":
     "Which cap a `QUOTA_EXCEEDED` hit, as data rather than prose.\n\nA message an agent has to parse to find out which limit it ran into is a message that gets parsed wrong. `limit` is the entitlement key, so a caller can look the same key up in `GET /v1/quota`'s `entitlements` and never has to know which tier anybody is on.",
 
   "/components/schemas/TierLimits/properties/max_bandwidth_bytes_per_month/description":
-    "Bytes served per calendar month. Free: 10 GiB. Standard: 100 GiB. Pro: 1 TiB. Team: 1 TiB. Binary units. Measured and reported, never enforced: nothing is refused against this number.",
+    "Bytes served per calendar month. Free: 10 GiB. Pro: 1 TiB. Team: 1 TiB. Binary units. Measured and reported, never enforced: nothing is refused against this number.",
 
   "/components/schemas/TierLimits/properties/max_objects/description":
-    "Stored files across every version of every artifact: the sum of each version's `file_count`. Free: 2,000. Standard: 20,000. Pro and Team: 200,000. Checked when an upload starts and again at finalize against the files actually written. Where `storage_hard_stop` is true a refusal is `QUOTA_EXCEEDED` with `details.limit = \"objects.max\"`; otherwise the publish succeeds.",
+    "Stored files across every version of every artifact: the sum of each version's `file_count`. Free: 2,000. Pro and Team: 200,000. Checked when an upload starts and again at finalize against the files actually written. Where `storage_hard_stop` is true a refusal is `QUOTA_EXCEEDED` with `details.limit = \"objects.max\"`; otherwise the publish succeeds.",
+
+  "/components/schemas/TierLimits/properties/max_stored_bytes/description":
+    "Total bytes the owner may have stored across EVERY version of every artifact, since each version is a full immutable copy. Free: 250 MiB. Pro: 100 GiB. Team: 200 GiB. Null means unlimited. Binary units: \"250 MB\" in copy is 250 MiB = 262,144,000 bytes. Checked when an upload starts, against the declared size, and again at finalize against the real bytes. Going past it refuses a publish only where `storage_hard_stop` is true; otherwise the publish succeeds. An owner already over a lowered cap keeps everything.",
+
+  "/components/schemas/TierLimits/properties/max_versions_kept/description":
+    "Free: 2 (live + 1 previous). Null means full version history (Pro and Team). Every kept version counts against `max_stored_bytes`.",
 };

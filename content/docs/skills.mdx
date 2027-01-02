@@ -60,16 +60,16 @@ authority); it carries the calls the schemas cannot:
 - **Draft versus release.** Decided from `releases_on_publish` in what
   `list_orgs` reports, not from a plan name. When it is `false` (Pro and Team), a
   publish is a draft the skill previews and releases deliberately; when `true`
-  (Free and Standard), a publish goes live immediately, so the skill treats
+  (Free), a publish goes live immediately, so the skill treats
   the publish itself as the decision.
-- **Sites are Standard, Pro and Team.** The skill reads `may_enable_site` and
+- **Sites are Pro and Team.** The skill reads `may_enable_site` and
   `may_claim_handle` from `list_orgs` before ever offering a public address. On
   a Free owner a mount attempt would be refused with `QUOTA_EXCEEDED`, so the
   skill does not make one: it stops at the artifact's one link and says a
-  public site address needs Standard or higher. When a site is available,
+  public site address needs Pro or Team. When a site is available,
   mounting still waits for your explicit yes to the exact URL.
 - **Rollback depth is a plan limit.** Free keeps the live version plus one
-  previous (one step back); Standard, Pro and Team keep the full history, which
+  previous (one step back); Pro and Team keep the full history, which
   counts against account storage. The skill
   checks `list_versions` rather than promising history that is not there.
 - **Artifact storage rules.** A page can save data with `window.storage` and
@@ -105,7 +105,7 @@ Four templates to start from:
 Two behaviours to know before you ask for one:
 
 - **Mounting is gated the same way as everything else.** The page's address is
-  its one link until the skill has checked `list_orgs` (Standard, Pro or Team, with
+  its one link until the skill has checked `list_orgs` (Pro or Team, with
   a site) *and* you have confirmed the exact public URL. On Free, the one link
   is the address.
 - **Click counting is opt-in and bounded.** `analytics.clicks: true` uses
