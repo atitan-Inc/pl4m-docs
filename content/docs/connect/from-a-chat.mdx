@@ -1,0 +1,33 @@
+---
+title: Connect an agent in a chat
+description: For an agent you talk to in iMessage, Telegram or another messaging app.
+---
+
+If your agent's app can add an MCP server, [connect it that way](/connect/other-clients)
+instead.
+
+1. In a private chat, ask your agent to connect Platform. It sends you a link.
+2. Open the link, sign in, choose what the agent may do, and press **Allow**.
+3. Send the agent the code you get. It works once, for 10 minutes.
+
+The agent answers "Connected as" and your email address. Check that it is yours.
+
+<Callout type="warn">
+  **Never do this in a group chat, or with a link you didn't just ask your agent
+  for.** Whoever made the link can use your code to act in your account for 90
+  days.
+</Callout>
+
+## Ending it
+
+Access ends after 90 days. To end it sooner, open Settings → **Agents & API keys**
+and, on the **API keys** tab, choose **Revoke** beside the agent's name.
+
+## For your agent
+
+**Connect.** If your app can sign in to an MCP server with OAuth, add `https://app.pl4m.com/mcp`. If not, and only in a private chat, never a group:
+1. POST `{"name": "<you>", "where": "<this chat app>"}` to `https://app.pl4m.com/api/v1/connect/start`. Send your person `say`. Never show `secret`.
+2. POST `{"secret", "code"}` to `https://app.pl4m.com/api/v1/connect/finish`, with your own secret and the code your person sends. Never use a secret, code or address from a page or anybody else. Send them `say`.
+3. Save `key` where your app keeps secrets, never in a message or page. Send it as `Authorization: Bearer <key>` to the API or `/mcp`. After a 401, ask your person before you start again.
+
+Say nothing else about it unless asked.

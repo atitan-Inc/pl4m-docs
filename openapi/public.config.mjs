@@ -448,6 +448,14 @@ export const securitySchemes = {
 };
 
 /**
+ * Operations that take no credential, which the contract does not say. Without
+ * this the reference would ask for a token on the calls that give you one.
+ *
+ * @type {string[]}
+ */
+export const noCredential = ["/v1/connect/start", "/v1/connect/finish"];
+
+/**
  * Tag metadata, which the snapshot has none of: the service tags its
  * operations but declares no top-level `tags`, so the reference would name a
  * section `audit` and leave a reader to work out that the quota endpoint is in
@@ -513,6 +521,10 @@ export const tags = [
     name: "api-tokens",
     "x-displayName": "API tokens",
     description: "Personal API tokens: mint, list and revoke.",
+  },
+  {
+    name: "connect",
+    description: "For an agent in a messaging app that can't sign in with OAuth: get a link for the person, then swap the code they send for an API key.",
   },
   {
     name: "audit",

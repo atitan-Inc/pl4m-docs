@@ -822,6 +822,12 @@ export const descriptions = {
   "/components/schemas/SetOwnerGeneralAccessRequest/properties/allowed/description":
     "May this account's artifacts be set to 'Anyone with the link'? An organisation starts with this off; a personal account starts with it on. Turning it off stops new public links and also stops serving the ones already set, because it is checked on every request, so it is a way to take an account's public pages down, not only to stop more appearing.",
 
+  "/components/schemas/ConnectStartRequest/description":
+    "What an agent says of itself. Characters that can't be in a name, such as an emoji, are taken out.",
+
+  "/components/schemas/ConnectFinishRequest/description":
+    "The secret from `POST /v1/connect/start` and the code the person sent.",
+
   "/components/schemas/PublishRequest/properties/archive/description":
     "A zip or tar.gz, base64-encoded. This is how a `dist/` upload arrives: one archive per publish.",
 

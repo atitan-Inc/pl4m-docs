@@ -34,6 +34,7 @@ import { fileURLToPath } from "node:url";
 import {
   contactEmail,
   exclude,
+  noCredential,
   regroup,
   securitySchemes,
   servers,
@@ -150,9 +151,17 @@ document.components = {
   securitySchemes: { ...document.components?.securitySchemes, ...securitySchemes },
 };
 // Applied document-wide rather than per operation: every endpoint here needs a
-// credential, and the two that resolve differently (a session JWT instead of a
+// credential, except the ones `noCredential` lists, and the two that resolve differently (a session JWT instead of a
 // personal token) still need this header.
 document.security = [{ bearerAuth: [] }];
+for (const path of noCredential) {
+  const item = document.paths[path];
+  if (item === undefined) {
+    console.error(`\nopenapi: noCredential names ${path}, which is not in the public document.`);
+    process.exit(1);
+  }
+  for (const method of METHODS) if (method in item) item[method].security = [];
+}
 
 // --- the names of a switched-off feature ---------------------------------
 //

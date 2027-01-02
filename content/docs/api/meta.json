@@ -17,6 +17,7 @@
     "owners",
     "workspaces",
     "api-tokens",
+    "connect",
     "audit",
     "billing",
     "abuse",
