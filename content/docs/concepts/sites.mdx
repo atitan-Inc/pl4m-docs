@@ -4,9 +4,9 @@ description: Your own address, and the one step that makes something public.
 ---
 
 A **site** is an address of your own — `https://<username>.pl4m.site/` — with
-artifacts mounted at paths on it. A personal account has one site, and so does a
-team. A site is not on every plan — see [Plans and
-limits](/concepts/plans-and-limits).
+artifacts mounted at paths on it. Every person has one site, on Free too, where
+the address has [a short ending we add](#the-address-on-free). A team has one
+site while it is on a paid plan. See [Plans and limits](/concepts/plans-and-limits).
 
 On a team's site, **General**, the team's own workspace, publishes on the main
 part. Each other workspace has its own **section**, at `/<workspace>/`.
@@ -55,35 +55,119 @@ audience on its line. For another workspace's section, run
 ## Usernames [#handles]
 
 A username is what the site is called, and it is the hostname label. The API and
-the CLI call it a *handle*. Lowercase letters, digits and hyphens; at most 32
-characters; never a reserved label; and never the shape of an artifact code —
-usernames and [artifact codes](/concepts/artifacts-and-versions) share one
-namespace of hostnames, so one cannot be allowed to look like the other. A
-username that breaks a rule comes back as a `VALIDATION_ERROR` naming which.
+the CLI call it a *handle*. What it may contain:
 
-**You choose it once.** A username is permanent: it cannot be changed or given
-up. Before you claim one, the dashboard shows the address it makes and asks you
-to tick a box that says you understand. If it has to change for a trademark or
-safety reason, [contact support](https://pl4m.com/support).
+- **Lowercase letters, digits and hyphens**, up to 32 characters. It starts and
+  ends with a letter or digit.
+- **Never the shape of an [artifact code](/concepts/artifacts-and-versions).**
+  Both are hostnames, so one can't look like the other.
+- **No two hyphens in a row**, in a new name.
+- **No ending like a free address's**, in a new name: a hyphen plus five
+  characters that mix digits and consonants, such as `dana-7k2q5`.
+  [An address on Free](#the-address-on-free) ends that way. `studio-hello` is
+  fine.
+
+Names that already exist stay as they are. A name that breaks one of these rules
+comes back as a `VALIDATION_ERROR` naming which. Any other name you can't have is
+shown as not available.
+
+**Pro and Team choose the whole name**, like `dana.pl4m.site`. On Free you choose
+a word and we add an ending. Either way you need a confirmed email address, and
+you can [change it later](#change-your-sites-name).
 
 To claim one, open Settings → **Personal site** and find **Username**. As you
 type, the form says whether the username is free and suggests others when it is
 taken. A team's is chosen when you [start the
 team](/concepts/teams#start-a-team), as its site address.
 
+If pages are already in place on your site, your first address makes them public.
+You see which ones before you confirm.
+
 Outside the dashboard, claiming one needs the `sites:manage` permission. A
 connected app gets it only [if you approve it](/connect#what-an-app-can-do), and
 a [personal API token](/api#scopes) only if you tick it.
+
+### The address on Free
+
+On Free, your site's address is a word you choose plus a short ending we add,
+like `dana-7k2q5.pl4m.site`. Choose the word in Settings → **Personal site**, or
+when you first publish a page to your site.
+
+- **The word is not reserved for you.** Somebody else can use the same word with
+  another ending, and somebody on a paid plan can claim the word as their whole
+  name.
+- **You can't choose the ending.** It is five letters and digits, and it stays the
+  same when you change the word.
+- **The word can have up to 26 characters.**
+- **One site per person**, and your email address must be confirmed.
+
+A free site is public, like every personal site. This is what is different from
+Pro:
+
+| | On a free site |
+|---|---|
+| Requests | 10,000 a day and 100,000 a month, across your account. Past either, your site and your "Anyone with the link" pages show "temporarily unavailable" until the next day or month. Each file a page loads is a request, so a page made of 10 files uses 10 for each visit |
+| [Link checks](#checking-links) | 30 an hour |
+| [Custom domain](/concepts/custom-domains) | none |
+| [Section on a team's site](#org-sites-and-member-sections) | none. It needs a personal plan with its own name |
+| The [built-in index](#paths-and-the-index) | has a small "Made with Platform" line. Your own pages are served unchanged |
+
+**When you move to Pro**, you choose a whole name after you pay. We check it before
+you pay, but we don't hold it. Until you choose one, your site stays at its free
+address. After that, the free address leads to the new one for 30 days. You never
+wait to choose your first whole name, but it counts as a change: the next one is
+possible 30 days later.
+
+### Change your site's name
+
+You can change your site's name once every 30 days. Open Settings → **Personal
+site**, find **Username** and choose **Change**. For a team, its owners and admins
+do this, in the team's Settings → **Site & domain**. The dialog shows the dates
+before you confirm, and you get an email with them.
+
+- **The old address leads to the new one for 30 days, then stops.**
+- **From 90 days after the change, somebody else can claim the old name.** Until
+  then only you can take it back, and that counts as a change. An old free address
+  is never given to anybody else.
+
+**On Free you can change your word**, and the ending stays. If you left Pro, you
+keep your whole name, but you can't change it while you are on Free.
+
+What keeps working:
+
+- links on `app.pl4m.com`, which never change
+- artifact codes
+- your own domain
+- for 30 days, links to your old address, and to your old section on a team's site,
+  `/u/<old>/`
+
+What you need to update yourself:
+
+- commands that use the old name, such as `--owner <old>/...`
+- a saved publish path inside your section of a team's site: `/u/<old>/...` in
+  `pl4m.json` or a GitHub Action
+- instructions you saved in an agent
+- links between your own pages that use the full old address. Relative links keep
+  working
+- anything you set up at Google with the old address
+
+**An agent never changes a name by itself.** It asks you to change it in Settings.
+
+### When we take a name back
+
+We may take back a name at once for impersonation, trademark, abuse or legal
+reasons. We may also take back an unused name if the account is on Free and its
+site has had no page for 12 months, after two emails. We don't take a name from a
+site in use because somebody else wants it.
 
 ### Ask your agent to claim one
 
 > Claim the username ada for my Platform site.
 
 Without `confirm`, `claim_username` claims nothing. The answer has the exact
-username, the address it makes, whether it is free, and a reminder that it is
-permanent. The agent is meant to show you that before it claims the name, which it
-does by sending `confirm` with the same username. A different name there is
-refused, and nothing is claimed.
+username, the address it makes, and whether it is free. The agent is meant to show
+you that before it claims the name, which it does by sending `confirm` with the
+same username. A different name there is refused, and nothing is claimed.
 
 <Callout type="warn">
   **Platform does not enforce that step.** Once you have allowed `sites:manage`,
@@ -91,8 +175,8 @@ refused, and nothing is claimed.
   see the name first, ask the agent to check it and wait for your answer.
 </Callout>
 
-You need to be an owner or admin, on a plan with a username. A workspace inside a
-team has none of its own: it uses the team's.
+You need to be an owner or admin, and a whole name needs Pro or Team. A workspace
+inside a team has none of its own: it uses the team's.
 
 ## Paths, and the index
 
@@ -137,6 +221,8 @@ something out of a section is a change to that section.
 ## Org sites and member sections
 
 On a team workspace's site, members have their own section at `/u/<username>/`.
+It needs a whole name, so a member with [an address on
+Free](#the-address-on-free) has no section.
 Only owners and admins route **outside** `/u/` — the index at `/`, the
 redirects, the username, the audience and the site's other settings are theirs.
 A viewer cannot mount anything.
@@ -167,8 +253,9 @@ agent:
   a handshake, not how long access lasts: membership is re-read on every
   request, so removing somebody from the workspace stops their existing token
   within about ten seconds.
-- **every refusal is `NOT_FOUND`** — an unclaimed username, a former one, and a
-  members-only site you do not belong to are one answer. A `FORBIDDEN` would
+- **every refusal is `NOT_FOUND`** — an unclaimed username, an old one that no
+  longer leads to a site, and a members-only site you do not belong to are one
+  answer. A `FORBIDDEN` would
   confirm that a workspace exists under a guessed name, which is the thing a
   members-only site exists to keep private.
 
@@ -238,9 +325,9 @@ failing.
 **Link checks are metered per workspace, per hour**, and the dry runs that look for
 broken links share the same allowance:
 
-| | Pro | Team |
-|---|---|---|
-| Link checks per hour | 120 | 120 |
+| | Free | Pro | Team |
+|---|---|---|---|
+| Link checks per hour | 30 | 120 | 120 |
 
 Every response says how many are used. Over the limit is `RATE_LIMITED`, with
 the time to retry.

@@ -17,7 +17,9 @@ caller meets.
 | Stored files, across every version | 2,000 | 200,000 | 200,000 |
 | [Folders](/concepts/folders) | unlimited | unlimited | unlimited |
 | Version history | live version plus 1 previous | full\* | full\* |
-| Username and personal site | — | yes | yes |
+| [Site address](/concepts/sites#handles) | a word you choose plus [an ending we add](/concepts/sites#the-address-on-free) | the whole name | the whole name |
+| Requests across your account before your site and "Anyone with the link" pages stop for the day or month | 10,000 a day, 100,000 a month | never stopped | never stopped |
+| [Link checks](/concepts/sites#checking-links) per hour | 30 | 120 | 120 |
 | Publishers | — | — | up to 10 |
 | Viewers | — | — | unlimited |
 | Org site | — | — | up to 25 workspaces, starting at `<team>.pl4m.site` |
@@ -43,14 +45,23 @@ its members can open it too, unless it is in your
 [Drafts](/concepts/workspaces-and-roles#drafts-in-a-team). **On Free, sharing means "Anyone with the
 link"**; sharing with specific people — by name, by email, or with an org —
 starts at Pro. If you move to Free, people you already shared with keep
-access (editors become viewers), you can't add new ones, and your site stops
-being served; you can still remove shares.
+access (editors become viewers) and you can't add new ones; you can still
+remove shares. Your personal site stays on, with Free's limits.
 [Sharing and links](/concepts/sharing-and-links#if-you-move-to-free) has the
 details.
 
-A **username and a personal site** start at Pro. On Free you can publish
-and share by link, but there is no handle to claim and nothing to
-[mount](/concepts/sites).
+**Every person has a site, on Free too.** On Free its address is a word you choose
+plus a short ending we add, like `dana-7k2q5.pl4m.site`. The word is not reserved
+for you, and your email address must be confirmed. On Pro and Team you choose the
+whole name. Free has no custom domain.
+[The address on Free](/concepts/sites#the-address-on-free) has the details. On
+every plan you can [change the name](/concepts/sites#change-your-sites-name) once
+every 30 days.
+
+**If you leave Pro**, your site stays on with Free's limits and keeps its name, but
+you can't change that name while you are on Free. Your own domain stops. **If a
+team stops paying**, its site goes offline and the team keeps its name. The
+site comes back if the team subscribes again.
 
 **Team is a flat price**: $20 a month or $200 a year (two months free) — it is
 not per seat. It comes with:
@@ -113,5 +124,6 @@ See [the API reference](/api/audit).
 | | |
 |---|---|
 | **Account storage and stored files** (Free) | a publish that would go past 250 MiB or 2,000 stored files is `QUOTA_EXCEEDED`. That includes a new *version* of an existing artifact, because every version you keep counts. What you already published stays. On Pro and Team, going past either does not stop a publish |
+| **Requests on Free** | past 10,000 a day or 100,000 a month across your account, your site and your "Anyone with the link" pages show "temporarily unavailable" until the next day or month. Nothing is deleted |
 | **Version retention** | older versions beyond what the plan keeps are removed. The live version and the number of previous ones the plan allows are kept |
 | **Publish rate** | `RATE_LIMITED`. Wait — nothing retries for you, deliberately, because a silent retry turns one rate-limited publish into several |

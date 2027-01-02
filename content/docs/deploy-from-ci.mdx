@@ -105,8 +105,9 @@ Save the `artifact_id` it prints as `PL4M_ARTIFACT_ID`, or as `"artifact"` in
 
 What to change depends on the plan:
 
-- **A site path needs Pro or Team.** On Free the run exits 5, because
-  the plan has no site: leave out `--site-path`.
+- **On Free, a site path works too.** Confirm your email and [choose your site's
+  address](/concepts/sites#the-address-on-free) first. On a team that stopped
+  paying, the run exits 5, because the team has no site: leave out `--site-path`.
 - **On Pro and Team, keep `--release`.** A site path needs something live, so
   without it the first run exits 2.
 - **On Team, add `--team`.** Without it the new page lands in your Drafts, which
@@ -301,7 +302,7 @@ The same for every command, classified on the API's error `code`:
 | `2` | usage: the arguments are wrong or don't fit the page, or no token is set. Nothing was changed | fix the command or `pl4m.json`, or set `PL4M_TOKEN` |
 | `3` | this CLI is too old (`CLIENT_UPGRADE_REQUIRED`) | update it |
 | `4` | auth: a bad or expired token, a missing scope, or a role that isn't allowed (`UNAUTHORIZED`, `FORBIDDEN`) | mint a token with the scope it names, or ask someone whose role allows it |
-| `5` | refused by the plan or a quota: `QUOTA_EXCEEDED`, `TOO_LARGE`, `TOO_MANY_FILES`, `EMAIL_UNVERIFIED`, `ACCOUNT_REQUIRED`, a team's workspace or publisher limit, or `RATE_LIMITED` once any retries are spent; `--no-release` on Free; a site path on Free, which has no site | see [plans and limits](/concepts/plans-and-limits) |
+| `5` | refused by the plan or a quota: `QUOTA_EXCEEDED`, `TOO_LARGE`, `TOO_MANY_FILES`, `EMAIL_UNVERIFIED`, `ACCOUNT_REQUIRED`, a team's workspace or publisher limit, or `RATE_LIMITED` once any retries are spent; `--no-release` on Free; a site path on a team that stopped paying, which has no site | see [plans and limits](/concepts/plans-and-limits) |
 | `6` | network or server: a network failure, a 5xx, `INTERNAL_ERROR`, an upload refused by storage (an expired upload grant included) | run again. After a lost create, check for an empty page first |
 | `7` | published, but waiting for a person, such as an admin to put the page on the site (`site_waiting`). Only the publish described on this page returns it | an admin puts it on the site. A token with `sites:write`, held by a role that may route there, would not have waited |
 
